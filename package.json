@@ -1,0 +1,9 @@
+{
+  "name": "frente-norte-servidor",
+  "version": "1.0.0",
+  "description": "Servidor en línea de Frente Norte",
+  "main": "servidor.js",
+  "scripts": { "start": "node servidor.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
