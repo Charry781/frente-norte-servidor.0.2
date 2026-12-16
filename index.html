@@ -245,7 +245,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450,y:1725,hp:600},{s:1,x:5310,y:1725,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='3.7.0';
+const GAMEVER='3.8.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1381,6 +1381,44 @@ function cqbTick(u,tg,w,k,dt){
  if(r<.6&&!u.cov&&u.covT<=0&&(u.mor??100)<80){u.covT=5;u.cqNo=CLK+10;const c=coverFrom(u,tg,44);if(c&&D(c,tg)>d+6){u.cov=c;u.icov=0}}
  if(u.cqbm){u.cqbm=0;cqEnd(u)}return false}
 function flTick(u,tg,k,dt){if(!u.fl||u.prone>0||u.pin||D(u,u.fl)<=5||D(u,tg)<=18)return false;if(Math.hypot(u.tx-u.fl.x,u.ty-u.fl.y)>2){u.tx=u.fl.x;u.ty=u.fl.y;u.p=null}move(u,k,dt);return true}
+// ===== iniciativa de las escuadras del jugador: cuando no tienen una orden en curso, deciden por su cuenta según lo que ven
+// (a cubierto al primer contacto, fuego de supresión, inmovilizadas lanzan humo, repliegue si las superan, apoyo a escuadras vecinas
+//  y vuelta a su posición cuando termina el combate). Cualquier orden del jugador cancela la iniciativa al instante.
+const PIS={};
+function pInit(){const G={};for(const u of U)if(u.sq&&HUM(u.s)&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
+ for(const id in PIS)if(!G[id])delete PIS[id];
+ const nm=m=>(SQ[m[0].st]||{n:'Una escuadra'}).n,say=(st,m,t)=>{if(CLK>(st.nt||0)){st.nt=CLK+20;note(m[0].s,t)}};
+ const info={};
+ for(const id in G){const m=G[id];if(m.length<2)continue;const s=m[0].s,c=cen(m),st=PIS[id]||(PIS[id]={mode:null,until:0,t0:0,lc:-99,auto:0,home:null,agg:R(.85,1.15)});
+  const busy=m.some(u=>u.force>0||u.route||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL)||(!st.mode&&CLK>st.auto&&(m.some(u=>u.fm)||m.filter(u=>!u.cov&&Math.hypot(u.tx-u.x,u.ty-u.y)>12).length>m.length*.3));
+  if(busy){if(st.mode||st.home){st.mode=null;st.home=null;st.auto=0;st.t0=0}continue}
+  const foes=U.filter(o=>o.s!=s&&o.k&&o.k!='drn'&&(WP[o.k]||o.k=='ifv'||o.k=='tec')&&!o.inside&&o.hp>0&&Math.abs(o.x-c.x)<280&&Math.abs(o.y-c.y)<280&&D(o,c)<280&&vis(s,o)).sort((a,b)=>D(a,c)-D(b,c));
+  const hitU=m.find(u=>u.inc&&u.inc.t>2),contact=!!hitU||foes.length>0,th=foes[0]||(hitU&&{x:hitU.inc.x,y:hitU.inc.y})||null;
+  const eArm=foes.reduce((a,o)=>a+armV(o),0)||(hitU?1:0),fArm=U.filter(o=>o.s==s&&o.k&&o.k!='drn'&&(WP[o.k]||o.k=='ifv')&&!o.inside&&o.hp>0&&Math.abs(o.x-c.x)<220&&Math.abs(o.y-c.y)<220&&D(o,c)<220).reduce((a,o)=>a+armV(o),0);
+  const hp=m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length,am=m.filter(u=>AMX(u)),ammo=am.reduce((a,u)=>a+u.am/AMX(u),0)/Math.max(1,am.length);
+  info[id]={m,c,s,st,contact,need:contact&&eArm>fArm*.9};
+  if(!st.home&&!st.mode&&!contact)st.home={x:c.x,y:c.y};
+  const fireBack=()=>{if(th)m.forEach(u=>{const w=WP[u.k];if(w&&!u.sup&&u.k!='med'&&u.am>w.n*2&&D(u,th)<w.r*1.05&&(u.k=='mg'||!(u.eng>0)))u.sup={x:th.x+R(-8,8),y:th.y+R(-8,8),t:R(4,7),rf:1}})};
+  const go=(q,t)=>{st.auto=CLK+t;m.forEach(u=>{u.guard=null;u.cov=null;u.sup=null});fmOrder(m,q)};
+  if(!contact){
+   if(st.mode&&st.mode!='return'&&CLK-st.lc>15){st.t0=0;if(st.home&&D(c,st.home)>25&&(st.mode=='retreat')){st.mode='return';go(st.home,40);say(st,m,'↪ '+nm(m)+': el combate cesó y vuelve a su posición.')}else st.mode=null}
+   if(st.mode=='return'&&(D(c,st.home||c)<20||CLK>st.auto))st.mode=null;
+   continue}
+  st.lc=CLK;
+  if(!st.t0){st.t0=CLK;st.mode='react';st.until=CLK+R(.8,1.8);m.forEach(u=>{if(!inCov(u)&&!inTr(u)&&u.hs==null){const q=coverFrom(u,th||c,20);if(q){u.cov=q;u.icov=1;u.covT=3}else u.prone=Math.max(u.prone||0,3)}});continue}
+  if(CLK<st.until){if(st.mode=='hold'||st.mode=='pinned')fireBack();continue}
+  const ratio=fArm/Math.max(.5,eArm),sup=m.filter(u=>u.supd>0).length/m.length,mor=m.reduce((a,u)=>a+(u.mor??100),0)/m.length;
+  if(th&&!m.some(u=>u.guard)&&(mor<35||(ratio<.45/st.agg&&D(c,th)<220)||(hp<.45&&ratio<1))){const a=Math.atan2(c.y-th.y,c.x-th.x),h=HQ[s],b=Math.atan2(h.y-c.y,h.x-c.x),dx=Math.cos(a)+Math.cos(b)*.6,dy=Math.sin(a)+Math.sin(b)*.6,l=Math.hypot(dx,dy)||1;
+   const q=coverSpot({x:c.x+dx/l*75,y:c.y+dy/l*75},30,th);st.mode='retreat';st.until=CLK+R(10,15);const sm=m.find(u=>u.smk>0);if(sm&&D(c,th)>30)throwSmoke(sm,{x:lerp(c.x,th.x,.3),y:lerp(c.y,th.y,.3)});go(q,25);say(st,m,'↩ '+nm(m)+' se repliega a cubierto por iniciativa propia: el enemigo la supera en número.');continue}
+  if(sup>=.5){st.mode='pinned';st.until=CLK+R(5,8);const sm=m.find(u=>u.smk>0);if(sm&&th&&D(c,th)>40)throwSmoke(sm,{x:lerp(c.x,th.x,.35),y:lerp(c.y,th.y,.35)});fireBack();say(st,m,'⚠ '+nm(m)+' está inmovilizada bajo fuego: se cubre, lanza humo y devuelve el fuego.');continue}
+  st.mode='hold';st.until=CLK+R(5,9);fireBack()}
+ // apoyo: una escuadra libre, sana y sin contacto acude a ayudar a una vecina en apuros y luego vuelve
+ for(const id in info){const I=info[id],st=I.st;if(I.contact||st.mode)continue;const m=I.m;if(m.some(u=>u.guard))continue;
+  const hp=m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length;if(hp<.7)continue;
+  const n=Object.entries(info).filter(([k,o])=>k!==id&&o.s==I.s&&o.need&&!(o.st.helpT>CLK)&&D(o.c,I.c)>50&&D(o.c,I.c)<350).sort((a,b)=>D(a[1].c,I.c)-D(b[1].c,I.c))[0];if(!n)continue;
+  const o=n[1],h=HQ[I.s],a=Math.atan2(o.c.y-h.y,o.c.x-h.x)+(Math.random()<.5?1.3:-1.3);o.st.helpT=CLK+30;
+  st.lc=CLK+20;st.auto=CLK+30;st.mode='retreat';m.forEach(u=>{u.cov=null;u.sup=null});fmOrder(m,coverSpot({x:o.c.x+Math.cos(a)*45,y:o.c.y+Math.sin(a)*45},25,null));
+  if(CLK>(st.nt||0)){st.nt=CLK+20;note(I.s,'➜ '+nm(m)+' acude por iniciativa propia a apoyar a una escuadra vecina en apuros.')}}}
 function sqTactics(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
  for(const id in G){const m=G[id];if(m.length<2)continue;const s_=m[0].s,c=cen(m);
   // seguridad 360°: en alto y sin contacto cada uno cubre un sector distinto
@@ -1506,7 +1544,7 @@ function step_(dt){
   for(const id in G){const m=G[id];if(m.length<2||m.some(u=>u.force>0))continue;const mov=m.some(u=>u.p&&u.pi<u.p.length&&Math.hypot(u.tx-u.x,u.ty-u.y)>6);
    if(mov&&m.some(u=>urb(u)||u.eng>0||u.inc||u.alert>0))BND[id]=Math.floor(CLK/3)%2}}
  for(const e of SATJ)e.t-=dt;SATJ=SATJ.filter(e=>e.t>0);SATCD[0]=Math.max(0,SATCD[0]-dt);SATCD[1]=Math.max(0,SATCD[1]-dt);
- stepDrones(dt);stepAA(dt);stepFPV(dt);try{aiReact(dt)}catch(e){}antTick(dt);casTick(dt);grpTick(dt);hospTick(dt);routeTick(dt);stepMortars(dt);stepSmoke(dt);stepGren(dt);if((SQTT-=dt)<=0){SQTT=2;sqTactics()}if(TJ||(thT-=dt)<=0){if(!TJ)thT=.5;threatJob(1.5)}aT-=dt;PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);if((CT-=dt)<=0){CT=.125;CMS=1-CMS;comms(CMS)}
+ stepDrones(dt);stepAA(dt);stepFPV(dt);try{aiReact(dt)}catch(e){}antTick(dt);casTick(dt);grpTick(dt);hospTick(dt);routeTick(dt);stepMortars(dt);stepSmoke(dt);stepGren(dt);if((SQTT-=dt)<=0){SQTT=2;sqTactics();try{pInit()}catch(e){}}if(TJ||(thT-=dt)<=0){if(!TJ)thT=.5;threatJob(1.5)}aT-=dt;PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);if((CT-=dt)<=0){CT=.125;CMS=1-CMS;comms(CMS)}
  LAG={};for(const u of U){if(!u.sq||u.k=='drn'||u.eng>0||u.cov||u.resup||u.rescue||u.carry||u.guard)continue;const r=Math.hypot(u.tx-u.x,u.ty-u.y);if(r<6||(u.p&&u.pi>=u.p.length))continue;const c=LAG[u.sq];if(!c||r>c.r)LAG[u.sq]={u,r}}
  for(const u of U){const k=K[u.k];
   if(PIST[u.k]&&!u.inside){if(!u.pis&&u.am<=0&&(u.pa??45)>0){u.pis=1;u.am=u.pa??45;u.mag=Math.min(15,u.am);u.rl=0;if(u.s==ME&&u.sq&&!(PSN[u.sq]>CLK)){PSN[u.sq]=CLK+30;note(u.s,`🔫 ${u.k=='coh'?'El antitanque se quedó sin misiles':'Un fusilero se quedó sin munición'}: sigue combatiendo con su pistola.`)}}else if(u.pis&&u.am<=0)u.pa=0;if(u.pis)u.pa=u.am}
