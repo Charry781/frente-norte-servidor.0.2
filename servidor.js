@@ -4,17 +4,25 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const PORT = +process.env.PORT || +process.argv[2] || 8080;
 const DIR = __dirname;
+const GAMEDIR = () => DIR;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const FILES = new Set(['index.html', 'peerjs.min.js']);
 const rooms = new Map(); // sala -> { host, guest }
-const roomOf = n => { n = String(n || 'general').toLowerCase().replace(/[^a-z0-9ñ_-]/g, '').slice(0, 20) || 'general'; if (!rooms.has(n)) rooms.set(n, { host: null, guest: null }); return [n, rooms.get(n)]; };
+const roomOf = n => { n = String(n || 'general').toLowerCase().replace(/[^a-z0-9ñ_-]/g, '').slice(0, 20) || 'general'; if (!rooms.has(n)) rooms.set(n, { host: null, guest: null, max: 2, g: {} }); return [n, rooms.get(n)]; };
 
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/estado') {
     const [, slots] = roomOf(new URLSearchParams((req.url || '').split('?')[1] || '').get('sala'));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
-    return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: !!slots.guest }));
+    return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest }));
+  }
+  if (url === '/version') {
+    return fs.readFile(path.join(GAMEDIR(), 'index.html'), 'utf8', (err, txt) => {
+      const m = !err && /GAMEVER\s*=\s*'([\d.]+)'/.exec(txt || '');
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ version: m ? m[1] : null }));
+    });
   }
   const name = url === '/' ? 'index.html' : url.replace(/^\/+/, '');
   if (!FILES.has(name)) { res.writeHead(404); return res.end('No encontrado'); }
@@ -45,26 +53,54 @@ server.on('upgrade', (req, sock) => {
   let buf = Buffer.alloc(0), frags = [], role = null, slots = null, rname = '';
   const who = req.socket.remoteAddress;
 
+  let gid = 0;
   const onText = text => {
     let msg; try { msg = JSON.parse(text); } catch { return; }
     if (msg.t === 'ping') return;
     if (msg.t === 'hello') {
-      if (role && slots && slots[role] === sock) slots[role] = null;
+      if (role && slots) bye();
       [rname, slots] = roomOf(msg.room);
       const want = msg.role === 'guest' ? 'guest' : 'host';
-      if (slots[want] && slots[want] !== sock) { wsSend(sock, JSON.stringify({ t: 'srv', code: want === 'host' ? 'taken' : 'full', error: want === 'host' ? 'Ya existe una partida con ese código.' : 'Esa partida ya tiene un invitado.' })); return; }
-      if (want === 'guest' && !slots.host && msg.room) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'nohost', error: 'No existe una partida con ese código.' })); if (!slots.host && !slots.guest) rooms.delete(rname); slots = null; return; }
-      role = want; slots[role] = sock;
-      console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el ${role === 'host' ? 'anfitrión' : 'invitado'}`);
-      wsSend(sock, JSON.stringify({ t: 'srv', ok: role }));
+      if (want === 'host') {
+        if (slots.host && slots.host !== sock) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'taken', error: 'Ya existe una partida con ese código.' })); slots = null; return; }
+        slots.max = msg.max === 4 ? 4 : 2; slots.g = {}; slots.started = 0;
+        role = 'host'; slots.host = sock;
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el anfitrión (${slots.max === 4 ? '2 contra 2' : '1 contra 1'})`);
+        wsSend(sock, JSON.stringify({ t: 'srv', ok: 'host', max: slots.max }));
+        if (slots.max === 2 && slots.guest) { wsSend(slots.host, JSON.stringify({ t: 'srv', start: 1 })); wsSend(slots.guest, JSON.stringify({ t: 'srv', start: 1 })); }
+        return;
+      }
+      if (!slots.host && msg.room) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'nohost', error: 'No existe una partida con ese código.' })); if (!slots.host && !slots.guest) rooms.delete(rname); slots = null; return; }
+      if (slots.max === 4) {
+        let id = 0; for (let i = 1; i <= 3; i++) if (!slots.g[i]) { id = i; break; }
+        if (!id || slots.started) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: slots.started ? 'Esa partida 2 contra 2 ya empezó.' : 'Esa sala ya tiene 4 jugadores.' })); slots = null; return; }
+        role = 'guest'; gid = id; slots.g[id] = sock;
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: entró el jugador ${id}`);
+        wsSend(sock, JSON.stringify({ t: 'srv', ok: 'guest', id, max: 4 }));
+        wsSend(slots.host, JSON.stringify({ t: 'srv', join: id, name: String(msg.name || '').slice(0, 16) }));
+        return;
+      }
+      if (slots.guest && slots.guest !== sock) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: 'Esa partida ya tiene un invitado.' })); slots = null; return; }
+      role = 'guest'; slots.guest = sock;
+      console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el invitado`);
+      wsSend(sock, JSON.stringify({ t: 'srv', ok: 'guest' }));
       if (slots.host && slots.guest) {
         console.log('Partida iniciada: ¡a jugar!');
         wsSend(slots.host, JSON.stringify({ t: 'srv', start: 1 })); wsSend(slots.guest, JSON.stringify({ t: 'srv', start: 1 }));
       }
       return;
     }
-    // reenviar al otro jugador
     if (!slots) return;
+    if (slots.max === 4) {
+      if (role === 'guest') { if (slots.host) { msg._f = gid; wsSend(slots.host, JSON.stringify(msg)); } }
+      else if (role === 'host') {
+        if (msg.t === 'go4') slots.started = 1;
+        const to = msg._to;
+        for (const id in slots.g) { const s2 = slots.g[id]; if (s2 && (to == null || (Array.isArray(to) ? to.includes(+id) : +to === +id))) wsSend(s2, text); }
+      }
+      return;
+    }
+    // reenviar al otro jugador
     const other = role === 'host' ? slots.guest : role === 'guest' ? slots.host : null;
     if (other) wsSend(other, text);
   };
@@ -88,13 +124,25 @@ server.on('upgrade', (req, sock) => {
     }
   });
   const bye = () => {
-    if (role && slots && slots[role] === sock) {
+    if (!role || !slots) return;
+    if (slots.max === 4) {
+      if (role === 'host' && slots.host === sock) {
+        slots.host = null; for (const id in slots.g) wsSend(slots.g[id], JSON.stringify({ t: 'srv', left: 'host' }));
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se fue el anfitrión`); rooms.delete(rname);
+      } else if (role === 'guest' && slots.g[gid] === sock) {
+        delete slots.g[gid]; if (slots.host) wsSend(slots.host, JSON.stringify({ t: 'srv', left: 'guest', id: gid }));
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se fue el jugador ${gid}`);
+      }
+      role = null; return;
+    }
+    if (slots[role] === sock) {
       slots[role] = null;
       console.log(`[${new Date().toLocaleTimeString()}] Se desconectó el ${role === 'host' ? 'anfitrión' : 'invitado'}`);
       const other = role === 'host' ? slots.guest : slots.host;
       if (other) wsSend(other, JSON.stringify({ t: 'srv', left: role }));
       if (!slots.host && !slots.guest) rooms.delete(rname);
     }
+    role = null;
   };
   sock.on('close', bye); sock.on('error', bye);
 });
