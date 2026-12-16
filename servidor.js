@@ -1,4 +1,4 @@
-// Servidor de Frente Norte: sirve el juego y conecta a 2 jugadores por internet.
+// Servidor de Frente Norte: sirve el juego, conecta a 2 o 4 jugadores por internet y entrega las actualizaciones del programa.
 // Uso: node servidor.js [puerto]      (por defecto 8080)
 // No necesita instalar nada más que Node.js.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
@@ -22,6 +22,16 @@ const server = http.createServer((req, res) => {
       const m = !err && /GAMEVER\s*=\s*'([\d.]+)'/.exec(txt || '');
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
       res.end(JSON.stringify({ version: m ? m[1] : null }));
+    });
+  }
+  // instalador del programa para las actualizaciones automáticas (carpeta launcher/)
+  const lm = /^\/launcher\/([\w.-]+)$/.exec(url);
+  if (lm) {
+    const f = path.join(DIR, 'launcher', lm[1]);
+    return fs.stat(f, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404); return res.end('No encontrado'); }
+      res.writeHead(200, { 'Content-Type': /\.json$/.test(f) ? 'application/json' : 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+      fs.createReadStream(f).pipe(res);
     });
   }
   const name = url === '/' ? 'index.html' : url.replace(/^\/+/, '');
