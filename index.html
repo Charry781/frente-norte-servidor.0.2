@@ -156,7 +156,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450,y:1725,hp:600},{s:1,x:5310,y:1725,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};
-const GAMEVER='3.1.1';
+const GAMEVER='3.2.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -638,10 +638,78 @@ function vehPath(u,x,y){navDil();const marks=[];VBK=VBK0||(VBK0=new Uint8Array(N
  PV=1;let r;try{r=findPath(u.x,u.y,x,y)}finally{PV=0;for(const i of marks)VBK[i]=0;VBK=null}return r}
 // ¿hay un vehículo en la ruta de los próximos metros?
 function aheadVeh(u){if(!u.p)return null;const w=((VDIM[u.k]||[5,2.5])[1])+.9;let px=u.x,py=u.y,left=30;const pts=[];for(let i=u.pi;i<u.p.length&&left>0;i++){const q=u.p[i],L=Math.hypot(q.x-px,q.y-py);const n=Math.max(1,Math.ceil(Math.min(L,left)/3));for(let k=1;k<=n;k++){const t=Math.min(L,left)*k/n/(L||1);pts.push({x:px+(q.x-px)*t,y:py+(q.y-py)*t})}left-=L;px=q.x;py=q.y}
- for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.abs(v.x-u.x)>45||Math.abs(v.y-u.y)>45)continue;if(hitTruck(v,u,.5))continue;for(const q of pts)if(hitTruck(v,q,w))return v}return null}
+ for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.abs(v.x-u.x)>45||Math.abs(v.y-u.y)>45)continue;if(hitTruck(v,u,.5))continue;if((u._avV===v||v._avV===u)&&Math.abs((u._av||0)-(u._avT||0))<1&&Math.abs((v._av||0)-(v._avT||0))<1)continue;for(const q of pts)if(hitTruck(v,q,w))return v}return null}
 function obbHit(a,b){const pts=t=>{const ca=Math.cos(t.ang||0),sa=Math.sin(t.ang||0),[hx,hy]=VDIM[t.k]||[6.5,3],o=[];for(const lx of[-hx,0,hx])for(const ly of[-hy,0,hy])o.push({x:t.x+ca*lx-sa*ly,y:t.y+sa*lx+ca*ly});return o};for(const q of pts(a))if(hitTruck(b,q,.2))return true;for(const q of pts(b))if(hitTruck(a,q,.2))return true;return false}
 function vehHit(u,x,y){const t={x,y,ang:u.ang,k:u.k};for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.abs(v.x-x)>18||Math.abs(v.y-y)>18)continue;if(obbHit(t,v))return v}return null}
+
+// ---------- tráfico: los vehículos se ven venir y se esquivan con anticipación (unos 100 m ≈ 48 u antes del choque)
+const VAV_DT=.1,VAV_N=55,VAV_L=90,VAV_ANT=62;
+// posiciones futuras de un vehículo siguiendo su ruta (cada 0,1 s): x, y, dirección y distancia recorrida
+function vPred(v){if(v._prT===CLK&&v._pr)return v._pr;const P=new Float32Array((VAV_N+1)*5);const mov=!!(v.p&&v.p.length&&Math.hypot(v.tx-v.x,v.ty-v.y)>=3&&!(v.rvT>0));
+ const vm=K[v.k].sp*SPD*vsm(v);let sp=mov&&!((v._stT||0)>1.5)?Math.max(Math.abs(v.vs||0),vm*.6,K[v.k].sp*SPD*.55):0;if(v._avM=='yield'||v._avM=='fol')sp=Math.min(sp,Math.max(Math.abs(v.vs||0),vm*.2));
+ const ca=Math.cos(v.ang||0),sa=Math.sin(v.ang||0);
+ if(!sp){for(let k=0;k<=VAV_N;k++){const o=k*5;P[o]=v.x;P[o+1]=v.y;P[o+2]=ca;P[o+3]=sa;P[o+4]=0}v._pr=P;v._prT=CLK;v._prS=0;return P}
+ // punto de la ruta más cercano y desvío lateral actual (positivo: a la derecha)
+ let A_,B_,i;if(v.pi>0){A_=v.p[v.pi-1];B_=v.p[v.pi];i=v.pi}else if(v.p.length>1&&Math.hypot(v.p[0].x-v.x,v.p[0].y-v.y)<4){A_=v.p[0];B_=v.p[1];i=1}else{A_={x:v.x-ca,y:v.y-sa};B_=v.p[0];i=0}
+ const sx=B_.x-A_.x,sy=B_.y-A_.y,sl=Math.hypot(sx,sy)||1,tt=Math.max(-2,Math.min(1,((v.x-A_.x)*sx+(v.y-A_.y)*sy)/(sl*sl)));let x=A_.x+sx*tt,y=A_.y+sy*tt,dx=sx/sl,dy=sy/sl,tr=0;
+ const e=(-dy*(v.x-x)+dx*(v.y-y)),aT=v._avT||0;
+ // quien cede el paso se detiene antes del cruce: no avanza más allá de su línea de espera
+ const cap=v._avM=='yield'&&v._avP?Math.max(0,Math.hypot(v._avP.x-v.x,v._avP.y-v.y)-((VDIM[v.k]||[6.5])[0])*2-10):VAV_L;
+ for(let k=0;k<=VAV_N;k++){const o=k*5,off=k?e+(aT-e)*Math.min(1,k*VAV_DT/1.1):e;P[o]=x-dy*off;P[o+1]=y+dx*off;P[o+2]=dx;P[o+3]=dy;P[o+4]=tr;if(k==0){P[o]=v.x;P[o+1]=v.y}if(tr>=Math.min(VAV_L,cap))continue;
+  let rem=Math.min(sp*VAV_DT,Math.max(0,cap-tr));while(rem>1e-6&&i<v.p.length){const q=v.p[i],ex=q.x-x,ey=q.y-y,L=Math.hypot(ex,ey);if(L<1e-3){i++;continue}dx=ex/L;dy=ey/L;if(L<=rem){x=q.x;y=q.y;rem-=L;tr+=L;i++}else{x+=dx*rem;y+=dy*rem;tr+=rem;rem=0}}}
+ v._pr=P;v._prT=CLK;v._prS=cap<1?0:sp;return P}
+// primer instante en que las dos trayectorias se chocarían (prueba de cajas orientadas, con margen)
+function vConf(u,v){const A=vPred(u),B=vPred(v),[hu,wu]=VDIM[u.k]||[6.5,3],[hv,wv]=VDIM[v.k]||[6.5,3];
+ for(let k=1;k<=VAV_N;k++){const o=k*5,ax=A[o],ay=A[o+1],dx=A[o+2],dy=A[o+3],rx=B[o]-ax,ry=B[o+1]-ay;if(Math.abs(rx)>40||Math.abs(ry)>40)continue;
+  const c=dx*B[o+2]+dy*B[o+3],sn=Math.sqrt(Math.max(0,1-c*c)),lon=Math.abs(rx*dx+ry*dy),lat=Math.abs(-rx*dy+ry*dx);
+  if(lon<hu+Math.abs(c)*hv+sn*wv+2.2&&lat<wu+sn*hv+Math.abs(c)*wv+2.2)return{k,x:ax,y:ay,c,du:A[o+4],dv:B[o+4],bx:B[o],by:B[o+1],ux:dx,uy:dy}}return null}
+// ¿puede el vehículo correrse "off" unidades a su derecha (negativo: izquierda) durante el tramo que viene?
+function vOffOK(u,off,upto,ob){const A=vPred(u),w=((VDIM[u.k]||[6.5,3])[1]);for(let k=2;k<=VAV_N;k+=2){const o=k*5;if(A[o+4]>upto)break;const dx=A[o+2],dy=A[o+3],x=A[o]-dy*(off-(u._av||0)),y=A[o+1]+dx*(off-(u._av||0)),a=Math.atan2(dy,dx);if(!fitsAt(u.k,x,y,a)||yardOf({x,y}))return false;if(ob&&(hitTruck(ob,{x,y},w+1.2)||obbHit({x,y,ang:a,k:u.k},ob)))return false}return true}
+const VPRI={amb:4,ifv:3,tec:2,trk:1,moto:0};
+function vSet(u,m,v,off,P,k){if(m=='yield'&&u._avNo&&u._avNo.v===v&&CLK<u._avNo.t)m='pass';if(u._avM!==m||u._avV!==v)u._avS=CLK;u._avM=m;u._avV=v;u._avT=off;u._avP=P||null;u._avE=CLK+(m=='yield'||m=='fol'?6:12);u._avK=k??99}
+function vEnd(u){u._avM=null;u._avV=null;u._avT=0;u._avP=null;u._avK=99}
+const vYieldsTo=(u,v)=>{const pu=VPRI[u.k]??1,pv=VPRI[v.k]??1;return pu<pv||(pu===pv&&u.id>v.id)};
+function vAvoid(u){const vm=K[u.k].sp*SPD*vsm(u),dxu=Math.cos(u.ang||0),dyu=Math.sin(u.ang||0),[hu,wu]=VDIM[u.k]||[6.5,3];
+ // ¿terminó la maniobra?
+ if(u._avM){const v=u._avV;let fin=!v||v.hp<=0||v.inside||!VALL.includes(v)||CLK>u._avE;if(!fin){const rx=v.x-u.x,ry=v.y-u.y,d=Math.hypot(rx,ry),[hv]=VDIM[v.k]||[6.5,3];
+   if(u._avM=='pass'||u._avM=='ovt')fin=rx*dxu+ry*dyu<-(hu+hv+4)||d>170;
+   else if(u._avM=='yield'){const P=u._avP,vx=Math.cos(v.ang||0),vy=Math.sin(v.ang||0);fin=!P||(P.x-v.x)*vx+(P.y-v.y)*vy<-(hv+hu+4)||d>100||(v._stT||0)>1.5||(Math.abs(v.vs||0)<.5&&!vConf(u,v)&&!vConf(v,u))}
+   else if(u._avM=='fol')fin=rx*dxu+ry*dyu<0||d>70||(v._stT||0)>1.2||!vConf(u,v)&&d>hu+hv+14}
+  if(fin){if((u._avM=='yield'||u._avM=='fol')&&CLK>u._avE)u._avNo={v,t:CLK+5};vEnd(u)}}
+ if(!u.p||Math.abs(u.vs||0)<.3&&!(Math.hypot(u.tx-u.x,u.ty-u.y)>3)||u.rvT>0)return;
+ {const A=vPred(u);if(A[2]*dxu+A[3]*dyu<.5)return} // maniobrando o dando la vuelta: la predicción no sirve
+ // choque más próximo con otro vehículo (teniendo en cuenta los desvíos ya decididos)
+ let best=null,bv=null;for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.abs(v.x-u.x)>130||Math.abs(v.y-u.y)>130)continue;const c=vConf(u,v);if(c&&c.du<=VAV_ANT&&(!best||c.k<best.k)){best=c;bv=v}}
+ if(!best)return;const v=bv,[hv,wv]=VDIM[v.k]||[6.5,3],vmov=(v._prS||0)>.5,gap=wu+wv+3.2,upto=best.du+hu+hv+12,urg=best.k*VAV_DT<1.3;
+ if(u._avM=='yield'||u._avM=='fol')return; // ya está frenando: la predicción lo tiene en cuenta
+ // el choque sigue con el mismo vehículo pese a la maniobra: correrse más o, si es inminente, frenar
+ if(u._avM&&u._avV===v){if(!urg&&CLK-(u._avS||0)<1)return;if(u._avM=='pass'||u._avM=='ovt'){const sg=Math.sign(u._avT)||1;for(const o of[Math.abs(u._avT)*1.35,gap*1.3,gap*1.6])if(o>Math.abs(u._avT)+.5&&o<=gap*1.65&&vOffOK(u,sg*o,upto,vmov?null:v)){u._avT=sg*o;u._avE=CLK+12;return}}
+  return}
+ if(u._avM&&best.k>=u._avK)return; // la maniobra actual es más urgente
+ if(!u._avM&&best.du<hu+hv+10)return; // demasiado cerca para esquivar: actúan el frenado y la reacción al choque
+ const rx=v.x-u.x,ry=v.y-u.y,side=(-dyu*rx+dxu*ry)>0?1:-1; // 1: el otro está a mi derecha
+ if(!vmov){ // vehículo detenido en el camino: rodearlo por el lado con más espacio (si está en el destino, se llega hasta donde se pueda)
+  {const e=u.p[u.p.length-1];if(e&&Math.hypot(best.bx-e.x,best.by-e.y)<hu+hv+8)return}
+  const bx=best.bx-best.x,by=best.by-best.y,sd=(-best.uy*bx+best.ux*by)>0?-1:1;for(const o of[sd*gap,-sd*gap,sd*gap*1.4,-sd*gap*1.4])if(vOffOK(u,o,upto,v)){vSet(u,'pass',v,o,null,best.k);return}
+  if(!(u._rp>CLK)){u._rp=CLK+1.5;const np=vehPath(u,u.tx,u.ty);if(np&&np.length){u.p=np;u.pi=0}}return}
+ if(best.c<-.5){ // de frente: ambos se corren a su derecha
+  const cur=u._avT>0?u._avT:0,mine=[Math.max(cur,gap*.6),Math.max(cur,gap*.85)].find(o=>vOffOK(u,o,upto))??(vOffOK(u,gap*.4,upto)?gap*.4:0);
+  const tcur=v._avT>0?v._avT:0;let theirs=[Math.max(tcur,gap*.6),Math.max(tcur,gap*.85),Math.max(tcur,gap*1.2)].find(o=>vOffOK(v,o,upto))??tcur;
+  const setV=(m,o)=>{if(!(v._avM&&v._avV!==u&&v._avK<best.k))vSet(v,m,u,o,m=='yield'?{x:best.x,y:best.y}:null,best.k)};
+  if(mine+theirs>=gap*1.05){vSet(u,'pass',v,mine,null,best.k);setV('pass',Math.max(theirs,gap*1.05-mine))}
+  else if(mine>0&&vOffOK(u,gap*1.15,upto))vSet(u,'pass',v,gap*1.15,null,best.k);
+  else if(theirs>0&&vOffOK(v,gap*1.15,upto)){setV('pass',gap*1.15);vSet(u,'pass',v,mine,null,best.k)}
+  else if(vYieldsTo(u,v))vSet(u,'yield',v,0,{x:best.x,y:best.y},best.k);else setV('yield',0);
+  return}
+ if(best.c>.5){ // misma dirección: si va adelante y más lento, adelantar por la izquierda o seguirlo
+  if(rx*dxu+ry*dyu<=0)return; // el otro va detrás: que se encargue él
+  const vs_=Math.abs(v.vs||0);if(vs_<vm*.7){for(const o of[-gap*1.1,-gap*1.4])if(vOffOK(u,o,best.du+hu+hv+40)){vSet(u,'ovt',v,o,null,best.k);return}}
+  vSet(u,'fol',v,u._avT||0,null,best.k);return}
+ // cruce: cede el paso quien tiene al otro a su derecha (la ambulancia tiene prioridad)
+ const pu=VPRI[u.k]??1,pv=VPRI[v.k]??1;const yu=pu==4&&pv!=4?false:pv==4&&pu!=4?true:side>0;
+ if(!yu&&v._avM=='yield'&&v._avV===u)return;if(yu)vSet(u,'yield',v,u._avT||0,{x:best.x,y:best.y},best.k);else if(!(v._avM&&v._avV!==u&&v._avK<best.k))vSet(v,'yield',u,v._avT||0,{x:best.x,y:best.y},best.k)}
 function truckMove(u,dt){const fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(fin<3){u.p=null;u.vs=0;return}if(!u.p){u.p=vehPath(u,u.tx,u.ty);u.pi=0;if(!u.p||!u.p.length){u.p=[{x:u.tx,y:u.ty}]}}
+ if(u._avM=='yield'||u._avM=='fol')u._pw=null;
  {const q0=u.p[u.pi]||{x:u.tx,y:u.ty},dq=Math.hypot(q0.x-u.x,q0.y-u.y);if(!u._pw||u._pw.p!==u.p){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:u._pw&&u._pw.n||0}}
   else if(CLK-u._pw.t>5){const prog=u.pi>u._pw.pi||u._pw.d-dq>5;if(prog){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:0}}else{const n=(u._pw.n||0)+1;
    if(n==1){const np=vehPath(u,u.tx,u.ty);u.p=np&&np.length?np:[{x:u.tx,y:u.ty}];u.pi=0}
@@ -649,13 +717,22 @@ function truckMove(u,dt){const fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(fin<3){u.p=n
    else{let best=null,bd=1e9;const nx_=u.p[Math.min(u.pi+1,u.p.length-1)]||q0;for(let r=6;r<=30;r+=4)for(let k=0;k<16;k++){const a=k*.3927,x=u.x+Math.cos(a)*r,y=u.y+Math.sin(a)*r;if(!turnRoom(u.k,x,y)||yardOf({x,y})||vehHit(u,x,y))continue;const sc=Math.hypot(nx_.x-x,nx_.y-y)+r*.5;if(sc<bd){bd=sc;best={x,y}}}
     if(best){u.x=best.x;u.y=best.y;u.ang=Math.atan2(nx_.y-u.y,nx_.x-u.x);u.vs=0}u.p=null;u._pw=null;return}
    if(u._pw){u._pw={t:CLK,d:Math.hypot((u.p[u.pi]||q0).x-u.x,(u.p[u.pi]||q0).y-u.y),pi:u.pi,p:u.p,n}}}}}
+ u._stT=Math.abs(u.vs||0)<.5?(u._stT||0)+dt:0;u._avc=(u._avc||0)-dt;if(u._avc<=0){u._avc=.15;vAvoid(u)}{const t=u._avT||0,a=u._av||0,st=9*dt;u._av=Math.abs(t-a)<=st?t:a+Math.sign(t-a)*st;if(Math.abs(u._av)<.01&&!t)u._av=0}
  u._la=(u._la||0)-dt;if(u._la<=0&&u.p&&!(u.rvT>0)){u._la=.3;const ob=aheadVeh(u);if(ob){const obMov=Math.abs(ob.vs||0)>1.5&&!!ob.p;if(!obMov){if(!(u._rp>CLK)){u._rp=CLK+1.5;const np=vehPath(u,u.tx,u.ty);if(np&&np.length){u.p=np;u.pi=0}}}else if(ob.id<u.id)u._yv=.6}}
- const Rt=VTR[u.k]||5,LA=Math.max(9,Rt*1.6);while(u.pi<u.p.length-1&&Math.hypot(u.p[u.pi].x-u.x,u.p[u.pi].y-u.y)<LA)u.pi++;
- const q=u.p[u.pi]||{x:u.tx,y:u.ty},dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx);u.ang=u.ang||0;let da=want-u.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+ const Rt=VTR[u.k]||5,LA=Math.max(9,Rt*1.6),OFS=u._av||0,QP=i=>{const q=u.p[i];if(!OFS||!q)return q;const a=i>0?u.p[i-1]:{x:u.x,y:u.y};const ex=q.x-a.x,ey=q.y-a.y,L=Math.hypot(ex,ey)||1;return{x:q.x-ey/L*OFS,y:q.y+ex/L*OFS}};
+ while(u.pi<u.p.length-1&&Math.hypot(QP(u.pi).x-u.x,QP(u.pi).y-u.y)<LA)u.pi++;
+ // al esquivar se apunta a un punto a ~16 u por delante sobre la ruta, corrido hacia el costado (así el desvío es inmediato y suave)
+ let car=null;if(OFS){const ca=Math.cos(u.ang||0),sa=Math.sin(u.ang||0);let A_,B_,i;if(u.pi>0){A_=u.p[u.pi-1];B_=u.p[u.pi];i=u.pi}else if(u.p.length>1){A_=u.p[0];B_=u.p[1];i=1}else{A_={x:u.x-ca,y:u.y-sa};B_=u.p[0];i=0}
+  const sx=B_.x-A_.x,sy=B_.y-A_.y,s2=sx*sx+sy*sy||1,tt=Math.min(1,((u.x-A_.x)*sx+(u.y-A_.y)*sy)/s2);let px=A_.x+sx*tt,py=A_.y+sy*tt,rem=Math.max(14,Rt*2.6),dx=ca,dy=sa;
+  while(i<u.p.length){const w=u.p[i],ex=w.x-px,ey=w.y-py,L=Math.hypot(ex,ey);if(L>1e-3){dx=ex/L;dy=ey/L}if(L>=rem){px+=dx*rem;py+=dy*rem;rem=0;break}px=w.x;py=w.y;rem-=L;i++}
+  if(rem<=0||i<u.p.length-1)car={x:px-dy*OFS,y:py+dx*OFS}}
+ const q=car||QP(u.pi)||{x:u.tx,y:u.ty},dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx);u.ang=u.ang||0;let da=want-u.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
  let vm=K[u.k].sp*SPD*vsm(u);if(u._escN&&u._escSp)vm=Math.min(vm,Math.max(vm*.35,u._escSp));
  const sgn=da>0?1:-1,cx=u.x+Math.cos(u.ang+sgn*1.5708)*Rt,cy=u.y+Math.sin(u.ang+sgn*1.5708)*Rt,inCirc=Math.hypot(q.x-cx,q.y-cy)<Rt*.95&&Math.abs(da)>.5;
  let tv=vm*(Math.abs(da)>.35?Math.max(.3,1-Math.abs(da)*.5):1);if(u.pi>=u.p.length-1&&fin<20)tv=Math.min(tv,Math.max(vm*.25,fin*1.2));
  if(u._yv>0){u._yv-=dt;tv=Math.min(tv,vm*.05)}
+ if(u._avM=='yield'&&u._avP){const dP=Math.hypot(u._avP.x-u.x,u._avP.y-u.y),[hu_]=VDIM[u.k]||[6.5,3];tv=Math.min(tv,Math.max(0,(dP-hu_*2-10)*1.1))}
+ else if(u._avM=='fol'&&u._avV){const v=u._avV,[hu_]=VDIM[u.k]||[6.5,3],[hv_]=VDIM[v.k]||[6.5,3],g=D(u,v)-hu_-hv_-8;tv=Math.min(tv,Math.max(0,Math.abs(v.vs||0)+g*.6))}
  if(u.rvT>0){u.rvT-=dt;tv=-vm*.35;if(u.rvT<=0)u._rs=0}else if(inCirc&&u.k!='ifv'&&u.k!='moto'){u.rvT=.9+Math.random()*.4;tv=-vm*.35}
  const acc=(tv>(u.vs||0)?vm*.9:vm*2.2)*dt;u.vs=(u.vs||0)+Math.max(-acc,Math.min(acc,tv-(u.vs||0)));
  let om=Math.min(2.2,Math.abs(u.vs)/Rt);if(u.k=='ifv')om=Math.max(om,.9);if(u.k=='moto')om=Math.max(om,1.2);
