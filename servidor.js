@@ -24,6 +24,16 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ version: m ? m[1] : null }));
     });
   }
+  // descarga directa del instalador más reciente (une las partes de launcher/): https://frente-norte.onrender.com/descargar
+  if (url === '/descargar' || url === '/descargar/FrenteNorte-Instalar.exe') {
+    let inf = null; try { inf = JSON.parse(fs.readFileSync(path.join(DIR, 'launcher', 'version.json'), 'utf8')); } catch (e) {}
+    const parts = inf && Array.isArray(inf.parts) ? inf.parts.filter(p => /^[\w.-]+$/.test(p)).map(p => path.join(DIR, 'launcher', p)) : [];
+    if (!parts.length || !parts.every(f => fs.existsSync(f))) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('El instalador no está disponible en este servidor.'); }
+    const size = parts.reduce((a, f) => a + fs.statSync(f).size, 0);
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': size, 'Content-Disposition': 'attachment; filename="FrenteNorte-Instalar.exe"', 'Cache-Control': 'no-store' });
+    let i = 0; const next = () => { if (i >= parts.length) return res.end(); const rs = fs.createReadStream(parts[i++]); rs.on('error', () => res.destroy()); rs.on('end', next); rs.pipe(res, { end: false }); };
+    return next();
+  }
   // instalador del programa para las actualizaciones automáticas (carpeta launcher/)
   const lm = /^\/launcher\/([\w.-]+)$/.exec(url);
   if (lm) {

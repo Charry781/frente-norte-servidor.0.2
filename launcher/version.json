@@ -1,10 +1,8 @@
 {
- "version": "2.8.0",
+ "version": "2.9.0",
  "parts": [
-  "FrenteNorte-Instalar.exe.part0",
-  "FrenteNorte-Instalar.exe.part1",
-  "FrenteNorte-Instalar.exe.part2"
+  "FrenteNorte-Instalar.exe.part0",  "FrenteNorte-Instalar.exe.part1",  "FrenteNorte-Instalar.exe.part2"
  ],
- "size": 117139189,
- "sha256": "2dd5ed138c57d6a9ded4b8af1e1ab2aa9c8bebaa1916e3c8c740cbc6ceb81e5e"
+ "size": 117367010,
+ "sha256": "2e0178069d6b51831d46c07284d375ee1cb35971e89f75022f3e91c609998b6f"
 }
