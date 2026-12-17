@@ -246,7 +246,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.10.0';
+const GAMEVER='4.11.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -526,6 +526,13 @@ const TXP={};{let sd=777;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/21474
  TXP.dirt=mk(128,(x,y)=>{const k=rnd();let col=mx([118,90,60],[152,120,84],k*.6+.2);if(k>.985)col=[196,184,160];else if(k<.03)col=[86,64,42];return col});
  TXP.gravel=mk(128,(x,y)=>{const k=rnd();let col=mx([140,134,120],[194,188,172],k);if(k<.04)col=[96,92,84];return col});
  TXP.asphalt=mk(128,(x,y)=>{const k=rnd();const c=mx([70,70,68],[100,99,96],k*.7+.15);return k>.992?[130,128,122]:c})}
+{let sd=4242;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const wrap=(x,S,f)=>{for(const dx of[-S,0,S])for(const dy of[-S,0,S])f(dx,dy)};
+ {const c=TXP.grass,x=c.getContext('2d'),S=c.width;x.lineCap='round';const G=['rgba(52,84,28,.55)','rgba(70,104,36,.5)','rgba(98,130,52,.45)','rgba(128,152,70,.4)','rgba(150,150,84,.35)','rgba(40,66,22,.5)'];
+  for(let i=0;i<2600;i++){const px=rnd()*S,py=rnd()*S,a=rnd()*6.283,l=4+rnd()*8;x.strokeStyle=G[Math.floor(rnd()*G.length)];x.lineWidth=1.4+rnd()*1.4;wrap(px,S,(dx,dy)=>{x.beginPath();x.moveTo(px+dx,py+dy);x.quadraticCurveTo(px+dx+Math.cos(a+.5)*l*.6,py+dy+Math.sin(a+.5)*l*.6,px+dx+Math.cos(a)*l,py+dy+Math.sin(a)*l);x.stroke()})}
+  for(let i=0;i<140;i++){const px=rnd()*S,py=rnd()*S;x.fillStyle=rnd()<.5?'rgba(210,200,120,.55)':'rgba(240,240,230,.5)';wrap(0,S,(dx,dy)=>{x.beginPath();x.arc(px+dx,py+dy,1.6,0,7);x.fill()})}}
+ {const c=TXP.dirt,x=c.getContext('2d'),S=c.width;for(let i=0;i<260;i++){const px=rnd()*S,py=rnd()*S,r=1+rnd()*2.4;wrap(0,S,(dx,dy)=>{x.fillStyle='rgba(40,28,16,.35)';x.beginPath();x.arc(px+dx+.4,py+dy+.4,r,0,7);x.fill();x.fillStyle=rnd()<.5?'rgba(176,160,132,.9)':'rgba(140,124,100,.9)';x.beginPath();x.arc(px+dx,py+dy,r,0,7);x.fill()})}}
+ {const c=TXP.asphalt,x=c.getContext('2d'),S=c.width;x.strokeStyle='rgba(30,30,28,.6)';x.lineWidth=1.3;for(let i=0;i<7;i++){let px=rnd()*S,py=rnd()*S;x.beginPath();x.moveTo(px,py);for(let k=0;k<6;k++){px+=(rnd()-.5)*14;py+=(rnd()-.5)*14;x.lineTo(px,py)}x.stroke()}for(let i=0;i<4;i++){x.fillStyle='rgba(40,40,38,.28)';x.fillRect(rnd()*S,rnd()*S,8+rnd()*14,6+rnd()*10)}}
+ {const c=TXP.gravel,x=c.getContext('2d'),S=c.width;for(let i=0;i<500;i++){const px=rnd()*S,py=rnd()*S,r=.4+rnd()*1.1;x.fillStyle='rgba(50,46,40,.4)';x.beginPath();x.arc(px+.3,py+.3,r,0,7);x.fill();x.fillStyle=rnd()<.5?'rgba(205,200,188,.9)':'rgba(150,145,134,.9)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}}}
 const FTEX={'#c9b25a':'wheat','#8fae4c':'young','#6e5a3c':'plow','#a7b85a':'crop','#b8a06a':'wheat','#7a9a46':'young','#9c7b4c':'plow'};
 function pat(x,n,k){const C=x._pc||(x._pc={});const key=n+k;let p=C[key];if(!p){p=x.createPattern(TXP[n],'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(k));C[key]=p}return p}
 function paintBlobs(x){let sd=1234567;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const cols=['rgba(130,155,85,.10)','rgba(95,120,60,.12)','rgba(150,150,95,.08)','rgba(80,105,55,.12)','rgba(160,140,95,.07)'];for(let i=0;i<1600*W*H/(3840*2304);i++){x.fillStyle=cols[Math.floor(rn()*cols.length)];x.beginPath();x.arc(rn()*W,rn()*H,20+rn()*110,0,7);x.fill()}
@@ -2610,6 +2617,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.11.0',a:['Texturas más realistas: briznas de hierba con flores silvestres, piedras con sombra en la tierra y la grava, grietas y parches en el asfalto'],q:[]},
  {v:'4.10.0',a:['Ciclo de día: 15 min de día, 3 min de atardecer, 15 min de noche y 3 min de amanecer','Tropas aliadas con un aro azul en el suelo y enemigas con uno rojo; los vehículos llevan contorno de su color','Relieve más marcado: colinas más altas (hasta 75 m) y más numerosas, con sombreado más fuerte; la altura da más alcance de visión y las pendientes frenan a los vehículos'],q:[]},
  {v:'4.9.0',a:['Mapa un 50 % más grande (más del doble de superficie)','Casas, calles, ríos y árboles más grandes: ahora tienen proporción con los soldados y los vehículos (un camión ya no es tan largo como una casa)','Estacionamientos en los pueblos con autos civiles que bloquean el paso y sirven de cobertura'],q:[]},
  {v:'4.8.0',a:['Gráficos más realistas: el terreno tiene matas de hierba, piedras, tierra removida y huellas de neumáticos','Los soldados proyectan sombra según la hora del día','Acabado de cámara: viñeta en los bordes y grano fino de película'],q:[]},
