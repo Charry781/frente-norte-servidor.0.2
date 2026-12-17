@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.36.0';
+const GAMEVER='4.37.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2824,7 +2824,18 @@ const r1=v=>Math.round(v*10)/10;
 let snapT=0;
 function hostTick(dt){if((snapT-=dt)>0)return;snapT=.12;
  const nf=[];for(const f of F)if(!f._s){f._s=1;nf.push([r1(f.x0),r1(f.y0),r1(f.x1),r1(f.y1),f.s,f.kind,+f.age.toFixed(2),+f.dur.toFixed(3),f.wk||0])}
- if(!TEAMM){netSend(mkSnap(1,nf));return}for(const sd of[0,1]){const ids=PLAYERS.filter(p=>p.id!=0&&p.side==sd).map(p=>p.id);if(ids.length)netTo(ids,mkSnap(sd,nf))}}
+ if(!TEAMM){netSend(snapDelta(1,mkSnap(1,nf)));return}for(const sd of[0,1]){const ids=PLAYERS.filter(p=>p.id!=0&&p.side==sd).map(p=>p.id);if(ids.length)netTo(ids,snapDelta(sd,mkSnap(sd,nf)))}}
+// ===== red: solo se envía lo que cambió desde el último envío (cada 3 s va un estado completo por seguridad)
+const SNDL=[{},{}],SNFT=[0,0];
+function snapDelta(sd,S){const st=SNDL[sd],now=performance.now(),full=!st.U||now-SNFT[sd]>3000;if(full){SNFT[sd]=now;st.U=new Map();st.K={}}const out={t:'s'};if(full)out._f=1;
+ for(const k in S){if(k=='U'||k=='t')continue;if(k=='F'){out.F=S.F;continue}const v=S[k],j=v!==null&&typeof v=='object'?JSON.stringify(v):v;if(full||st.K[k]!==j){out[k]=v;st.K[k]=j}}
+ const nm=new Map(),L=[];for(const o of S.U){const pv=full?null:st.U.get(o.id),cur={};let d=null;for(const k in o){const v=o[k],j=v!==null&&typeof v=='object'?JSON.stringify(v):v;cur[k]=j;if(pv&&pv[k]!==j)(d||(d={id:o.id}))[k]=v}
+  if(pv){for(const k in pv)if(!(k in cur)){d=d||{id:o.id};(d._r||(d._r=[])).push(k)}L.push(d||o.id)}else{L.push(full?o:Object.assign({_n:1},o))}nm.set(o.id,cur)}
+ st.U=nm;out.U=L;return out}
+const GSN={K:{},U:new Map()};
+function snapMerge(D){if(!D||D.U==null)return D;if(D._f){GSN.K={};GSN.U=new Map()}for(const k in D){if(k=='U'||k=='_f'||k=='F'||k=='t')continue;GSN.K[k]=D[k]}const S=Object.assign({},GSN.K);S.t='s';S.F=D.F||[];
+ const nu=new Map(),L=[];for(const e of D.U){let o;if(typeof e=='number'){o=GSN.U.get(e);if(!o)continue}else if(D._f||e._n){o=Object.assign({},e);delete o._n}else{const b=GSN.U.get(e.id);if(!b)continue;o=Object.assign({},b,e);if(e._r)for(const k of e._r)delete o[k];delete o._r}nu.set(o.id,o);L.push(o)}
+ GSN.U=nu;S.U=L;return S}
 function mkSnap(sd,nf){
  const us=U.map(u=>{const o={id:u.id,s:u.s,k:u.k,x:r1(u.x),y:r1(u.y),a:+(u.ang||0).toFixed(2),hp:Math.round(u.hp),am:Math.round(u.am),st:u.st,sq:u.sq};
   if(u.inside)o.in=1;if(u.veh)o.vh=u.veh;if(u.grp)o.gp=u.grp;if(u.hs!=null)o.hs=u.hs;if(u.mm)o.mm=u.mm;if(u.rev>CLK)o.rv=1;if(u.prone>0||u.lie)o.pr=1;if(u.duck>0)o.dk=1;if(u._fa&&performance.now()/1000-u._fa<.25)o.fa=1;if(u.run>0||u.force>0)o.rn=1;if(WP[u.k]&&u.eng>0)o.en=1;if(u.thr>0){o.gth=1;o.gta=+(u.thA||0).toFixed(2)}if(isV(u)){o.px=(u.pax||[]).length;o.pxi=u.pax||[];if(u.tang!=null)o.ta=+(u.tang||0).toFixed(2)}if(u.k=='trk'){o.cg=u.cargo||0;if(u.log)o.lg={a:u.log.auto?1:0,d:u.log.ded?1:0,to:u.log.to}}if(u.s==sd){o.tx=r1(u.tx);o.ty=r1(u.ty);if(u.p&&u.pi<u.p.length&&!u.sup)o.p=u.p.slice(u.pi).map(q=>[r1(q.x),r1(q.y)]);if(u.gn!=null)o.gn=u.gn;if(u.run)o.run=+u.run.toFixed(1);if(u.runCd)o.rc=+u.runCd.toFixed(1);
@@ -2839,7 +2850,7 @@ function mkSnap(sd,nf){
 const byId=new Map();
 function guestApply(S){const keep=new Set();
  for(const o of S.U){let u=byId.get(o.id);if(!u){u={id:o.id,x:o.x,y:o.y};byId.set(o.id,u)}keep.add(o.id);
-  u.nx=o.x;u.ny=o.y;Object.assign(u,{s:o.s,k:o.k,ang:o.a,hp:o.hp,am:o.am,st:o.st,sq:o.sq,inside:o.in||0,sec:o.sec||null,tx:o.tx??u.nx,ty:o.ty??u.ny,gn:o.gn,run:o.run||0,runCd:o.rc||0,
+  {const nw=performance.now();if(u._nt&&u.nx!=null){const ds=(nw-u._nt)/1000;if(ds>.03&&ds<.6){const vx=(o.x-u._ox)/ds,vy=(o.y-u._oy)/ds;if(Math.hypot(vx,vy)<60){u.vx=vx;u.vy=vy}else{u.vx=0;u.vy=0}}}u._nt=nw;u._ox=o.x;u._oy=o.y}u.nx=o.x;u.ny=o.y;Object.assign(u,{s:o.s,k:o.k,ang:o.a,hp:o.hp,am:o.am,st:o.st,sq:o.sq,inside:o.in||0,sec:o.sec||null,tx:o.tx??u.nx,ty:o.ty??u.ny,gn:o.gn,run:o.run||0,runCd:o.rc||0,
    bld:o.b||null,_man:o.man,fp:o.fp?{area:o.fp.area,cd:o.fp.cd,dr:o.fp.dr}:null,carry:o.ca?{}:null,rescue:!!o.re,demo:o.de?{}:null,guard:o.gu||null,sup:o.su||null,dr:o.dr||null,veh:o.vh||null,hs:o.hs??null,grp:o.gp||null,mm:o.mm||null,rev:o.rv?Infinity:0,prone:o.pr?1:0,duck:o.dk?1:0,_rn:o.rn?1:0,_en:o.en?1:0,_fa:o.fa&&!(u._fa&&performance.now()/1000-u._fa<.3)?performance.now()/1000:u._fa,thr:o.gth?(u.thr>0?u.thr:.55):0,thA:o.gta||0,cargo:o.cg||0,paxN:0,pax:o.pxi||[],tang:o.ta,log:o.lg?{auto:!!o.lg.a,ded:o.lg.d?1:0,to:o.lg.to}:null});
   if(o.p){u.p=o.p.map(q=>({x:q[0],y:q[1]}));u.pi=0}else u.p=null}
  for(const id of[...byId.keys()])if(!keep.has(id))byId.delete(id);
@@ -2851,11 +2862,11 @@ function guestApply(S){const keep=new Set();
  TSEL=S.TS||null;SATJ=S.SAT||[];if(S.SCD){SATCD[ME]=S.SCD[0];SATCD[1-ME]=S.SCD[1]}paused=S.paused;WIN=S.WIN;$('p').textContent=paused?'Reanudar':'Pausa';
  DV=[];for(const u of U){const d=u.dr;if(!d)continue;if(d.st=='on')DV.push({s:u.s,x:d.x,y:d.y,r:DR,sq:u.sq});else if(d.st=='out'||d.st=='back')DV.push({s:u.s,x:d.x,y:d.y,r:90,sq:u.sq})}}
 function guestTick(dt){if(TEAMM&&(selT-=dt)<=0){selT=.25;const ids=[...sel].filter(u=>u.s==ME).map(u=>u.id),k=ids.join(',');if(k!==selK){selK=k;netSend({t:'c',a:'sel',ids})}}if(TVIEW&&(thT-=dt)<=0){thT=1;try{threatTick()}catch(e){}}F.forEach(f=>f.age+=dt);fxScan();F=F.filter(f=>f.age<f.dur+(f.kind=='b'?.02:f.kind=='fr'?0:.35));PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);CLK+=dt;
- const k=Math.min(1,dt*9);for(const u of U){if(u.nx==null)continue;u.x+=(u.nx-u.x)*k;u.y+=(u.ny-u.y)*k}
+ const k=Math.min(1,dt*9),nw=performance.now();for(const u of U){if(u.nx==null)continue;if(u.vx&&nw-u._nt<250){u.nx+=u.vx*dt;u.ny+=u.vy*dt}u.x+=(u.nx-u.x)*k;u.y+=(u.ny-u.y)*k}
  if((CT-=dt)<=0){CT=.3;QUIET=true;try{comms()}finally{QUIET=false}}}
 function netRecv(d){if(!d||!d.t)return;
  if(d.t=='c'&&NETM=='host')hostCmd(d);
- else if(d.t=='s'&&NETM=='guest')guestApply(d);
+ else if(d.t=='s'&&NETM=='guest'){const S=snapMerge(d);if(S&&S.U&&S.H)guestApply(S)}
  else if(d.t=='note'){if(d.text)flash2(d.text,d.ping);if(d.ping)PINGS.push(d.ping)}
  else if(d.t=='flash'){$('oHint').textContent=d.text;fT=4}}
 // ----- lobby y conexión PeerJS
@@ -2876,7 +2887,7 @@ function hostGame(){if(!rtcOK()){lobbyMsg('Este navegador o esta vista no permit
 function joinGame(){const code=$('lobIn').value.trim().toUpperCase();if(code.length<4){lobbyMsg('Escribe el código que te dio tu amigo.');return}
  if(!rtcOK()){lobbyMsg('Este navegador o esta vista no permite conexiones en línea. Abre la versión descargada en Chrome, Edge o Firefox.');return}
  lobbyMsg('Conectando…');loadPeer(()=>{try{peer=new Peer()}catch(e){lobbyMsg('No se pudo conectar en este entorno. Usa la versión descargada.');return}
-  peer.on('open',()=>{const c=peer.connect('frente-norte-'+code,{reliable:true});NETM='guest';wire(c,'guest');c.on('open',()=>{U.length=0;startGame('guest');flash2('Conectado: tú eres el bando rojo (derecha).')});
+  peer.on('open',()=>{const c=peer.connect('frente-norte-'+code,{reliable:true,serialization:'json'});NETM='guest';wire(c,'guest');c.on('open',()=>{U.length=0;startGame('guest');flash2('Conectado: tú eres el bando rojo (derecha).')});
    setTimeout(()=>{if(!started)lobbyMsg('No se encontró la partida. Revisa el código y que tu amigo siga esperando.')},12000)});
   peer.on('error',e=>lobbyMsg(e.type=='peer-unavailable'?'No existe una partida con ese código (o tu amigo cerró la ventana).':e.type=='network'||e.type=='server-error'?'No se pudo contactar el servidor de conexión. Revisa tu internet y vuelve a intentar.':'Error de conexión: '+(e.type||e)))})}
 function toggleFS(){const d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement);if(r&&r.catch)r.catch(()=>flash2('Este navegador o página no permite la pantalla completa.'))}}catch(err){flash2('Este navegador o página no permite la pantalla completa.')}}
@@ -2902,6 +2913,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.37.0',a:['En línea: se envía solo lo que cambió (unas 4 veces menos datos)','El movimiento del rival se ve más suave aunque la conexión tarde'],q:[]},
  {v:'4.36.0',a:['Contador de FPS pequeño en la esquina superior izquierda (verde: fluido, amarillo: medio, rojo: lento)'],q:[]},
  {v:'4.35.0',a:['Cámara más fluida con el zoom alejado (500 m a 1 km): al moverla solo se pinta la franja nueva del mapa, sin copiar la imagen entera en cada cuadro','El mapa alejado usa versiones reducidas ya preparadas, mucho más livianas de dibujar','Las marcas del combate (cráteres, huellas) ya no obligan a repintar todo el fondo cada medio segundo'],q:[]},
  {v:'4.34.0',a:['Granadas dentro de una casa: solo dañan a los que están en la misma habitación; las paredes protegen a los de afuera','Los heridos y caídos dentro de una casa ya no aparecen sobre el techo: se ven dentro, y el interior sigue a la vista mientras haya un herido tuyo','Los soldados ya no se achican al entrar a una casa','Interior nuevo a la escala del soldado: pisos, paredes con puertas y ventanas, y muebles proporcionados','En calidad media el terreno vuelve a verse nítido con zoom cuando la cámara se detiene'],q:['Interior antiguo de la casa (muebles diminutos que no calzaban con el tamaño de los soldados)']},
@@ -2998,7 +3010,7 @@ function hostOnline(){onReset();const o=ON={role:'host',code:mkCode()};$('lobHos
 function onGuestFail(){const o=ON;if(!o||o.commit)return;if((o.wsFail||!o.ws)&&(o.pFail||!rtcOK())){lobbyMsg('No existe una partida con el código '+o.code+'. Revisa el código y que tu amigo siga esperando en la pantalla del código.');onReset()}}
 function joinOnline(){const code=$('lobIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<5){lobbyMsg('Escribe el código de 6 letras que te dio tu amigo.');return}
  onReset();const o=ON={role:'guest',code};lobbyMsg('Buscando la partida '+code+'…');onWS(o,'guest');
- if(rtcOK())loadPeer(()=>{if(ON!==o)return;try{const peer=new Peer();o.peer=peer;peer.on('open',()=>{if(ON!==o)return;const c=peer.connect('frente-norte-'+code,{reliable:true});
+ if(rtcOK())loadPeer(()=>{if(ON!==o)return;try{const peer=new Peer();o.peer=peer;peer.on('open',()=>{if(ON!==o)return;const c=peer.connect('frente-norte-'+code,{reliable:true,serialization:'json'});
    c.on('data',d=>{if(ON!==o)return;if(d&&d.t=='go'&&!o.commit){o.pc=c;onCommit('peer','guest');return}if(o.commit=='peer'&&o.pc===c)netRecv(d)});c.on('close',()=>{if(ON===o&&o.pc===c)onLost()})});
   peer.on('error',e=>{o.pFail=1;onGuestFail()})}catch(e){o.pFail=1;onGuestFail()}});else o.pFail=1;
  o.t1=setTimeout(()=>{if(ON===o&&!o.commit)lobbyMsg('Buscando la partida '+code+'… (el servidor puede tardar hasta un minuto en despertar)')},8000);
