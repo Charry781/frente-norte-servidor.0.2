@@ -245,7 +245,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450,y:1725,hp:600},{s:1,x:5310,y:1725,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.1.1';
+const GAMEVER='4.2.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -719,7 +719,7 @@ function mgF(u,k){const g=MG[u.mg];if(!g){u.mg=null;return 1}const rem=Math.hypo
  if(g.t!==CLK){g.t=CLK;let a=0,n=0;g.ids=g.ids.filter(id=>{const o=U.find(q=>q.id==id&&q.mg===u.mg&&q.hp>0);if(o){a+=Math.hypot(o.tx-o.x,o.ty-o.y);n++}return!!o});g.mean=n?a/n:rem;if(n<2){delete MG[u.mg];u.mg=null;return 1}}
  let f=g.sp/k.sp;const dv=rem-g.mean;if(dv<-8)f*=Math.max(.35,1+dv/30);else if(dv>8)f=Math.min(1,f*(1+Math.min(.35,(dv-8)/40)));return f}
 function move(u,k,dt){
- let tx=u.tx,ty=u.ty,sp=k.sp*dt*sm(u)*(u.wire?.4:1)*(u.carry?.6:1)*(u.mg&&!(u.run>0)&&!u.inc?mgF(u,k):1);
+ let tx=u.tx,ty=u.ty,sp=k.sp*dt*sm(u)*(u.wire?.4:1)*(u.carry?cSpd(u):1)*(u.mg&&!(u.run>0)&&!u.inc?mgF(u,k):1);
  if(u.k!='drn'){sp*=SPD*(u.run>0?2:1);
   if(!u.fm&&!u.board&&!u.resup&&!u.rescue&&!u.carry&&!u.mt&&!u.pmed&&!(u.guard&&!u.inc)&&u.sq&&BND[u.sq]!==undefined&&u.ft!=BND[u.sq]){const q=u.p&&u.p[u.pi];if(q)u.ang=Math.atan2(q.y-u.y,q.x-u.x);return}
   if(!u.fm&&!u.board&&!u.mt&&!u.pmed&&!u.guard&&u.sq&&LAG[u.sq]){const l=LAG[u.sq].u;if(l!==u&&D(u,l)>28&&Math.hypot(u.tx-u.x,u.ty-u.y)<LAG[u.sq].r)return}
@@ -2216,12 +2216,19 @@ function ordIcons(){for(const b of document.querySelectorAll("#ord button")){if(
  setInterval(()=>{if(tb){if(tb.hidden||$('panel').hidden){tb=null;tip.hidden=true}else if(tip.querySelector('b').textContent!==tb.dataset.label)show(tb)}},250)}
 setInterval(panel,200);
 function secPoly(o,a,h){const R_=vR(o),pts=[{x:o.x,y:o.y}],N=60;for(let i=0;i<=N;i++){const b=a-h+2*h*i/N,c=Math.cos(b),sn=Math.sin(b);let r=4;for(;r<R_;r+=2.5){const X=o.x+c*r,Y=o.y+sn*r;if(X<0||Y<0||X>W||Y>H||ter({x:X,y:Y})==2)break}pts.push({x:o.x+c*r,y:o.y+sn*r})}return pts}
+function cSpd(u){const dg=!!((u.cas&&u.cas.cb)||(u.inc&&u.inc.t>.5)||u.supd>0||u.pin||U.some(o=>o.s!=u.s&&o.k&&o.k!='drn'&&!o.inside&&o.hp>0&&Math.abs(o.x-u.x)<120&&Math.abs(o.y-u.y)<120&&D(o,u)<120&&vis(u.s,o)));u.cdg=dg;return dg?.42:.68}
+function drawBody(d,x,y,a,sc){g.save();g.translate(x,y);if(SOLR){g.rotate(a);const fw=SOLD.fw,S=SOLW*sc;g.drawImage((d.s==ME?SOLI.a:SOLI.b)[SOLV(d.k||(d.u&&d.u.k))],SOLF.dead*fw,0,fw,fw,-S/2,-S/2,S,S)}else{g.rotate(a+1.3);if(SPR.naturalWidth){const h=SL*sc*84/180;g.drawImage(SPR,-SL*sc*SPX,-h*SPY,SL*sc,h)}}g.restore()}
+function drawCarry(){const z=1/cam.z;for(const u of U){const d=u.carry;if(!d||u.inside||u.veh||(u.s!=ME&&!vis(ME,u)))continue;const a=u.ang||0;
+  if(u.cdg){const sw=Math.sin(ANIMT*6+u.id)*.12,bx=u.x-Math.cos(a)*4.6,by=u.y-Math.sin(a)*4.6;g.globalAlpha=.95;drawBody(d,bx,by,a+Math.PI+sw,1);g.globalAlpha=1;g.strokeStyle='rgba(60,45,30,.8)';g.lineWidth=.7*z;g.beginPath();g.moveTo(u.x-Math.cos(a)*1.2,u.y-Math.sin(a)*1.2);g.lineTo(bx+Math.cos(a)*1.6,by+Math.sin(a)*1.6);g.stroke();
+   g.fillStyle='rgba(120,90,60,.25)';for(let i=1;i<4;i++){g.beginPath();g.arc(u.x-Math.cos(a)*(5+i*2.2),u.y-Math.sin(a)*(5+i*2.2),.7,0,7);g.fill()}}
+  else{const bob=Math.abs(Math.sin(ANIMT*7+u.id))*.35;g.globalAlpha=.98;drawBody(d,u.x-Math.cos(a)*.4,u.y-Math.sin(a)*.4-bob,a+Math.PI/2,.82);g.globalAlpha=1}
+  g.fillStyle='#fff';g.fillRect(u.x+2.4,u.y-5.5,1,3);g.fillRect(u.x+1.4,u.y-4.5,3,1)}}
 function drawSec(){const z=1/cam.z,seen=new Set();const fillP=(P,al)=>{g.beginPath();g.moveTo(P[0].x,P[0].y);P.forEach(q=>g.lineTo(q.x,q.y));g.closePath();g.fillStyle=`rgba(255,235,59,${al})`;g.fill();g.strokeStyle='rgba(255,235,59,.7)';g.lineWidth=1*z;g.stroke()};
  for(const u of sel){if(!u.sec||u.s!=ME)continue;const key=u.sq||u.id;if(seen.has(key))continue;seen.add(key);const o=U.find(x=>x.sq==u.sq&&x.k=='obs'&&x.sec)||u;fillP(secPoly(o,o.sec.a,o.sec.h),.14)}
  if(mode=='sec'){const o=[...sel].find(u=>u.k=='obs')||[...sel].find(u=>u.k=='fra');if(o)fillP(secPoly(o,Math.atan2(mouse.y-o.y,mouse.x-o.x),.52),.1)}
  for(const d of DOWN){if(d.s!=ME&&!vis(ME,d))continue;g.save();g.translate(d.x,d.y);g.globalAlpha=.75;if(SOLR){g.globalAlpha=.95;g.rotate(d.ang||0);const fw=SOLD.fw,S=SOLW;g.drawImage((d.s==ME?SOLI.a:SOLI.b)[SOLV(d.k||(d.u&&d.u.k))],SOLF.dead*fw,0,fw,fw,-S/2,-S/2,S,S)}else{g.rotate((d.ang||0)+1.3);if(SPR.naturalWidth){const h=SL*84/180;g.drawImage(SPR,-SL*SPX,-h*SPY,SL,h)}}g.restore();g.globalAlpha=1;
   g.fillStyle=(d.s!=ME)?'#ef5350':'#fff';g.fillRect(d.x-.6,d.y-5.5,1.2,3.6);g.fillRect(d.x-1.8,d.y-4.3,3.6,1.2);if((d.s==ME)){g.strokeStyle='#ef5350';g.lineWidth=1.2*z;g.beginPath();g.arc(d.x,d.y,4.5,-Math.PI/2,-Math.PI/2+d.t/180*6.283);g.stroke()}}
- for(const u of U)if(u.carry&&(!u.s!=ME||vis(ME,u))){g.fillStyle='#fff';g.fillRect(u.x+2.4,u.y-5.5,1,3);g.fillRect(u.x+1.4,u.y-4.5,3,1)}}
+ try{drawCarry()}catch(e){}}
 function drawPlace(){if(!PL)return;const z=1/cam.z,ok=fortOK(PL.x,PL.y,PL.ang);g.save();g.translate(PL.x,PL.y);g.rotate(PL.ang);g.globalAlpha=.75;if(FSP.naturalWidth)g.drawImage(FSP,-FL/2,-FT/2,FL,FT);g.globalAlpha=1;
  g.strokeStyle=ok?'#66bb6a':'#ef5350';g.lineWidth=1.5*z;g.setLineDash([4*z,3*z]);g.strokeRect(-FL/2-1,-FT/2-1,FL+2,FT+2);g.setLineDash([]);
  g.fillStyle=ok?'#66bb6a':'#ef5350';g.beginPath();g.moveTo(0,-FT/2-2);g.lineTo(-2.5,-FT/2-5);g.lineTo(2.5,-FT/2-5);g.fill();g.restore();
@@ -2530,6 +2537,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.2.0',a:['Animaciones de heridos: bajo fuego el compañero arrastra al herido por el suelo (más lento); sin peligro lo carga al hombro'],q:[]},
  {v:'4.1.1',a:['La bengala ilumina un área de 300 m de radio (antes 230 m)'],q:[]},
  {v:'4.1.0',a:['Embarque arreglado: las tropas van al costado del vehículo y suben aunque estén bajo fuego o atascadas','El ingeniero de telecomunicaciones busca solo la moto libre más cercana (sin límite de distancia): la moto lo recoge, va a cada punto, se baja, construye la antena y vuelve a subir'],q:[]},
  {v:'4.0.0',a:['Bengalas: cada soldado lleva 2; el jugador las lanza para iluminar una zona durante 1 min 30 s','Visión nocturna para blindados, francotiradores y observadores (las bengalas la deslumbran)','Los curados del hospital se canjean por 25 de suministros cada uno','Movilidad: tropas un 12 % más rápidas, arrancan antes y recortan mejor las rutas','Este recuadro de novedades'],q:['Los curados ya no vuelven al campo de batalla ni forman una unidad mixta']},
