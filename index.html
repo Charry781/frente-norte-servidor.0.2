@@ -246,7 +246,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.11.0';
+const GAMEVER='4.12.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1190,6 +1190,24 @@ function trAssault(u,tg,w,k,dt,d){const T=trOf(tg);if(!T||!w)return false;u.cqbm
 let KITN=0;
 function kitTick(u,k,dt){if(isV(u)||u.k=='drn'||!k.hp)return;if(u.kitT>0){u.kitT-=dt;u.duck=1;u.cd=Math.max(u.cd,.3);if(u.kitT<=0){u.kitT=0;u.hp=Math.min(k.hp,u.hp+k.hp*.5);u.kit=0;if(u.s==ME&&!(KITN>CLK)){KITN=CLK+12;note(u.s,'✚ Un soldado usó su botiquín personal y recuperó la mitad de su vida.')}}return}
  if((u.kit??1)>0&&u.hp>0&&u.hp<k.hp*.45&&!u.pmed&&!u.carry&&(u.hs!=null||inCov(u)||inTr(u)||!u.inc||u.inc.t<1.5))u.kitT=4}
+// ===== compañeros se pasan munición
+let AMST=0,AMSN=0;const AMSB=o=>isV(o)||o.k=='drn'||o.inside||o.veh||o.carry||o.cas||o.ambC||o.kitT>0||o.bld||o.resup||o.board||o.hs!=null||o.mt||o.pmed||o.ams||o.hp<=0;
+function amsTick(dt){if((AMST-=dt)>0)return;AMST=1;for(const u of U){const rb=u.resup;u.resup=null;const bz=AMSB(u);u.resup=rb;if(bz||!(AMX(u)>1)||u.am>AMX(u)*.2||(u._amsC||0)>CLK)continue;
+  const o=U.filter(q=>q!==u&&q.s==u.s&&!AMSB(q)&&AMX(q)>1&&q.am>AMX(q)*.5&&!(q.force>0)&&(q._amsC||0)<=CLK&&D(q,u)<45).sort((a,b)=>(D(a,u)-(a.sq==u.sq?15:0))-(D(b,u)-(b.sq==u.sq?15:0)))[0];
+  if(o){o.ams={r:u.id,ph:'go',t:0,g:1};u.ams={r:o.id,ph:'wait',t:0};u.resup=null;u.tx=u.x;u.ty=u.y;u.p=null;o.fm=null;o.cov=null;o.guard=null;o.p=null}}}
+function amsStep(u,k,dt){const A=u.ams,o=U.find(q=>q.id===A.r);
+ const end=()=>{u.ams=null;if(o&&o.ams&&o.ams.r===u.id)o.ams=null};
+ if(!o||o.hp<=0||o.inside||o.veh||u.carry||u.cas||u.inside||u.veh||(u.force>0&&A.ph!='pass')||(A.t+=dt)>25){end();return false}
+ if(!A.g){if(A.ph=='pass'){u.duck=1;u.ang=Math.atan2(o.y-u.y,o.x-u.x);u.tx=u.x;u.ty=u.y;u.p=null;u.cd=Math.max(u.cd||0,.2);return true}u.tx=u.x;u.ty=u.y;u.p=null;return true}
+ if(A.ph=='go'){const d=D(u,o);if(d<2.8){A.ph='pass';A.pt=1.6;o.ams.ph='pass';u.tx=u.x;u.ty=u.y;u.p=null}else{const a=Math.atan2(u.y-o.y,u.x-o.x);if(Math.hypot(u.tx-o.x,u.ty-o.y)>3.5){u.tx=o.x+Math.cos(a)*2;u.ty=o.y+Math.sin(a)*2;u.p=null}move(u,k,dt);return true}}
+ if(A.ph=='pass'){u.duck=1;u.ang=Math.atan2(o.y-u.y,o.x-u.x);u.cd=Math.max(u.cd||0,.2);if((A.pt-=dt)<=0){const mu=AMX(u),mo=AMX(o),f=Math.min(.3,(u.am/mu-.2)*.6+.15);const gv=Math.max(1,Math.round(mu*f));u.am=Math.max(0,u.am-gv);o.am=Math.min(mo,o.am+Math.max(1,Math.round(mo*f)));if(o.mag!=null&&MAG[o.k])o.mag=Math.max(o.mag,MAG[o.k]);
+   u._amsC=CLK+25;o._amsC=CLK+10;if(u.s==ME&&AMSN<CLK){AMSN=CLK+15;note(u.s,'📦 Un soldado le pasó cargadores a un compañero que se estaba quedando sin munición.')}end()}return true}
+ return false}
+function drawAms(){const z=1/cam.z;for(const u of U){const A=u.ams;if(!A||!A.g||A.ph!='pass'||(u.s!=ME&&!vis(ME,u)))continue;const o=U.find(q=>q.id===A.r);if(!o)continue;
+  const f=1-Math.max(0,A.pt)/1.6,ph=(f*2)%1,x=u.x+(o.x-u.x)*ph,y=u.y+(o.y-u.y)*ph-Math.sin(ph*Math.PI)*1.6,a=Math.atan2(o.y-u.y,o.x-u.x);
+  g.strokeStyle='rgba(70,60,45,.9)';g.lineWidth=.8*z;g.beginPath();g.moveTo(u.x+Math.cos(a)*1.4,u.y+Math.sin(a)*1.4);g.lineTo(x,y+.4);g.stroke();
+  g.save();g.translate(x,y);g.rotate(a+.4);g.fillStyle='#2b2b26';g.fillRect(-.9,-.45,1.8,.9);g.fillStyle='#c9a640';g.fillRect(.55,-.35,.3,.7);g.restore();
+  }}
 // ===== después del combate: los compañeros llevan a los heridos a cubierto
 let CAST=0,CASN={};
 function casTick(dt){if((CAST-=dt)>0)return;CAST=1;for(const d of DOWN){if(d.claim&&!U.includes(d.claim))d.claim=null;if(d.claim||d.safe)continue;
@@ -1640,7 +1658,7 @@ function step_(dt){
   for(const id in G){const m=G[id];if(m.length<2||m.some(u=>u.force>0))continue;const mov=m.some(u=>u.p&&u.pi<u.p.length&&Math.hypot(u.tx-u.x,u.ty-u.y)>6);
    if(mov&&m.some(u=>urb(u)||u.eng>0||u.inc||u.alert>0))BND[id]=Math.floor(CLK/3)%2}}
  for(const e of SATJ)e.t-=dt;SATJ=SATJ.filter(e=>e.t>0);SATCD[0]=Math.max(0,SATCD[0]-dt);SATCD[1]=Math.max(0,SATCD[1]-dt);
- stepDrones(dt);stepAA(dt);stepFPV(dt);try{aiReact(dt)}catch(e){}antTick(dt);casTick(dt);grpTick(dt);hospTick(dt);routeTick(dt);stepMortars(dt);try{ppsTick(dt)}catch(e){}stepSmoke(dt);for(const f of FLR)f.t-=dt;FLR=FLR.filter(f=>f.t>0&&!(f.luz&&f.hp<=0));TWR=TWR.filter(t=>t.hp>0);stepGren(dt);if((SQTT-=dt)<=0){SQTT=2;sqTactics();try{pInit()}catch(e){}}if(TJ||(thT-=dt)<=0){if(!TJ)thT=.5;threatJob(1.5)}aT-=dt;PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);if((CT-=dt)<=0){CT=.125;CMS=1-CMS;comms(CMS)}
+ stepDrones(dt);stepAA(dt);stepFPV(dt);try{aiReact(dt)}catch(e){}antTick(dt);casTick(dt);try{amsTick(dt)}catch(e){}grpTick(dt);hospTick(dt);routeTick(dt);stepMortars(dt);try{ppsTick(dt)}catch(e){}stepSmoke(dt);for(const f of FLR)f.t-=dt;FLR=FLR.filter(f=>f.t>0&&!(f.luz&&f.hp<=0));TWR=TWR.filter(t=>t.hp>0);stepGren(dt);if((SQTT-=dt)<=0){SQTT=2;sqTactics();try{pInit()}catch(e){}}if(TJ||(thT-=dt)<=0){if(!TJ)thT=.5;threatJob(1.5)}aT-=dt;PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);if((CT-=dt)<=0){CT=.125;CMS=1-CMS;comms(CMS)}
  LAG={};for(const u of U){if(!u.sq||u.board||u.k=='drn'||u.eng>0||u.cov||u.resup||u.rescue||u.carry||u.guard)continue;const r=Math.hypot(u.tx-u.x,u.ty-u.y);if(r<6||(u.p&&u.pi>=u.p.length))continue;const c=LAG[u.sq];if(!c||r>c.r)LAG[u.sq]={u,r}}
  for(const u of U){const k=K[u.k];
   if(PIST[u.k]&&!u.inside){if(!u.pis&&u.am<=0&&(u.pa??45)>0){u.pis=1;u.am=u.pa??45;u.mag=Math.min(15,u.am);u.rl=0;if(u.s==ME&&u.sq&&!(PSN[u.sq]>CLK)){PSN[u.sq]=CLK+30;note(u.s,`🔫 ${u.k=='coh'?'El antitanque se quedó sin misiles':'Un fusilero se quedó sin munición'}: sigue combatiendo con su pistola.`)}}else if(u.pis&&u.am<=0)u.pa=0;if(u.pis)u.pa=u.am}
@@ -1651,7 +1669,7 @@ function step_(dt){
   if(u.board&&!u.veh){dt_=dt;boardTick(u)}
   if(u.inside>0){u.inside-=dt;if(u.inside<=0){u.inside=0;u.hp=k.hp;u.pis=0;u.pa=45;u.mag=MAG[u.k]||0;u.am=k.am;u.gn=10;u.resup=null;u.y+=4;u.p=null;if(u.rt){u.tx=u.rt.x;u.ty=u.rt.y;u.rt=null}if(u.rg){u.guard=u.rg;u.rg=null;u.gT=R(25,45)}}continue}
   if(u.lie&&(!u.guard||Math.hypot(u.tx-u.x,u.ty-u.y)>=3))u.lie=0;u.mv=0;u.ox=u.x;u.oy=u.y;u.wire=0;if(u.k!='drn')for(const f of FORT)if(f.s!=u.s&&segD(u,f)<3.5){u.wire=1;u.hp-=8*dt;u.inc=u.inc||{x:f.x,y:f.y,t:.5}}u.cd-=dt;u.gcd=(u.gcd||0)-dt;u.force=Math.max(0,(u.force||0)-dt);u.eng=Math.max(0,(u.eng||0)-dt);u.covT=(u.covT||0)-dt;u.run=Math.max(0,(u.run||0)-dt);u.runCd=Math.max(0,(u.runCd||0)-dt);if(!isV(u)&&u.k!='drn'&&!u.inside){const e=uNear(u.x,u.y,2).find(o=>o.s!=u.s&&!o.inside&&o.k&&o.k!='drn'&&!isV(o)&&Math.abs(o.x-u.x)<.6&&Math.abs(o.y-u.y)<.6);if(e){const a=Math.atan2(u.y-e.y,u.x-e.x)+R(-.4,.4),sp=K[u.k].sp*dt*SPD*1.4,nx=u.x+Math.cos(a)*sp,ny=u.y+Math.sin(a)*sp;if(!nb_(nx,ny)){u.x=nx;u.y=ny;u.mv=1}}if(!u.ride)for(const v of VLIST){if(Math.abs(v.x-u.x)>9||Math.abs(v.y-u.y)>9||!hitTruck(v,u,.15))continue;const a=v.ang||0,c=Math.cos(a),sn=Math.sin(a),dx=u.x-v.x,dy=u.y-v.y,lx=dx*c+dy*sn,ly=-dx*sn+dy*c,[hx,hy]=VDIM[v.k];let nlx=lx,nly=ly;if(hx-Math.abs(lx)<hy-Math.abs(ly))nlx=Math.sign(lx||1)*(hx+.35);else nly=Math.sign(ly||1)*(hy+.35);const nx=v.x+nlx*c-nly*sn,ny=v.y+nlx*sn+nly*c;if(!nb_(nx,ny)){u.x=nx;u.y=ny}}}u.supd=Math.max(0,(u.supd||0)-dt);u.thr=Math.max(0,(u.thr||0)-dt);if(u.dodge&&!(u.run>0)&&Math.hypot(u.tx-u.x,u.ty-u.y)<2&&!GREN.some(q=>D(q,u)<q.sp*2)){u.tx=u.dodge.x;u.ty=u.dodge.y;u.p=null;u.dodge=null}u.duck=Math.max(0,(u.duck||0)-dt);u.rl=Math.max(0,(u.rl||0)-dt);if(u.fl){u.fl.t-=dt;if(u.fl.t<=0||D(u,u.fl)<5||u.force>0||u.resup||(u.fl.tg&&!U.some(o=>o.id==u.fl.tg)))u.fl=null}u.alert=Math.max(0,(u.alert||0)-dt);if(u.inc&&(u.inc.t-=dt)<=0)u.inc=null;if(u.run>0)u.force=Math.max(u.force,.2);
-  kitTick(u,k,dt);if(u.cas&&casStep(u,k,dt))continue;if(u.ambC&&!u.veh&&!u.inside&&ambCrew(u,k,dt))continue;
+  kitTick(u,k,dt);if(u.cas&&casStep(u,k,dt))continue;if(u.ams&&amsStep(u,k,dt))continue;if(u.ambC&&!u.veh&&!u.inside&&ambCrew(u,k,dt))continue;
   if(u.hgo!=null&&u.hs==null)hgoTick(u);if(u.hs!=null&&hsTick(u,w,k,dt))continue;
   if(u.k!='drn'&&!u.inside){const shot=u.inc&&u.inc.t>1;if(shot&&!u.force&&!u.run&&!u.cqbm&&!u.carry&&!u.bld&&!u.man&&!inCov(u)&&!(u.cov&&Math.hypot(u.cov.x-u.x,u.cov.y-u.y)<10)){if(!(u.prone>0)){u.p=null;u.cov=null}u.prone=3.5}else if(u.prone>0)u.prone-=dt;
    if(u.force||u.run)u.prone=0;
@@ -2306,9 +2324,14 @@ function drawCarry(){const z=1/cam.z;for(const u of U){const d=u.carry;if(!d||u.
 function drawSec(){const z=1/cam.z,seen=new Set();const fillP=(P,al)=>{g.beginPath();g.moveTo(P[0].x,P[0].y);P.forEach(q=>g.lineTo(q.x,q.y));g.closePath();g.fillStyle=`rgba(255,235,59,${al})`;g.fill();g.strokeStyle='rgba(255,235,59,.7)';g.lineWidth=1*z;g.stroke()};
  for(const u of sel){if(!u.sec||u.s!=ME)continue;const key=u.sq||u.id;if(seen.has(key))continue;seen.add(key);const o=U.find(x=>x.sq==u.sq&&x.k=='obs'&&x.sec)||u;fillP(secPoly(o,o.sec.a,o.sec.h),.14)}
  if(mode=='sec'){const o=[...sel].find(u=>u.k=='obs')||[...sel].find(u=>u.k=='fra');if(o)fillP(secPoly(o,Math.atan2(mouse.y-o.y,mouse.x-o.x),.52),.1)}
- for(const d of DOWN){if(d.s!=ME&&!vis(ME,d))continue;g.save();g.translate(d.x,d.y);g.globalAlpha=.75;if(SOLR){g.globalAlpha=.95;g.rotate(d.ang||0);const fw=SOLD.fw,S=SOLW;g.drawImage((d.s==ME?SOLI.a:SOLI.b)[SOLV(d.k||(d.u&&d.u.k))],SOLF.dead*fw,0,fw,fw,-S/2,-S/2,S,S)}else{g.rotate((d.ang||0)+1.3);if(SPR.naturalWidth){const h=SL*84/180;g.drawImage(SPR,-SL*SPX,-h*SPY,SL,h)}}g.restore();g.globalAlpha=1;
+ for(const d of DOWN){if(d.s!=ME&&!vis(ME,d))continue;const sd=d._sd??(d._sd=Math.random()*100),pr=Math.min(1,(d.t||0)/60);
+  {const br=1.6+pr*3.2,gr=g.createRadialGradient(d.x+.6,d.y+.4,0,d.x+.6,d.y+.4,br);gr.addColorStop(0,'rgba(90,10,8,.75)');gr.addColorStop(1,'rgba(90,10,8,0)');g.fillStyle=gr;g.beginPath();g.ellipse(d.x+.6,d.y+.4,br,br*.75,sd,0,7);g.fill()}
+  const wr=Math.sin(ANIMT*2.2+sd)*.09+Math.sin(ANIMT*5.1+sd*2)*.03,bre=1+Math.sin(ANIMT*3.4+sd)*.035;
+  g.save();g.translate(d.x,d.y);g.globalAlpha=.75;if(SOLR){g.globalAlpha=.95;g.rotate((d.ang||0)+wr);g.scale(bre,1/bre);const fw=SOLD.fw,S=SOLW;g.drawImage((d.s==ME?SOLI.a:SOLI.b)[SOLV(d.k||(d.u&&d.u.k))],SOLF.dead*fw,0,fw,fw,-S/2,-S/2,S,S)}else{g.rotate((d.ang||0)+1.3);if(SPR.naturalWidth){const h=SL*84/180;g.drawImage(SPR,-SL*SPX,-h*SPY,SL,h)}}g.restore();g.globalAlpha=1;
+  {const cy=(ANIMT*.27+sd)%1,a0=(d.ang||0);if(cy<.35&&!d.claim){const w=Math.sin(ANIMT*9+sd)*.6,hx=d.x+Math.cos(a0-1.2)*1.2,hy=d.y+Math.sin(a0-1.2)*1.2,la=a0-1.6+w;g.strokeStyle='rgba(60,70,45,.95)';g.lineWidth=.9*z;g.lineCap='round';g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+Math.cos(la)*3,hy+Math.sin(la)*3);g.stroke();g.fillStyle='#d9b08c';g.beginPath();g.arc(hx+Math.cos(la)*3.2,hy+Math.sin(la)*3.2,.4,0,7);g.fill()}
+   else{const hx=d.x+Math.cos(a0)*.25,hy=d.y+Math.sin(a0)*.25;g.fillStyle='#b98a6a';g.beginPath();g.arc(hx+Math.sin(ANIMT*4+sd)*.2,hy,.32,0,7);g.fill()}}
   g.fillStyle=(d.s!=ME)?'#ef5350':'#fff';g.fillRect(d.x-.6,d.y-5.5,1.2,3.6);g.fillRect(d.x-1.8,d.y-4.3,3.6,1.2);if((d.s==ME)){g.strokeStyle='#ef5350';g.lineWidth=1.2*z;g.beginPath();g.arc(d.x,d.y,4.5,-Math.PI/2,-Math.PI/2+d.t/180*6.283);g.stroke()}}
- try{drawCarry()}catch(e){}}
+ try{drawCarry()}catch(e){}try{drawAms()}catch(e){}}
 function drawPlace(){if(!PL)return;const z=1/cam.z,ok=fortOK(PL.x,PL.y,PL.ang);g.save();g.translate(PL.x,PL.y);g.rotate(PL.ang);g.globalAlpha=.75;if(FSP.naturalWidth)g.drawImage(FSP,-FL/2,-FT/2,FL,FT);g.globalAlpha=1;
  g.strokeStyle=ok?'#66bb6a':'#ef5350';g.lineWidth=1.5*z;g.setLineDash([4*z,3*z]);g.strokeRect(-FL/2-1,-FT/2-1,FL+2,FT+2);g.setLineDash([]);
  g.fillStyle=ok?'#66bb6a':'#ef5350';g.beginPath();g.moveTo(0,-FT/2-2);g.lineTo(-2.5,-FT/2-5);g.lineTo(2.5,-FT/2-5);g.fill();g.restore();
@@ -2617,6 +2640,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.12.0',a:['Los soldados se pasan cargadores cuando un compañero se queda sin munición, con animación del traspaso','Heridos en el piso animados: se retuercen, respiran, piden ayuda levantando el brazo y dejan un charco de sangre que crece'],q:[]},
  {v:'4.11.0',a:['Texturas más realistas: briznas de hierba con flores silvestres, piedras con sombra en la tierra y la grava, grietas y parches en el asfalto'],q:[]},
  {v:'4.10.0',a:['Ciclo de día: 15 min de día, 3 min de atardecer, 15 min de noche y 3 min de amanecer','Tropas aliadas con un aro azul en el suelo y enemigas con uno rojo; los vehículos llevan contorno de su color','Relieve más marcado: colinas más altas (hasta 75 m) y más numerosas, con sombreado más fuerte; la altura da más alcance de visión y las pendientes frenan a los vehículos'],q:[]},
  {v:'4.9.0',a:['Mapa un 50 % más grande (más del doble de superficie)','Casas, calles, ríos y árboles más grandes: ahora tienen proporción con los soldados y los vehículos (un camión ya no es tan largo como una casa)','Estacionamientos en los pueblos con autos civiles que bloquean el paso y sirven de cobertura'],q:[]},
