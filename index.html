@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.34.0';
+const GAMEVER='4.35.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -517,7 +517,7 @@ const ROOFS=['#b5533c','#a8612f','#8a8f96','#9b4a3f','#b07a4f','#7a6a5c','#6f7f5
 const S3B={casa:[12,8.5],iglesia:[24,14],granero:[20,11],hangar:[40,20],torre:[9,9],ruina:[40,20],cont:[11,4.6],chatarra:[13,6]};
 function s3draw(x,key,w,h,L,Wd){const S=S3[key];if(!S||!S.im.naturalWidth)return false;const sx=w/L,sy=h/Wd;x.drawImage(S.im,-S.ex*sx,-S.ez*sy,S.ex*2*sx,S.ez*2*sy);return true}
 function s3bld(x,h){if(!S3R||h.k=='muro')return false;let key=h.k;if(h.k=='casa'){let i=ROOFS.indexOf(h.c&&h.c[0]);if(i<0)i=Math.abs(Math.round(h.x*7+h.y*3))%7;key='casa'+i}else if(h.k=='cont'){let i=CONTC.indexOf(h.c&&h.c[0]);if(i<0)i=0;key='cont'+i}const B=S3B[h.k];if(!B)return false;x.save();x.translate(h.x,h.y);x.rotate(h.a||0);const ok=s3draw(x,key,h.w,h.h,B[0],B[1]);x.restore();return ok}
-function rebuildBase(){const x=BASEC.getContext('2d');x.setTransform(1/MS,0,0,1/MS,0,0);x.clearRect(0,0,W,H);paintAll(x,null);grain(x,.32,1);const m=MINI.getContext('2d');m.clearRect(0,0,MINI.width,MINI.height);m.drawImage(BASEC,0,0,MINI.width,MINI.height);TCACHE.clear(),DMV++}
+function rebuildBase(){const x=BASEC.getContext('2d');x.setTransform(1/MS,0,0,1/MS,0,0);x.clearRect(0,0,W,H);paintAll(x,null);grain(x,.32,1);const m=MINI.getContext('2d');m.clearRect(0,0,MINI.width,MINI.height);m.drawImage(BASEC,0,0,MINI.width,MINI.height);TCACHE.clear(),DMV++;BASEV++}
 const TREEV=[];{const cols=[['#7fae4a','#4f7f2e','#2e5420'],['#8bb653','#58883a','#355e25'],['#6f9e3f','#456f2a','#28481b'],['#9bbd5a','#679440','#3c6427'],['#78a24a','#4b7631','#2b4c1e'],['#a3b864','#738f42','#45622a']];
  for(const[l,m,d]of cols){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
   const gr=x.createRadialGradient(24,22,3,32,32,30);gr.addColorStop(0,l);gr.addColorStop(.55,m);gr.addColorStop(1,d);x.fillStyle=gr;x.beginPath();
@@ -717,8 +717,9 @@ function wearMark(x,m){let sd=(m.x*91+m.y*37)|0;const rn=()=>{sd=(sd*1103515245+
 function paintWear(x,v){if(!WEAR.length)return;for(const m of WEAR){if(v&&(m.x<v.x0-20||m.x>v.x1+20||m.y<v.y0-20||m.y>v.y1+20))continue;wearMark(x,m)}}
 function wearAdd(m){if(!started)return;if(m.x<0||m.y<0||m.x>W||m.y>H)return;WEAR.push(m);if(WEAR.length>7000)WEAR.splice(0,500);
  try{const b=BASEC.getContext('2d');b.save();b.setTransform(1/MS,0,0,1/MS,0,0);wearMark(b,m);b.restore()}catch(e){}
+ try{for(let L=1;L<BPYR.length;L++){const P=BPYR[L];if(!P||P.v!==BASEV)continue;const k=P.c.width/W,b=P.c.getContext('2d');b.save();b.setTransform(k,0,0,k,0,0);wearMark(b,m);b.restore()}if(BG&&BG.c&&BG.wx!=null&&!BG.job){const b=BG.c.getContext('2d');for(const i of[-1,0,1])for(const j of[-1,0,1]){b.save();b.setTransform(BG.z,0,0,BG.z,-(BG.wx+i*BG.w),-(BG.wy+j*BG.h));wearMark(b,m);b.restore()}}}catch(e){}
  const e=(m.r||2)*1.8+(m.t=='tk'?Math.hypot(m.x1-m.x,m.y1-m.y):0)+2;for(let ty=Math.floor((m.y-e)/TS);ty<=Math.floor((m.y+e)/TS);ty++)for(let tx=Math.floor((m.x-e)/TS);tx<=Math.floor((m.x+e)/TS);tx++){const c=TCACHE.get(tx+','+ty);if(!c)continue;const x=c.getContext('2d');x.save();x.setTransform(TSC,0,0,TSC,-tx*TS*TSC,-ty*TS*TSC);wearMark(x,m);x.restore()}WEARD=1}
-function wearTick(){if(WEARD&&!(wearTick.t>CLK)){WEARD=0;wearTick.t=CLK+.5;DMV++}
+function wearTick(){if(WEARD&&!(wearTick.t>CLK)){WEARD=0;wearTick.t=CLK+.5}
  for(const v of U){if(!isV(v)||v.k=='drn'||v.k=='uav'||v.k=='fpv'||v.inside)continue;if(v._tkx==null){v._tkx=v.x;v._tky=v.y;continue}const d=Math.hypot(v.x-v._tkx,v.y-v._tky);if(d<3.5)continue;if(d<20&&!onRoad(v)){const[hx,hy]=VDIM[v.k]||[6,3];wearAdd({t:'tk',x:v._tkx,y:v._tky,x1:v.x,y1:v.y,hw:v.k=='moto'?0:hy*.75,tw:v.k=='ifv'?1.1:.6})}v._tkx=v.x;v._tky=v.y}}
 function grain(x,a,sc){return;x.save();x.globalCompositeOperation='overlay';x.globalAlpha=a;const pt=x.createPattern(NZC,'repeat');if(sc&&pt.setTransform)pt.setTransform(new DOMMatrix().scale(sc));x.fillStyle=pt;x.fillRect(-1e5,-1e5,2e5,2e5);x.restore()}
 const BASEC=document.createElement('canvas');BASEC.width=Math.round(W/MS);BASEC.height=Math.round(H/MS);BASEC.getContext('2d').setTransform(1/MS,0,0,1/MS,0,0);paintAll(BASEC.getContext('2d'),null);grain(BASEC.getContext('2d'),.32,1);
@@ -736,25 +737,29 @@ function drawMapDetail(x,view,direct){const big=cam.z*Math.max(1,typeof dpr!='un
  for(let ty=Math.max(0,Math.floor(view.y0/TS));ty<=Math.min(Math.ceil(H/TS)-1,Math.floor(view.y1/TS));ty++)for(let tx=Math.max(0,Math.floor(view.x0/TS));tx<=Math.min(Math.ceil(W/TS)-1,Math.floor(view.x1/TS));tx++){
   const k=tx+','+ty;let t=TCACHE.get(k);if(t){TCACHE.delete(k);TCACHE.set(k,t)}else if(TMADE<(QL==2?2:1)&&(QL==2||DMLAST<22||performance.now()-TLAST>300)){t=makeTile(tx,ty);TMADE++}if(t)x.drawImage(t,tx*TS,ty*TS,TS+.3,TS+.3);else full=false}return full&&!(big&&QL>=1)}
 let BG=null,ZCH=0,ZLAST=0;const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-function baseBlit(x,v){const k=BASEC.width/W,x0=Math.max(0,Math.floor(v.x0-4)),y0=Math.max(0,Math.floor(v.y0-4)),x1=Math.min(W,Math.ceil(v.x1+4)),y1=Math.min(H,Math.ceil(v.y1+4));if(x1<=x0||y1<=y0)return;const sx=x0*k,sy=y0*k,sw=Math.min(BASEC.width-sx,(x1-x0)*k),sh=Math.min(BASEC.height-sy,(y1-y0)*k);x.drawImage(BASEC,sx,sy,sw,sh,x0,y0,sw/k,sh/k)}
+const BPYR=[];function baseLvl(L){if(L<=0)return BASEC;if(BPYR[L]&&BPYR[L].v===BASEV)return BPYR[L].c;const src=baseLvl(L-1),c=BPYR[L]&&BPYR[L].c||document.createElement('canvas');c.width=Math.max(1,Math.round(src.width/2));c.height=Math.max(1,Math.round(src.height/2));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);BPYR[L]={c,v:BASEV};return c}
+let BASEV=0;
+function baseBlit(x,v){const zz=x.getTransform().a,L=Math.max(0,Math.min(3,Math.floor(Math.log2((BASEC.width/W)/Math.max(.01,zz))))),IMG=baseLvl(L),k=IMG.width/W,x0=Math.max(0,Math.floor(v.x0-4)),y0=Math.max(0,Math.floor(v.y0-4)),x1=Math.min(W,Math.ceil(v.x1+4)),y1=Math.min(H,Math.ceil(v.y1+4));if(x1<=x0||y1<=y0)return;const sx=x0*k,sy=y0*k,sw=Math.min(IMG.width-sx,(x1-x0)*k),sh=Math.min(IMG.height-sy,(y1-y0)*k);x.drawImage(IMG,sx,sy,sw,sh,x0,y0,sw/k,sh/k)}
 function bgRender(c,ox,oy,z,rx,ry,rw,rh){if(rw<=0||rh<=0)return true;const x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(rx,ry,rw,rh);x.clip();x.fillStyle='#252d2a';x.fillRect(rx,ry,rw,rh);
  x.setTransform(z,0,0,z,-ox,-oy);x.imageSmoothingEnabled=true;const v={x0:(ox+rx)/z,y0:(oy+ry)/z,x1:(ox+rx+rw)/z,y1:(oy+ry+rh)/z};let ok=true;
  if(cam.z>1.15&&(cam.z*dpr<=TSCf()*1.18||QL<1||CAMMV())){let all=true;for(let ty=Math.max(0,Math.floor(v.y0/TS));ty<=Math.min(Math.ceil(H/TS)-1,Math.floor(v.y1/TS))&&all;ty++)for(let tx=Math.max(0,Math.floor(v.x0/TS));tx<=Math.min(Math.ceil(W/TS)-1,Math.floor(v.x1/TS));tx++)if(!TCACHE.has(tx+','+ty)){all=false;break}
   if(!all||v.x0<0||v.y0<0||v.x1>W||v.y1>H){x.imageSmoothingQuality='low';baseBlit(x,v)}x.imageSmoothingQuality='medium';ok=drawMapDetail(x,v,1)!==false}
  else{x.imageSmoothingQuality=cam.z>1.15?'low':'medium';baseBlit(x,v);if(cam.z>1.15)ok=drawMapDetail(x,v,1)!==false}x.restore();return ok}
+// el fondo en caché es circular: al mover la cámara solo se pinta la franja nueva, sin copiar la imagen entera en cada cuadro
+function bgPieces(B,cb){const w=B.w,h=B.h,sx0=((B.ox-B.wx)%w+w)%w,sy0=((B.oy-B.wy)%h+h)%h;for(const[sx,dx,ww]of[[sx0,0,w-sx0],[0,w-sx0,sx0]]){if(ww<=0)continue;for(const[sy,dy,hh]of[[sy0,0,h-sy0],[0,h-sy0,sy0]]){if(hh<=0)continue;cb(sx,sy,ww,hh,dx,dy)}}}
+function bgRW(B,X0,Y0,RW,RH){let ok=true;const w=B.w,h=B.h;for(let X=X0;X<X0+RW;){const px=((X-B.wx)%w+w)%w,sw=Math.min(X0+RW-X,w-px);for(let Y=Y0;Y<Y0+RH;){const py=((Y-B.wy)%h+h)%h,sh=Math.min(Y0+RH-Y,h-py);ok=bgRender(B.c,X-px,Y-py,B.z,px,py,sw,sh)&&ok;Y+=sh}X+=sw}return ok}
 function bgDraw(z,shx,shy){const M=96,cw=cv.width,ch=cv.height,w=cw+2*M,h=ch+2*M,ox=Math.round(cam.x*z)-M,oy=Math.round(cam.y*z)-M,now=performance.now();if(z!==ZLAST){ZLAST=z;ZCH=now}let B=BG;g.setTransform(1,0,0,1,0,0);
  const fresh=B&&B.w===w&&B.h===h&&B.dmv===DMV&&B.s3===S3R&&B.det===(cam.z>1.15);
  // zoom distinto: mientras cambia se estira la imagen anterior; cuando se queda quieto se repinta por franjas en 4 cuadros
  if(fresh&&B.z!==z){const k=z/B.z,X=B.ox*k-cam.x*z,Y=B.oy*k-cam.y*z,cover=X<=1&&Y<=1&&X+B.w*k>=cw-1&&Y+B.h*k>=ch-1;
-  if(cover){const st=()=>{g.imageSmoothingQuality='low';g.drawImage(B.c,X+shx,Y+shy,B.w*k,B.h*k)};if(now-ZCH<150){B.job=null;st();return}
+  if(cover){const st=()=>{g.imageSmoothingQuality='low';bgPieces(B,(sx,sy,ww,hh,dx,dy)=>g.drawImage(B.c,sx,sy,ww,hh,X+shx+dx*k,Y+shy+dy*k,ww*k,hh*k))};if(now-ZCH<150){B.job=null;st();return}
    if(!B.job||B.job.z!==z)B.job={z,ox,oy,i:0,n:4,ok:true};const J=B.job,bh=Math.ceil(h/J.n);J.ok=bgRender(B.c2,J.ox,J.oy,J.z,0,J.i*bh,w,Math.min(bh,h-J.i*bh))&&J.ok;J.i++;
-   if(J.i<J.n){st();return}const t=B.c;B.c=B.c2;B.c2=t;Object.assign(B,{z:J.z,ox:J.ox,oy:J.oy,ok:J.ok,job:null})}}
- if(!fresh||B.z!==z){if(!B||B.w!==w||B.h!==h){B=BG={c:mkC(w,h),c2:mkC(w,h)}}Object.assign(B,{w,h,z,ox,oy,dmv:DMV,s3:S3R,det:cam.z>1.15,job:null});B.ok=bgRender(B.c,ox,oy,z,0,0,w,h)}
- if(ox!==B.ox||oy!==B.oy){const dx=ox-B.ox,dy=oy-B.oy;if(Math.abs(dx)>=w*.7||Math.abs(dy)>=h*.7){B.ox=ox;B.oy=oy;B.ok=bgRender(B.c,ox,oy,z,0,0,w,h)}else{const x2=B.c2.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.globalCompositeOperation='copy';x2.drawImage(B.c,-dx,-dy);x2.globalCompositeOperation='source-over';let ok=true;
-  if(dx>0)ok=bgRender(B.c2,ox,oy,z,w-dx,0,dx,h)&&ok;else if(dx<0)ok=bgRender(B.c2,ox,oy,z,0,0,-dx,h)&&ok;if(dy>0)ok=bgRender(B.c2,ox,oy,z,0,h-dy,w,dy)&&ok;else if(dy<0)ok=bgRender(B.c2,ox,oy,z,0,0,w,-dy)&&ok;
-  const t=B.c;B.c=B.c2;B.c2=t;B.ox=ox;B.oy=oy;B.ok=B.ok&&ok}}
- else if(!B.ok&&TMADE<2)B.ok=bgRender(B.c,ox,oy,z,0,0,w,h);
- g.imageSmoothingEnabled=true;g.drawImage(B.c,Math.round(B.ox-cam.x*z+shx),Math.round(B.oy-cam.y*z+shy))}
+   if(J.i<J.n){st();return}const t=B.c;B.c=B.c2;B.c2=t;Object.assign(B,{z:J.z,ox:J.ox,oy:J.oy,wx:J.ox,wy:J.oy,ok:J.ok,job:null})}}
+ if(!fresh||B.z!==z){if(!B||B.w!==w||B.h!==h){B=BG={c:mkC(w,h),c2:mkC(w,h)}}Object.assign(B,{w,h,z,ox,oy,wx:ox,wy:oy,dmv:DMV,s3:S3R,det:cam.z>1.15,job:null});B.ok=bgRender(B.c,ox,oy,z,0,0,w,h)}
+ if(ox!==B.ox||oy!==B.oy){const dx=ox-B.ox,dy=oy-B.oy;if(Math.abs(dx)>=w*.7||Math.abs(dy)>=h*.7){B.ox=ox;B.oy=oy;B.wx=ox;B.wy=oy;B.ok=bgRender(B.c,ox,oy,z,0,0,w,h)}else{let ok=true;
+  if(dx>0)ok=bgRW(B,B.ox+w,oy,dx,h)&&ok;else if(dx<0)ok=bgRW(B,ox,oy,-dx,h)&&ok;if(dy>0)ok=bgRW(B,ox,B.oy+h,w,dy)&&ok;else if(dy<0)ok=bgRW(B,ox,oy,w,-dy)&&ok;B.ox=ox;B.oy=oy;B.ok=B.ok&&ok}}
+ else if(!B.ok&&TMADE<2){B.wx=ox;B.wy=oy;B.ok=bgRender(B.c,ox,oy,z,0,0,w,h)}
+ g.imageSmoothingEnabled=true;const bx=Math.round(B.ox-cam.x*z+shx),by=Math.round(B.oy-cam.y*z+shy);bgPieces(B,(sx,sy,ww,hh,dx,dy)=>g.drawImage(B.c,sx,sy,ww,hh,bx+dx,by+dy,ww,hh))}
 function drawMapLabels(x){if(cam.z>2.2)return;x.save();x.textAlign='center';x.font=`600 ${(14/cam.z).toFixed(1)}px Barlow,system-ui`;x.lineWidth=3/cam.z;
  for(const l of MAPD.labels){if(l.small)continue;x.strokeStyle='rgba(20,25,20,.75)';x.strokeText(l.t,l.x,l.y);x.fillStyle='#f3efe2';x.fillText(l.t,l.x,l.y)}x.restore()}
 const TERV=[0,1,2,4],CFV=[1,.6,.4,1,1],SMV=[1,.7,1,1,.1];const ter=p=>{const c=Math.floor(p.x/CW),r=Math.floor(p.y/CH);return c<0||r<0||c>=NW||r>=NH?0:TERV[TG[r*NW+c]]};
@@ -2897,6 +2902,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.35.0',a:['Cámara más fluida con el zoom alejado (500 m a 1 km): al moverla solo se pinta la franja nueva del mapa, sin copiar la imagen entera en cada cuadro','El mapa alejado usa versiones reducidas ya preparadas, mucho más livianas de dibujar','Las marcas del combate (cráteres, huellas) ya no obligan a repintar todo el fondo cada medio segundo'],q:[]},
  {v:'4.34.0',a:['Granadas dentro de una casa: solo dañan a los que están en la misma habitación; las paredes protegen a los de afuera','Los heridos y caídos dentro de una casa ya no aparecen sobre el techo: se ven dentro, y el interior sigue a la vista mientras haya un herido tuyo','Los soldados ya no se achican al entrar a una casa','Interior nuevo a la escala del soldado: pisos, paredes con puertas y ventanas, y muebles proporcionados','En calidad media el terreno vuelve a verse nítido con zoom cuando la cámara se detiene'],q:['Interior antiguo de la casa (muebles diminutos que no calzaban con el tamaño de los soldados)']},
  {v:'4.33.0',a:['Optimización para PCs sin tarjeta gráfica: nueva opción «Gráficos» (Automática, Alta, Media, Baja) en el menú y en la pantalla de inicio','En Automática el juego mide los cuadros por segundo y baja o sube la calidad solo','La cámara ya no se traba al moverla con zoom: el mapa se prepara en segundo plano y ya no se repinta entero en cada movimiento','Humo, polvo y paneles más livianos en calidad media y baja (se ven igual de presentes, cuestan menos)','No se quitó nada del juego: solo cambia la resolución y el detalle de los efectos'],q:[]},
  {v:'4.32.0',a:['Clic en una antena propia: se ven todas tus antenas, sus áreas de alcance y las conexiones entre ellas y con los operadores de drones; la seleccionada se resalta','Antenas sin enlace con ningún operador se marcan en rojo','Áreas de las antenas mucho más traslúcidas: se pintan como una sola zona y ya no se oscurecen al superponerse'],q:[]},
