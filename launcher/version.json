@@ -1,10 +1,10 @@
 {
- "version": "2.11.0",
+ "version": "2.12.0",
  "parts": [
   "FrenteNorte-Instalar.exe.part0",
   "FrenteNorte-Instalar.exe.part1",
   "FrenteNorte-Instalar.exe.part2"
  ],
- "size": 126888155,
- "sha256": "6287ca4374877c7634daaffa4b8e9b534fa613c703dda9f1fc13533a5e810049"
+ "size": 126888892,
+ "sha256": "b81fe39380feed0a07222d4e273c963555a77d417e1f06e79717001790d48b1e"
 }
