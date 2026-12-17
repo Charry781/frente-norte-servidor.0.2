@@ -245,7 +245,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450,y:1725,hp:600},{s:1,x:5310,y:1725,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.1.0';
+const GAMEVER='4.1.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2097,7 +2097,7 @@ function satJam(s,pt){if(SATCD[s]>0){if(s==ME)flash(`El satélite de guerra elec
  SATJ.push({s,x:Math.max(0,Math.min(W,pt.x)),y:Math.max(0,Math.min(H,pt.y)),t:SATT,id:++UID});SATCD[s]=SATR;
  note(s,'🛰 Guerra electrónica satelital activa durante 3 minutos: en 500 m los drones y antenas enemigos pierden la señal.');note(1-s,'⚠ Interferencia satelital enemiga: en la zona marcada tus drones y antenas no tienen señal durante 3 minutos.');return true}
 function order(m,pt){const us=[...sel].filter(u=>u.s==ME);
- if(m=='flare'){const c=us.filter(u=>!isV(u)&&u.k!='drn'&&!u.inside&&(u.bng??2)>0).sort((a,b)=>D(a,pt)-D(b,pt))[0];if(!c){flash('Los seleccionados no tienen bengalas.');return}let q={x:pt.x,y:pt.y};const d=D(c,q);if(d>250){q={x:c.x+(q.x-c.x)/d*250,y:c.y+(q.y-c.y)/d*250}}c.bng=(c.bng??2)-1;FLR.push({x:q.x,y:q.y,t:90,T:90,r:230,s:ME,x0:c.x,y0:c.y});note(ME,`🎆 Bengala lanzada: ilumina la zona 1 min 30 s (a ese soldado le queda${c.bng==1?'':'n'} ${c.bng}).`);return}
+ if(m=='flare'){const c=us.filter(u=>!isV(u)&&u.k!='drn'&&!u.inside&&(u.bng??2)>0).sort((a,b)=>D(a,pt)-D(b,pt))[0];if(!c){flash('Los seleccionados no tienen bengalas.');return}let q={x:pt.x,y:pt.y};const d=D(c,q);if(d>250){q={x:c.x+(q.x-c.x)/d*250,y:c.y+(q.y-c.y)/d*250}}c.bng=(c.bng??2)-1;FLR.push({x:q.x,y:q.y,t:90,T:90,r:300,s:ME,x0:c.x,y0:c.y});note(ME,`🎆 Bengala lanzada: ilumina la zona 1 min 30 s (a ese soldado le queda${c.bng==1?'':'n'} ${c.bng}).`);return}
  if(m=='sat'){satJam(ME,pt);return}
   if(m=='mrel'){const ids=new Set(us.filter(u=>u.k=='mor'&&u.mm).map(u=>u.mm)),ms=MORT.filter(x=>ids.has(x.id)&&!x.pk);if(!ms.length)return;if(!okPt(pt)||!areaOK(pt.x,pt.y,14,14)){flash('No hay espacio libre ahí para el mortero.');return}ms.forEach(m=>{m.pk={t:8,to:{x:pt.x,y:pt.y}};m.tgt=null;m.auto=false});flash('Los morteristas desarman el mortero (8 s) y lo llevan a la nueva posición.');return}
  if(m=='mpos'){const mo=us.filter(u=>u.k=='mor');if(!mo.length)return;if(sup<40){flash('Faltan suministros: la posición cuesta 40.');return}if(!okPt(pt)||!areaOK(pt.x,pt.y,14,14)){flash('No hay espacio libre ahí para el mortero.');return}sup-=40;const crew=U.filter(o=>o.s==ME&&o.k=='mor'&&mo.some(x=>x.sq==o.sq));const b={x:pt.x,y:pt.y,p:0,kind:'mort',T:15,n:crew.length};crew.forEach(o=>{o.bld=b;o.tx=b.x;o.ty=b.y;o.p=null;o.force=0;o.guard=null;o.fm=null;o.mm=null});flash('Los morteristas van a construir la posición (15 s).');return}
@@ -2530,6 +2530,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.1.1',a:['La bengala ilumina un área de 300 m de radio (antes 230 m)'],q:[]},
  {v:'4.1.0',a:['Embarque arreglado: las tropas van al costado del vehículo y suben aunque estén bajo fuego o atascadas','El ingeniero de telecomunicaciones busca solo la moto libre más cercana (sin límite de distancia): la moto lo recoge, va a cada punto, se baja, construye la antena y vuelve a subir'],q:[]},
  {v:'4.0.0',a:['Bengalas: cada soldado lleva 2; el jugador las lanza para iluminar una zona durante 1 min 30 s','Visión nocturna para blindados, francotiradores y observadores (las bengalas la deslumbran)','Los curados del hospital se canjean por 25 de suministros cada uno','Movilidad: tropas un 12 % más rápidas, arrancan antes y recortan mejor las rutas','Este recuadro de novedades'],q:['Los curados ya no vuelven al campo de batalla ni forman una unidad mixta']},
  {v:'3.9.0',a:['Polvorín de los ingenieros de combate: recarga la munición de los morteros a menos de 300 m','Munición de mortero (12 proyectiles)','Drones FPV: 90 % de daño a blindados, más rápidos, área mayor y más pequeños','Médicos automáticos que curan al 100 %','Movimiento más natural: aceleración, atajos y sin amontonarse'],q:['Morteros: menos cadencia y mucho menos daño a quienes están dentro de casas y trincheras (a cambio, más área)']},
