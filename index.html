@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.49.0';
+const GAMEVER='4.50.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2909,7 +2909,7 @@ function drawDrones(){const z=1/cam.z;for(const u of U){const d=u.dr;if(!d||!['o
 const VW={x0:0,y0:0,x1:W,y1:H};const inV=(x,y,m)=>x>VW.x0-m&&x<VW.x1+m&&y>VW.y0-m&&y<VW.y1+m;
 // ===== casas 3D como objetos del mapa (4.45): modelo procedural (paredes, ventanas, puertas, techo de tejas, chimenea)
 // proyección del juego: altura z sube en pantalla (y - B3K*z). Cada casa se dibuja una vez en su propio lienzo y se guarda.
-const B3K=.8,B3KIND={casa:1,iglesia:1,granero:1},B3C=new Map();let B3N=0,B3HS=null,B3HSL=null,B3VIS=[];
+const B3K=0,B3KIND={casa:1,iglesia:1,granero:1},B3C=new Map();let B3N=0,B3HS=null,B3HSL=null,B3VIS=[];
 const b3is=h=>!!B3KIND[h.k];
 function b3hash(h){let s=(Math.round(h.x*13)*73856093^Math.round(h.y*7)*19349663)>>>0;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}}
 const b3tn=(hex,f=1)=>{const n=parseInt(hex.slice(1),16);return`rgb(${(((n>>16)&255)*188/255*f)|0},${(((n>>8)&255)*194/255*f)|0},${((n&255)*184/255*f)|0})`};
@@ -2954,7 +2954,7 @@ function b3tex(x,f,h,P){const L=f.len,Hh=f.hgt;
   x.save();x.scale(.06,.06);x.fillStyle=B3NP||(B3NP=x.createPattern(B3NZ,'repeat'));x.fillRect(0,0,L/.06,Hh/.06);x.restore()
   x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,L,.32);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,.32,L,.12);return}
  if(f.m=='fascia'){x.fillStyle=b3tn(P.roof,.55);x.fillRect(0,0,L,Hh);return}
- if(f.m=='brick'){x.fillStyle=b3tn('#8e5a45');x.fillRect(0,0,L,Hh);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,Hh-.25,L,.25);return}
+ if(f.m=='brick'){x.fillStyle=b3tn('#8e5a45');x.fillRect(0,0,L,Hh);if(f.n[2]>.5){x.fillStyle='rgba(20,15,12,.85)';x.fillRect(L*.25,Hh*.25,L*.5,Hh*.5);return}x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,Hh-.25,L,.25);return}
  if(f.m=='twr'){x.fillStyle=b3tn(P.wall);x.fillRect(0,0,L,Hh);x.fillStyle=b3tn('#3a3530');const a=Hh-3.2;x.beginPath();x.moveTo(L/2-.8,a);x.lineTo(L/2+.8,a);x.lineTo(L/2+.8,a+1.6);x.arc(L/2,a+1.6,.8,0,Math.PI);x.fill();
   x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,Hh-.4,L,.4);return}
  // pared
@@ -2985,7 +2985,7 @@ function b3tex(x,f,h,P){const L=f.len,Hh=f.hgt;
 function b3render(h,S){const P=b3par(h),c=Math.cos(h.a||0),sn=Math.sin(h.a||0);
  const W3=([lx,ly,z])=>[c*lx-sn*ly,sn*lx+c*ly-B3K*z],R3=([lx,ly,z])=>[c*lx-sn*ly,sn*lx+c*ly,z];
  let F=b3faces(h,P);
- const extra=[];if(P.chim){const cx=P.cx,cy=(P.flip?-1:1)*h.h*.08,z0=P.Hw+P.R*.5,z1=P.Hw+P.R+1.6;extra.push(...b3box(P,cx-.6,cy-.6,cx+.6,cy+.6,z0,z1,'brick'))}
+ const extra=[];if(P.chim){const cx=P.cx,cy=(P.flip?-1:1)*h.h*.08,z0=P.Hw+P.R*.5,z1=P.Hw+P.R+1.6;extra.push(...b3box(P,cx-.6,cy-.6,cx+.6,cy+.6,z0,z1,'brick'),{o:[cx-.6,cy-.6,z1],U:[1,0,0],V:[0,1,0],len:1.2,hgt:1.2,n:[0,0,1],m:'brick',poly:[[0,0],[1.2,0],[1.2,1.2],[0,1.2]]})}
  let tw=null;if(P.tower){const t=Math.min(h.h*.55,7),x0=h.w/2-t*.2,ht=P.Hw+P.R+6;tw={x0,x1:x0+t,y0:-t/2,y1:t/2,ht};extra.push(...b3box(P,x0,-t/2,x0+t,t/2,0,ht,'twr'))}
  // caras visibles: normal en mundo · dirección de vista (0,B3K,1) > 0
  const vis=f=>{const n=R3(f.n);return B3K*n[1]+n[2]>1e-3};
@@ -3013,7 +3013,7 @@ function b3render(h,S){const P=b3par(h),c=Math.cos(h.a||0),sn=Math.sin(h.a||0);
   if(twFront)ex.forEach(face);
   const tri=[];for(let i=0;i<4;i++){const a=cs[i],b=cs[(i+1)%4],e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[ap[0]-a[0],ap[1]-a[1],ap[2]-a[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],m=Math.hypot(...n);tri.push({p:[a,b,ap],n:n.map(v=>v/m)})}
   for(const t of tri){const n=R3(t.n);if(B3K*n[1]+n[2]<=0)continue;const l=Math.max(0,n[0]*B3L[0]+n[1]*B3L[1]+n[2]*B3L[2]);x.fillStyle=b3tn('#6f7880',.7+.4*l);x.beginPath();t.p.forEach((q,i)=>{const[px,py]=W3(q);i?x.lineTo((px-x0)*S,(py-y0)*S):x.moveTo((px-x0)*S,(py-y0)*S)});x.closePath();x.fill();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke()}
-  const[px,py]=W3(ap);x.strokeStyle=b3tn('#e8e0c8');x.lineWidth=Math.max(1,S*.18);x.beginPath();x.moveTo((px-x0)*S,(py-y0)*S);x.lineTo((px-x0)*S,(py-y0-2.2)*S);x.moveTo((px-x0-.7)*S,(py-y0-1.5)*S);x.lineTo((px-x0+.7)*S,(py-y0-1.5)*S);x.stroke()}
+  const[px,py]=W3(ap);x.strokeStyle=b3tn('#e8e0c8');x.lineWidth=Math.max(1,S*.18);x.beginPath();x.moveTo((px-x0)*S,(py-y0-1.1)*S);x.lineTo((px-x0)*S,(py-y0+1.1)*S);x.moveTo((px-x0-.7)*S,(py-y0-.4)*S);x.lineTo((px-x0+.7)*S,(py-y0-.4)*S);x.stroke()}
  else ex.forEach(face);
  // cumbrera
  {const a=W3([-h.w/2-P.og,0,P.Hw+P.R]),b=W3([h.w/2+P.og,0,P.Hw+P.R]);x.strokeStyle=b3tn(P.roof,.6);x.lineWidth=Math.max(1,S*.3);x.lineCap='round';x.beginPath();x.moveTo((a[0]-x0)*S,(a[1]-y0)*S);x.lineTo((b[0]-x0)*S,(b[1]-y0)*S);x.stroke()}
@@ -3077,8 +3077,9 @@ function b3cutRender(H,S){const h=H.h,c=Math.cos(h.a||0),sn=Math.sin(h.a||0),W3=
   const cy=R3([(b.x0+b.x1)/2,(b.y0+b.y1)/2,0])[1];for(const f of fs){f.k=cy+(f.m=='top'?.01:0);F.push(f)}}
  const vis=f=>{const n=R3(f.n);return B3K*n[1]+n[2]>1e-3},fv=F.filter(vis).sort((a,b)=>a.k-b.k);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const f of fv){f._p=f.poly.map(([u,v])=>W3([f.o[0]+f.U[0]*u+f.V[0]*v,f.o[1]+f.U[1]*u+f.V[1]*v,f.o[2]+f.U[2]*u+f.V[2]*v]));for(const[px,py]of f._p){x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py)}}
- x0-=.5;y0-=.5;x1+=.5;y1+=.5;const cvs=B3TMP||(B3TMP=document.createElement('canvas')),CW_=Math.ceil((x1-x0)*S),CH_=Math.ceil((y1-y0)*S);if(cvs.width<CW_)cvs.width=CW_;if(cvs.height<CH_)cvs.height=CH_;const x=cvs.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cvs.width,cvs.height);
+ x0-=.5;y0-=.5;x1+=1.5;y1+=1.5;const cvs=B3TMP||(B3TMP=document.createElement('canvas')),CW_=Math.ceil((x1-x0)*S),CH_=Math.ceil((y1-y0)*S);if(cvs.width<CW_)cvs.width=CW_;if(cvs.height<CH_)cvs.height=CH_;const x=cvs.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cvs.width,cvs.height);
  const wc=b3tn(P.wall),top=b3tn('#f1ebdd');x.lineJoin='round';
+ for(const f of fv){if(f.m!='top')continue;const so=f.o[2]*.28;x.fillStyle='rgba(15,12,8,.32)';x.beginPath();f._p.forEach(([px,py],i)=>{const X=(px-x0+so)*S,Y=(py-y0+so)*S;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.fill()}
  for(const f of fv){const n=R3(f.n),l=Math.max(0,n[0]*B3L[0]+n[1]*B3L[1]+n[2]*B3L[2]);x.beginPath();f._p.forEach(([px,py],i)=>{const X=(px-x0)*S,Y=(py-y0)*S;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
   x.fillStyle=f.m=='top'?top:wc;x.fill();if(f.m!='top'){x.fillStyle=`rgba(10,14,20,${.45*(1-l)})`;x.fill()}x.strokeStyle='rgba(40,34,26,.45)';x.lineWidth=Math.max(.5,S*.05);x.stroke()}
  return b3pack(cvs,CW_,CH_,'c'+S,{x0,y0,w:x1-x0,h:y1-y0,S,t:0})}
@@ -3254,6 +3255,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.50.0',a:['Casas vistas en la misma perspectiva del juego: 90 grados desde arriba (ya no se ven inclinadas). El techo a dos aguas se nota por la luz de cada lado, la cumbrera y la chimenea','Interior visto desde arriba: paredes con grosor y su sombra en el piso'],q:['Vista inclinada de las casas (se veían las fachadas)']},
  {v:'4.49.0',a:['Interior de las casas en 3D: al entrar se ven paredes sólidas con grosor y altura (cortadas a media altura para ver adentro), con los huecos de puertas y ventanas','Las paredes frenan las granadas y explosiones: si hay una pared entre la explosión y el soldado, no le hace daño (solo lo aturde), también para los que caminan por dentro de la casa'],q:['Muebles del interior (camas, mesas, sillones)']},
  {v:'4.48.0',a:['Los soldados que caminan derecho contra un vehículo ya no se quedan pegados empujándolo: lo rodean por el costado más corto hacia donde iban'],q:['Soldados atascados contra camiones, blindados y Humvee']},
  {v:'4.47.0',a:['Casas modeladas en 3D: paredes con ventanas, postigos y puertas (en el mismo lugar por donde entran los soldados), techo de tejas a dos aguas con alero y chimenea; también la iglesia (con campanario) y los graneros','Las casas son objetos del mapa: tapan lo que hay detrás de ellas como en la realidad, y las tropas ocultas detrás de una casa se marcan con un círculo de su color para no perderlas','Al meter tropas propias en una casa se le quita el techo y se ve el interior','Cada casa se dibuja una sola vez y se guarda; en calidad baja se dibujan más livianas'],q:['Techos planos vistos desde arriba pintados en el suelo']},
