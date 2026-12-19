@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.47.0';
+const GAMEVER='4.48.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -881,7 +881,12 @@ function move(u,k,dt){
  if(u.k=='drn'){if(d>3){const m=Math.min(d,sp);u.x+=dx/d*m;u.y+=dy/d*m}return}
  {const vf0=CLK-(u.lmT??-9)>.4?.55:(u.vf||.55);u.vf=Math.min(1,vf0+dt*4);u.lmT=CLK;sp*=u.vf}
  u.mv=1;if(d<=Math.max(1.5,sp)){u.x=tx;u.y=ty;u.pi++;sepU(u);return}
- u.x+=dx/d*sp;u.y+=dy/d*sp;sepU(u)}
+ let mx=dx/d,my=dy/d;if(!isV(u)&&!u.ride){const w=vSlide(u,mx,my,tx,ty);mx=w[0];my=w[1]}u.x+=mx*sp;u.y+=my*sp;sepU(u)}
+// si un soldado camina contra un vehículo, lo rodea deslizándose por el costado en vez de quedarse empujando
+function vSlide(u,mx,my,tx,ty){for(const v of VLIST){if(Math.abs(v.x-u.x)>12||Math.abs(v.y-u.y)>12||!hitTruck(v,u,.9))continue;const a=v.ang||0,c=Math.cos(a),sn=Math.sin(a),dx=u.x-v.x,dy=u.y-v.y,lx=dx*c+dy*sn,ly=-dx*sn+dy*c,[hx,hy]=VDIM[v.k]||[6.5,3];let dl=mx*c+my*sn,dt=-mx*sn+my*c;const fx=Math.abs(lx)-hx>Math.abs(ly)-hy;
+ const sd=()=>{if(u._vsd&&u._vsd.id===v.id&&CLK-u._vsd.t<4)return u._vsd.s;const tl=(tx-v.x)*c+(ty-v.y)*sn,tt=-(tx-v.x)*sn+(ty-v.y)*c;let s=fx?(Math.abs(tt)>.5?Math.sign(tt):Math.sign(ly)):(Math.abs(tl)>.5?Math.sign(tl):Math.sign(lx));return s||(Math.random()<.5?1:-1)};
+ if(fx){const nx=Math.sign(lx)||1;if(dl*nx>=0)continue;let t=dt;if(Math.abs(t)<.35)t=sd();dl=0;dt=Math.sign(t)}else{const ny=Math.sign(ly)||1;if(dt*ny>=0)continue;let t=dl;if(Math.abs(t)<.35)t=sd();dt=0;dl=Math.sign(t)}
+ u._vsd={id:v.id,s:fx?dt:dl,t:CLK};mx=dl*c-dt*sn;my=dl*sn+dt*c;const q={x:u.x+mx*1.2,y:u.y+my*1.2};if(!okPt(q)){mx=-mx;my=-my;u._vsd.s=-u._vsd.s}break}return[mx,my]}
 // movimiento más natural: atajos en línea recta entre puntos de la ruta y separación entre soldados para que no se amontonen
 function lineOK(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(L/2);for(let i=1;i<=n;i++){const q={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(!okPt(q))return false}return true}
 function sepU(u){if(u.inside||u.hs!=null||u.carry||u.cas)return;for(const o of uNear(u.x,u.y,2)){if(o===u||o.s!=u.s||o.inside||o.k=='drn'||isV(o)||o.hs!=null)continue;const dx=u.x-o.x,dy=u.y-o.y,dd=Math.hypot(dx,dy);if(dd<1.4&&dd>.01){const f=(1.4-dd)*.35,q={x:u.x+dx/dd*f,y:u.y+dy/dd*f};if(okPt(q)){u.x=q.x;u.y=q.y}}}}
@@ -3219,6 +3224,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.48.0',a:['Los soldados que caminan derecho contra un vehículo ya no se quedan pegados empujándolo: lo rodean por el costado más corto hacia donde iban'],q:['Soldados atascados contra camiones, blindados y Humvee']},
  {v:'4.47.0',a:['Casas modeladas en 3D: paredes con ventanas, postigos y puertas (en el mismo lugar por donde entran los soldados), techo de tejas a dos aguas con alero y chimenea; también la iglesia (con campanario) y los graneros','Las casas son objetos del mapa: tapan lo que hay detrás de ellas como en la realidad, y las tropas ocultas detrás de una casa se marcan con un círculo de su color para no perderlas','Al meter tropas propias en una casa se le quita el techo y se ve el interior','Cada casa se dibuja una sola vez y se guarda; en calidad baja se dibujan más livianas'],q:['Techos planos vistos desde arriba pintados en el suelo']},
  {v:'4.46.0',a:['Los soldados piensan por sí mismos: cada uno tiene personalidad (valiente o prudente, agresivo o paciente, disciplinado o impulsivo) y cada segundo decide qué le conviene según lo que sabe del enemigo, su vida, su moral y su munición','Si su escuadra ve a un enemigo pero él no tiene línea de tiro, busca solo un punto a cubierto desde donde disparar','Si a un compañero cercano le disparan y él ve de dónde, lo cubre con fuego de supresión','Con la moral por los suelos el prudente entra en pánico y corre a cubrirse; el valiente se sobrepone','Si se queda lejos de su escuadra vuelve con ella; una escuadra tranquila que perdió de vista al enemigo va a revisar dónde lo vio y, si no encuentra nada, vuelve a su puesto','Tus órdenes siempre mandan: la iniciativa solo actúa sin una orden en curso y no se aleja más de unos 55 m del puesto donde los dejaste','Icono sobre la cabeza cuando un soldado decide algo por su cuenta. Se puede desactivar en Pausa → Iniciativa de los soldados'],q:[]},
  {v:'4.45.0',a:['Los soldados suben y bajan del camión, del blindado ligero (VCI) y de la ambulancia solo por la puerta de atrás: si están delante, rodean el vehículo por el costado','Los Humvee blindados se abordan y se dejan por las puertas de los costados'],q:['Subir o bajar por cualquier lado del vehículo']},
