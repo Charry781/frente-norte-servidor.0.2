@@ -306,7 +306,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.56.0';
+const GAMEVER='4.57.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -3375,6 +3375,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.57.0',a:['HUD: al hacer clic en una tarjeta del panel de abajo (tropas, drones, ingeniería, logística) ahora sí aparecen las unidades'],q:['Error: las tarjetas del HUD nuevo no hacían nada al cliquearlas']},
  {v:'4.56.0',a:['HUD: el panel de unidades de abajo es más grande (tarjetas más anchas y altas, letra más grande, se lee la descripción completa)'],q:[]},
  {v:'4.55.0',a:['Tácticas reales de infantería: las tropas aplican por su cuenta lo que hacen las escuadras de verdad','Saltos cortos: bajo fuego y con un destino lejos ya no se quedan clavadas en el suelo; se levantan, corren 3 o 4 segundos y vuelven a tirarse (los valientes antes que los prudentes)','Distribución del fuego: como mucho dos soldados por blanco, en vez de toda la escuadra disparando al mismo','Recarga coordinada: en las pausas cambian el cargador a medias, nunca a la vez que el compañero, y cuando uno recarga en pleno combate el de al lado lo cubre disparando más seguido','Asalto: si la escuadra va ganando el tiroteo, la ametralladora suprime y los fusileros avanzan sobre el enemigo; luego vuelven a su puesto (máximo 80 m del lugar donde los dejaste)','Consolidación: al terminar el combate se cubren mirando hacia donde estaba el enemigo y te dan un informe con bajas, heridos y munición'],q:[]},
  {v:'4.54.0',a:['Alambre de púas con vista previa: al elegirlo se dibuja dónde quedará y en qué dirección (verde si se puede, rojo si no). Mientras los ingenieros lo tienden se ve el tramo que va apareciendo','Los soldados reponen munición en el polvorín pequeño: si se quedan sin balas van al más cercano (o al punto de abastecimiento o cuartel) y vuelven a su puesto','Por su cuenta: un soldado con menos del 40 % de munición y sin combate cerca pasa a recargar si tiene un punto de abastecimiento o polvorín pequeño a menos de 70 m','Clic derecho sobre tu punto de abastecimiento o polvorín pequeño con soldados elegidos: van a reponer munición y luego regresan a donde estaban'],q:[]},
@@ -3645,7 +3646,7 @@ var NHMAP=false,NHB=160;
  const setAct=m=>{act=m;TB.forEach(([b,mm])=>{$(b).classList.toggle('on',mm==m);$(mm).classList.toggle('act',mm==m)})};
  TB.forEach(([b,m])=>{const B=$(b),M=$(m);tabs.appendChild(B);tray.appendChild(M);B.title=B.textContent;{const ic=B.querySelector('i'),tx=B.textContent.replace(ic?ic.textContent:'','').trim(),sh={tb:'Tropas',tb2:'Drones',tb3:'Ingeniería',tb4:'Logística'}[b];B.innerHTML=(ic?ic.outerHTML:'')+'<span class="nhLf">'+tx+'</span><span class="nhSh">'+sh+'</span>'}B.onclick=e=>{e.stopPropagation();setAct(m)}});
  setAct('tm');
- tray.addEventListener('click',e=>e.stopPropagation(),true);
+ tray.addEventListener('click',e=>e.stopPropagation());
  // la rueda del ratón desplaza las tarjetas en horizontal
  tray.addEventListener('wheel',e=>{const d=tray.querySelector('.act');if(d&&d.scrollWidth>d.clientWidth){d.scrollLeft+=e.deltaY;e.preventDefault()}e.stopPropagation()},{passive:false});
  // descripciones completas al pasar el cursor
