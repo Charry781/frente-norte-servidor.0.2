@@ -306,7 +306,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.57.0';
+const GAMEVER='4.58.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1810,7 +1810,9 @@ function mThink(u){const P=mPers(u),k=K[u.k];if(!k)return;const w=u.pis?WP.pis:W
  if(u.prone>0&&(u.inc||u.supd>0)&&!u.pin&&u.hs==null&&!u.carry&&!u.bld&&!u.man&&!inTr(u)&&!inCov(u)&&(u.fm||u.fl||u.route||Math.hypot(u.tx-u.x,u.ty-u.y)>12)&&u.mPs!=null&&CLK-u.mPs>1.2+(1.4-mPers(u).v)*1.5&&(u.mor??100)>35){const t=R(2.5,4);u.run=Math.max(u.run||0,t);u.force=Math.max(u.force||0,t);u.prone=0;u.mPs=null;mShow(u,'salto');return}
  // recarga táctica: en una pausa del combate cambia el cargador a medias, pero nunca a la vez que su compañero
  {const M=MAG[u.k];if(M&&!u.pis&&!(u.rl>0)&&!u._tgC&&!u.sup&&CLK-(u.mLT||-99)>2.5&&(u.mag??M)<M*.45&&u.am>M&&!(u.mRl>CLK)&&!uNear(u.x,u.y,16).some(o=>o!==u&&o.s==u.s&&o.rl>0&&D(o,u)<16)){const t=RLT[u.k]||[2.2,3];u.mag=M;u.rl=R(t[0],t[1]);u.cd=Math.max(u.cd||0,u.rl);u.mRl=CLK+6;if(u.eng>0||CLK-(u.mLT||-99)<20)mShow(u,'recarga')}}
- if(mBusy(u)){if(u.mA)mDrop(u);return}
+ // camina hacia un destino que no eligió la mente (tu orden u otra IA): no lo desvía
+ const walk=Math.hypot(u.tx-u.x,u.ty-u.y)>4&&!(u.mA&&u.mTx!=null&&Math.hypot(u.tx-u.mTx,u.ty-u.mTy)<3);
+ if(mBusy(u)||walk){if(u.mA)mDrop(u);return}
  const Kn=mKnow(u,w),hp=u.hp/k.hp,mor=(u.mor??100)/100,am=w&&AMX(u)?u.am/AMX(u):0,shot=!!(u.inc||u.supd>0),age=Kn?CLK-Kn.t:1e9;
  const S={};
  // miedo: con la moral por los suelos el prudente huye a cubierto y el valiente se sobrepone
@@ -1820,7 +1822,7 @@ function mThink(u){const P=mPers(u),k=K[u.k];if(!k)return;const w=u.pis?WP.pis:W
  // apoyo mutuo: un compañero cercano recibe fuego y él puede ver de dónde viene
  if(w&&MNF.has(u.k)&&am>.15&&!u.sup&&!u._tgC&&u.k!='coh'&&u.k!='fra'){for(const o of uNear(u.x,u.y,40)){if(o===u||o.s!=u.s||!o.inc||o.inc.t<3||isV(o)||D(o,u)>40)continue;const q=o.inc;if(D(u,q)<w.r&&clr2(u.x,u.y,q.x,q.y,1.2,1.2)){S.apoyo=.5+.2*P.a+.1*P.d-(shot?.2:0);u.mAp=q;break}}}
  // se quedó lejos de su escuadra y no hay combate: vuelve con ella
- if(u.sq&&!shot&&age>8){const m=SQM.get(u.sq);if(m&&m.length>1){const ot=m.filter(o=>o!==u&&!o.inside&&o.hp>0);if(ot.length){const c=cen(ot),d=D(u,c);if(d>45&&!ot.some(o=>Math.hypot(o.tx-o.x,o.ty-o.y)>8)){S.reag=.45+Math.min(.35,(d-45)/120)+(P.d-1)*.3;u.mRg=c}}}}
+ if(u.sq&&!shot&&age>8){const m=SQM.get(u.sq);if(m&&m.length>1){const ot=m.filter(o=>o!==u&&!o.inside&&o.hp>0);if(ot.length){const c=cen(ot),d=D(u,c);if(d>45&&!ot.some(o=>Math.hypot(o.tx-o.x,o.ty-o.y)>8)&&!(u.mOrd!=null&&!ot.some(o=>(o.mOrd??-1)>u.mOrd))){S.reag=.45+Math.min(.35,(d-45)/120)+(P.d-1)*.3;u.mRg=c}}}}
  // calma otra vez: vuelve al puesto donde lo dejaste
  if(u.mAnc&&!shot&&!u._tgC&&age>18&&D(u,u.mAnc)>5)S.vuelve=.5+.2*P.d;
  // un soldado solo (sin escuadra) revisa el último lugar donde vio al enemigo
@@ -1870,7 +1872,7 @@ function mCover(u){let b=null,bd=20;for(const o of uNear(u.x,u.y,20)){if(o===u||
  const tg=UBI.get(u.ltg);if(tg&&!b._tgC&&!b.sup&&D(b,tg)<WP[b.k].r&&clr2(b.x,b.y,tg.x,tg.y,1.2,1.2))b.sup={x:tg.x+R(-3,3),y:tg.y+R(-3,3),t:u.rl,rf:1}}
 // consolidación y reorganización: terminado el combate se cubren mirando hacia donde estaba el enemigo y dan el informe (bajas, heridos, munición)
 function mConsol(m,cn,s){const th=cn.th;
- if(th)for(const u of m){if(mBusy(u)||u.cov||inTr(u)||u.k=='med')continue;if(!coverOK(u,th)){const q=coverFrom(u,th,18);if(q&&D(q,u)>2){u.cov=q;u.icov=1;u.covT=4}}u.ang=Math.atan2(th.y-u.y,th.x-u.x);mShow(u,'consol')}
+ if(th)for(const u of m){if(mBusy(u)||u.cov||inTr(u)||u.k=='med'||Math.hypot(u.tx-u.x,u.ty-u.y)>4)continue;if(!coverOK(u,th)){const q=coverFrom(u,th,18);if(q&&D(q,u)>2){u.cov=q;u.icov=1;u.covT=4}}u.ang=Math.atan2(th.y-u.y,th.x-u.x);mShow(u,'consol')}
  if(s!==ME)return;const lost=Math.max(0,(cn.n0||m.length)-m.length),wnd=m.filter(u=>u.hp<K[u.k].hp*.7).length,am=m.filter(u=>AMX(u)>1),ap=am.length?Math.round(am.reduce((a,u)=>a+u.am/AMX(u),0)/am.length*100):100,c=cen(m);
  note(s,`📋 ${(SQ[m[0].st]||{n:'Una escuadra'}).n} consolida tras el combate ${zona(s,c.x,c.y)}: se cubre mirando hacia el enemigo. ${m.length} en pie${lost?`, ${lost} baja${lost>1?'s':''}`:''}${wnd?`, ${wnd} herido${wnd>1?'s':''}`:''}, munición ${ap} %.${ap<35?' Necesita reabastecerse.':''}`,{x:c.x,y:c.y,t:8,T:8,c:ap<35||wnd?'sup':'atk',l:'INFORME'})}
 // asalto (fijar y rematar): si la escuadra está ganando el tiroteo, la ametralladora y el antitanque suprimen y los fusileros avanzan sobre el enemigo
@@ -2684,7 +2686,7 @@ function drawRoutes(){const z=1/cam.z,seen=new Set();for(const u of U){const R=u
 const MG={};let MGID=0;
 function mkGroup(us){const m=us.filter(u=>!isV(u)&&u.k!='drn'&&!u.veh&&!u.inside);if(m.length<2){m.forEach(u=>u.mg=null);return}const id=++MGID;MG[id]={sp:Math.min(...m.map(u=>K[u.k].sp)),ids:m.map(u=>u.id),t:-1,mean:0};m.forEach(u=>u.mg=id)}
 function doMove(p){const us=[...sel].filter(u=>u.s==ME);if(!us.length)return;
- us.forEach(u=>{if(isV(u))u.guard=null;u.atk=null;u.p=null;u.force=3;u.cov=null;u.eng=0;u.sup=null;u.guard=null;u.rejoin=null;u.route=null;u.log=null;u.deploy=null;u.mt=null;u.board=null;u._gx=null;u.bld=null;u.resup=null;u.fm=null;u.man=null;u.hgo=null;u.mg=null;u.esc=null;if(u.hs!=null)leaveHouse(u,p);if(u.antL)u.antL=null;if(isV(u))u._ant=null;if(u.rescue){u.rescue=false;DOWN.forEach(d=>{if(d.claim===u)d.claim=null})}});
+ us.forEach(u=>{u.mOrd=CLK;if(isV(u))u.guard=null;u.atk=null;u.p=null;u.force=3;u.cov=null;u.eng=0;u.sup=null;u.guard=null;u.rejoin=null;u.route=null;u.log=null;u.deploy=null;u.mt=null;u.board=null;u._gx=null;u.bld=null;u.resup=null;u.fm=null;u.man=null;u.hgo=null;u.mg=null;u.esc=null;if(u.hs!=null)leaveHouse(u,p);if(u.antL)u.antL=null;if(isV(u))u._ant=null;if(u.rescue){u.rescue=false;DOWN.forEach(d=>{if(d.claim===u)d.claim=null})}});
  const G={};us.forEach(u=>{const k=u.sq||('u'+u.id);(G[k]=G[k]||[]).push(u)});const ks=Object.keys(G),c={x:us.reduce((a,u)=>a+u.x,0)/us.length,y:us.reduce((a,u)=>a+u.y,0)/us.length},h=Math.atan2(p.y-c.y,p.x-c.x);
  ks.forEach((k,j)=>{const off=(j-(ks.length-1)/2)*26,d={x:p.x-Math.sin(h)*off,y:p.y+Math.cos(h)*off},m=G[k];if(m.length>=2)fmOrder(m,d);else{m[0].tx=d.x;m[0].ty=d.y}});mkGroup(us);grpTransport(us,p)}
 const mmGo=e=>{const p=wp(e);if(!p.mm)return;cam.x=p.x-cv.clientWidth/cam.z/2;cam.y=p.y-cv.clientHeight/cam.z/2};addEventListener('mousemove',e=>{if(mmDrag)mmGo(e)});addEventListener('mouseup',()=>{mmDrag=false});
@@ -3375,6 +3377,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.58.0',a:['Arreglado: un soldado que camina hacia donde lo mandaste ya no se desvía a cubrirse por su cuenta y se queda ahí; la iniciativa solo actúa cuando llega','Arreglado: si separas a unos soldados de su escuadra con una orden, ya no vuelven solos con ella'],q:[]},
  {v:'4.57.0',a:['HUD: al hacer clic en una tarjeta del panel de abajo (tropas, drones, ingeniería, logística) ahora sí aparecen las unidades'],q:['Error: las tarjetas del HUD nuevo no hacían nada al cliquearlas']},
  {v:'4.56.0',a:['HUD: el panel de unidades de abajo es más grande (tarjetas más anchas y altas, letra más grande, se lee la descripción completa)'],q:[]},
  {v:'4.55.0',a:['Tácticas reales de infantería: las tropas aplican por su cuenta lo que hacen las escuadras de verdad','Saltos cortos: bajo fuego y con un destino lejos ya no se quedan clavadas en el suelo; se levantan, corren 3 o 4 segundos y vuelven a tirarse (los valientes antes que los prudentes)','Distribución del fuego: como mucho dos soldados por blanco, en vez de toda la escuadra disparando al mismo','Recarga coordinada: en las pausas cambian el cargador a medias, nunca a la vez que el compañero, y cuando uno recarga en pleno combate el de al lado lo cubre disparando más seguido','Asalto: si la escuadra va ganando el tiroteo, la ametralladora suprime y los fusileros avanzan sobre el enemigo; luego vuelven a su puesto (máximo 80 m del lugar donde los dejaste)','Consolidación: al terminar el combate se cubren mirando hacia donde estaba el enemigo y te dan un informe con bajas, heridos y munición'],q:[]},
