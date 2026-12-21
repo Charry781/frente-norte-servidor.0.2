@@ -309,7 +309,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.61.0';
+const GAMEVER='4.62.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2517,7 +2517,7 @@ function whistleS(x,y,dur){if(!sOK())return;const p=sndPos(x,y);if(p.d>750)retur
  const s=c.createOscillator();s.type='sine';s.frequency.setValueAtTime(R(1500,1900),t);s.frequency.exponentialRampToValueAtTime(R(480,600),t+T);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+T*.85);g.gain.linearRampToValueAtTime(0,t+T);s.connect(g);g.connect(o.i);s.start(t);s.stop(t+T+.05)}
 function smokeS(x,y){const o=sOut(x,y,.6,350,.005);if(!o)return;if(SBR&&sbPlay('smk',x,y,0,0,0,o))return;sNz(o,o.t0,.1,'bandpass',900,1,.6,.001,.06);sNz(o,o.t0+.1,3,'highpass',3500,.6,.12,.3,2.6)}
 function flakS(x,y){const o=sOut(x,y,.8,2000,.005);if(!o)return;sNz(o,o.t0,.1,'bandpass',1600,.9,.9,.001,.08);sTone(o,o.t0,'sine',110,50,.5,.002,.12)}
-// ===== 4.61.0: banco de sonidos precalculados =====
+// ===== 4.62.0: banco de sonidos precalculados =====
 // Cada sonido se sintetiza una sola vez (en ratos libres, al activar el audio) con varias variantes y una versión lejana.
 // Reproducir uno cuesta 5 nodos de audio en vez de ~15 (menos CPU en combates grandes) y permite sonidos mucho más ricos:
 // estampido + cuerpo + golpe grave + reflexiones tempranas, ecos en la lejanía, escombros en las explosiones, etc.
@@ -3523,7 +3523,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'4.61.0',a:['Mucho más rendimiento con muchas tropas: en un PC sin tarjeta gráfica, una batalla de 320 soldados pasa de ~15 a ~25 FPS y una de 630 de ~8 a ~12 FPS','Techos de las casas pintados una sola vez en el fondo (antes se redibujaban en cada cuadro), y el fondo ya no se repinta entero mientras faltan detalles del mapa','IA más barata: elección de blanco, fuego amigo, visión y radio calculan solo lo necesario; con muchas tropas reaccionan cada ~0,2 s en vez de 0,1 s','Sonidos nuevos y más realistas: disparos con estampido, cuerpo y eco según la distancia, explosiones con golpe grave y escombros, chasquido de las balas que pasan cerca, rebotes, vainas de ametralladora, cohete, mortero y humo','Ambiente: pájaros de día y grillos de noche cuando no hay combate cerca'],q:[]},
+ {v:'4.62.0',a:['Mucho más rendimiento con muchas tropas: en un PC sin tarjeta gráfica, una batalla de 320 soldados pasa de ~15 a ~25 FPS y una de 630 de ~8 a ~12 FPS','Techos de las casas pintados una sola vez en el fondo (antes se redibujaban en cada cuadro), y el fondo ya no se repinta entero mientras faltan detalles del mapa','IA más barata: elección de blanco, fuego amigo, visión y radio calculan solo lo necesario; con muchas tropas reaccionan cada ~0,2 s en vez de 0,1 s','Sonidos nuevos y más realistas: disparos con estampido, cuerpo y eco según la distancia, explosiones con golpe grave y escombros, chasquido de las balas que pasan cerca, rebotes, vainas de ametralladora, cohete, mortero y humo','Ambiente: pájaros de día y grillos de noche cuando no hay combate cerca'],q:[]},
  {v:'4.59.0',a:['Al seleccionar un vehículo con tropas, el cuadro para bajarlas aparece encima del vehículo (y no abajo a la izquierda): arrástralas al mapa, doble clic para bajar una o «Bajar todos»','Símbolos militares OTAN (APP-6) en las tarjetas de tropas: infantería (X), antitanque (Λ), médico (cruz), radio (rayo), observador (diagonal), ingeniero, mortero, antiaéreo, drones y vehículos','Tableta táctica: tus escuadras y vehículos aparecen con su símbolo OTAN (y los enemigos que ves, en rombo rojo); clic en un símbolo para seleccionar la escuadra (Shift suma) y clic derecho en la tableta para mandarla'],q:[]},
  {v:'4.58.0',a:['Arreglado: un soldado que camina hacia donde lo mandaste ya no se desvía a cubrirse por su cuenta y se queda ahí; la iniciativa solo actúa cuando llega','Arreglado: si separas a unos soldados de su escuadra con una orden, ya no vuelven solos con ella'],q:[]},
  {v:'4.57.0',a:['HUD: al hacer clic en una tarjeta del panel de abajo (tropas, drones, ingeniería, logística) ahora sí aparecen las unidades'],q:['Error: las tarjetas del HUD nuevo no hacían nada al cliquearlas']},
