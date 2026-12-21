@@ -307,7 +307,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.59.0';
+const GAMEVER='4.60.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -995,7 +995,18 @@ function vehPath(u,x,y){navDil();const marks=[];VBK=VBK0||(VBK0=new Uint8Array(N
   const[hx,hy]=VDIM[v.k]||[6.5,3],c=Math.cos(v.ang||0),sn=Math.sin(v.ang||0);
   for(let lx=-hx-m;lx<=hx+m;lx+=CW*.7)for(let ly=-hy-m;ly<=hy+m;ly+=CW*.7){const px=v.x+c*lx-sn*ly,py=v.y+sn*lx+c*ly;if(px<0||py<0||px>=W||py>=H)continue;if(Math.hypot(px-u.x,py-u.y)<6||Math.hypot(px-x,py-y)<5)continue;const i=nr(py)*NW+nc(px);if(!VBK[i]){VBK[i]=1;marks.push(i)}}}
  {const ys=yardOf(u),yg=yardOf({x,y});for(const d of DEP){if(d.t!='s'||d===ys||d===yg||Math.hypot(d.x-u.x,d.y-u.y)>460)continue;const c=Math.cos(d.a),sn=Math.sin(d.a);for(let lx=-31;lx<=31;lx+=2.6)for(let ly=-22;ly<=22;ly+=2.6){const px=d.x+c*lx-sn*ly,py=d.y+sn*lx+c*ly;if(px<0||py<0||px>=W||py>=H)continue;const i=nr(py)*NW+nc(px);if(!VBK[i]){VBK[i]=1;marks.push(i)}}}}
+ {const st=(px,py)=>{if(px<0||py<0||px>=W||py>=H)return;if(Math.hypot(px-u.x,py-u.y)<6||Math.hypot(px-x,py-y)<5)return;const i=nr(py)*NW+nc(px);if(!VBK[i]){VBK[i]=1;marks.push(i)}},sp=CW*.7;
+  for(const o of sObs()){if(Math.hypot(o.x-u.x,o.y-u.y)>460)continue;const R_=o.r+m;for(let ly=-R_;ly<=R_;ly+=sp)for(let lx=-R_;lx<=R_;lx+=sp)if(lx*lx+ly*ly<=R_*R_)st(o.x+lx,o.y+ly)}
+  for(const f of FORT){if(f.hp<=0||Math.hypot(f.x-u.x,f.y-u.y)>460)continue;const c=Math.cos(f.ang||0),sn=Math.sin(f.ang||0);for(let lx=-FL/2-m;lx<=FL/2+m;lx+=sp)for(let ly=-m-1;ly<=m+1;ly+=sp)st(f.x+c*lx-sn*ly,f.y+sn*lx+c*ly)}}
  PV=1;let r;try{r=findPath(u.x,u.y,x,y)}finally{PV=0;for(const i of marks)VBK[i]=0;VBK=null}return r}
+// estructuras construidas que los vehículos no pueden atravesar (círculos) y barricadas (segmentos)
+let SOBT=-1,SOB=[];function sObs(){if(SOBT===CLK)return SOB;SOBT=CLK;SOB=[];const add=(L,r)=>{for(const a of L)if(!(a.hp<=0))SOB.push({x:a.x,y:a.y,r:typeof r=='function'?r(a):r})};add(SUPP,8);add(HOSP,11);add(FAC,13);add(POLV,a=>a.sm?4:7);add(TWR,4);add(MORT,5);add(AAS,5);add(EWS,6);add(ANT,2.5);return SOB}
+function vStructHit(u,x,y){const[hx,hy]=VDIM[u.k]||[6.5,3],c=Math.cos(u.ang||0),sn=Math.sin(u.ang||0);
+ for(const o of sObs()){if(Math.abs(o.x-x)>hx+o.r+2||Math.abs(o.y-y)>hx+o.r+2)continue;const t=Math.max(-hx,Math.min(hx,(o.x-x)*c+(o.y-y)*sn)),d=Math.hypot(o.x-(x+c*t),o.y-(y+sn*t));if(d<o.r+hy*.8)return{o,d}}
+ for(const f of FORT){if(f.hp<=0||Math.abs(f.x-x)>hx+FL/2+4||Math.abs(f.y-y)>hx+FL/2+4)continue;let dm=1e9;for(let k=-2;k<=2;k++){const q={x:x+c*hx*k/2,y:y+sn*hx*k/2};dm=Math.min(dm,segD(q,f))}if(dm<hy*.8+1.2)return{o:f,d:dm}}return null}
+// ¿el vehículo puede avanzar a (x,y)? obstáculos del mapa en el centro y el frente, y estructuras con todo el casco
+function vBl(u,x,y){if(nb_(x,y))return true;const[hx]=VDIM[u.k]||[6.5,3],sg=(u.vs||0)<0?-1:1;if(nb_(x+Math.cos(u.ang||0)*hx*.85*sg,y+Math.sin(u.ang||0)*hx*.85*sg)&&!nb_(u.x+Math.cos(u.ang||0)*hx*.85*sg,u.y+Math.sin(u.ang||0)*hx*.85*sg))return true;
+ const h=vStructHit(u,x,y);if(!h)return false;const h0=vStructHit(u,u.x,u.y);if(h0&&h0.o===h.o&&h.d>=h0.d-1e-3)return false;return true}
 // ¿hay un vehículo en la ruta de los próximos metros?
 function aheadVeh(u){if(!u.p)return null;const w=((VDIM[u.k]||[5,2.5])[1])+.9;let px=u.x,py=u.y,left=30;const pts=[];for(let i=u.pi;i<u.p.length&&left>0;i++){const q=u.p[i],L=Math.hypot(q.x-px,q.y-py);const n=Math.max(1,Math.ceil(Math.min(L,left)/3));for(let k=1;k<=n;k++){const t=Math.min(L,left)*k/n/(L||1);pts.push({x:px+(q.x-px)*t,y:py+(q.y-py)*t})}left-=L;px=q.x;py=q.y}
  for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.abs(v.x-u.x)>45||Math.abs(v.y-u.y)>45)continue;if(hitTruck(v,u,.5))continue;if((u._avV===v||v._avV===u)&&Math.abs((u._av||0)-(u._avT||0))<1&&Math.abs((v._av||0)-(v._avT||0))<1)continue;for(const q of pts)if(hitTruck(v,q,w))return v}return null}
@@ -1105,8 +1116,8 @@ function truckMove(u,dt){const fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(fin<3){u.p=n
    if(u._cst==1&&u.vstk>1.5){u._cst=2;const rel=Math.atan2(hv.y-u.y,hv.x-u.x)-u.ang;u._rs=Math.sin(rel)>0?1:-1;u.rvT=1.1;return}
    if(u._cst==2&&u.vstk>3.2){u._cst=3;for(const sd of Math.random()<.5?[1,-1]:[-1,1]){const a=u.ang+sd*1.1,q={x:u.x+Math.cos(a)*16,y:u.y+Math.sin(a)*16};if(okPt(q)&&!vehHit(u,q.x,q.y)){const rest=vehPath(u,u.tx,u.ty)||[];u.p=[q,...rest.filter(r=>Math.hypot(r.x-q.x,r.y-q.y)>6)];u.pi=0;break}}return}
    if(u.vstk>5){u.vstk=0;u._cst=0;u.p=null}return}if(!hv){u.vstk=0;u._cst=0}}
- if(!nb_(nx,ny)){u.x=nx;u.y=ny;u.mv=1;u.stk=0;if(u.pi>=u.p.length-1&&Math.hypot(u.tx-u.x,u.ty-u.y)<3){u.p=null;u.vs=0}}
- else{let mv2=0;if(!nb_(nx,u.y)){u.x=nx;mv2=1}else if(!nb_(u.x,ny)){u.y=ny;mv2=1}if(mv2){u.mv=1;u.vs*=.6}else u.vs=0;
+ if(!vBl(u,nx,ny)){u.x=nx;u.y=ny;u.mv=1;u.stk=0;if(u.pi>=u.p.length-1&&Math.hypot(u.tx-u.x,u.ty-u.y)<3){u.p=null;u.vs=0}}
+ else{let mv2=0;if(!vBl(u,nx,u.y)){u.x=nx;mv2=1}else if(!vBl(u,u.x,ny)){u.y=ny;mv2=1}if(mv2){u.mv=1;u.vs*=.6}else u.vs=0;
   // atascado contra obstáculos: maniobra de retroceso girando hacia el destino; si se repite, se coloca en un lugar con espacio para girar
   u.stk=(u.stk||0)+dt*(mv2?.6:1);if(u.stk>.8){u.stk=0;if(!mv2){const bx=u.x-Math.cos(u.ang)*2,by=u.y-Math.sin(u.ang)*2;if(!nb_(bx,by)){u.x=bx;u.y=by}}u._rs=da>0?1:-1;u.rvT=1;u.p=null;
    u.stkH=CLK-(u.stkL??-99)<10?(u.stkH||0)+1:1;u.stkL=CLK;const yd=yardOf(u);if(u.stkH>=(yd?2:3)){u.stkH=0;const f=yd?depDock(u,yd):dockPt(u.k,u,u,u);if(Math.hypot(f.x-u.x,f.y-u.y)<(yd?50:30)){u.x=f.x;u.y=f.y;u.ang=Math.atan2(u.ty-u.y,u.tx-u.x)}}}}}
@@ -1783,7 +1794,7 @@ function lrnDeath(u){if(u.k=='drn'||isV(u)||u.s==null)return;const L=LRN[u.s];le
 // cuando el soldado no tiene una orden en curso, y nunca lo aleja más de ~55 m del puesto donde lo dejaste (luego vuelve solo).
 let MNT=0,MNN=0,MNON=true;const MNC={};try{MNON=localStorage.getItem('fnMente')!=='off'}catch(e){}const MNSQ={};
 const MNK=new Set(['inf','mg','gra','coh','fra','med','rad','obs','ing','ce','tel']),MNF=new Set(['inf','mg','gra','coh','fra']);
-const MTXT={tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida']};
+const MTXT={tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
 const mR=()=>(Math.random()+Math.random())/2;
 function mPers(u){return u.mP||(u.mP={v:.65+mR()*.75,a:.55+mR()*.9,d:.65+mR()*.7})}
 function mBusy(u){return u.force>0||u.run>0||!!(u.route||u.fm||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL||u.rescue||u.ams||u.loot||u.ambC||u.fl||u.demo||u.atk||u.guard||u.mm||u.cqbm||u.veh||u.inside||u.pmed||u.deploy||u.dodge)}
@@ -1813,6 +1824,7 @@ function mThink(u){const P=mPers(u),k=K[u.k];if(!k)return;const w=u.pis?WP.pis:W
  {const M=MAG[u.k];if(M&&!u.pis&&!(u.rl>0)&&!u._tgC&&!u.sup&&CLK-(u.mLT||-99)>2.5&&(u.mag??M)<M*.45&&u.am>M&&!(u.mRl>CLK)&&!uNear(u.x,u.y,16).some(o=>o!==u&&o.s==u.s&&o.rl>0&&D(o,u)<16)){const t=RLT[u.k]||[2.2,3];u.mag=M;u.rl=R(t[0],t[1]);u.cd=Math.max(u.cd||0,u.rl);u.mRl=CLK+6;if(u.eng>0||CLK-(u.mLT||-99)<20)mShow(u,'recarga')}}
  // camina hacia un destino que no eligió la mente (tu orden u otra IA): no lo desvía
  const walk=Math.hypot(u.tx-u.x,u.ty-u.y)>4&&!(u.mA&&u.mTx!=null&&Math.hypot(u.tx-u.mTx,u.ty-u.mTy)<3);
+ if(u.guard&&!walk&&!u.force&&!u.route&&!u.fm&&!u.bld&&!u.man&&!u.resup&&!u.rsTo){try{mDig(u,u.mK,u.mK?CLK-u.mK.t:1e9,mPers(u))}catch(e){}}
  if(mBusy(u)||walk){if(u.mA)mDrop(u);return}
  const Kn=mKnow(u,w),hp=u.hp/k.hp,mor=(u.mor??100)/100,am=w&&AMX(u)?u.am/AMX(u):0,shot=!!(u.inc||u.supd>0),age=Kn?CLK-Kn.t:1e9;
  const S={};
@@ -1830,7 +1842,8 @@ function mThink(u){const P=mPers(u),k=K[u.k];if(!k)return;const w=u.pis?WP.pis:W
  if(!u.sq&&w&&MNF.has(u.k)&&!shot&&Kn&&!Kn.v&&age>5&&age<30&&hp>.6&&mor>.6&&D(u,Kn)>30&&P.a>(HUM(u.s)?1.05:.85))S.caza=.35+.3*(P.a-1)+.2*hp;
  if(u.mA&&S[u.mA]!=null)S[u.mA]+=.15;
  let a=null,bs=.42;for(const x in S)if(S[x]>bs){bs=S[x];a=x}
- if(!a||a===u.mA&&a!='apoyo'&&a!='tiro')return;
+ if(!a){try{mDig(u,Kn,age,P)}catch(e){}return}
+ if(a===u.mA&&a!='apoyo'&&a!='tiro')return;
  mDo(u,a,Kn,w,P)}
 function mDo(u,a,Kn,w,P){
  if(a=='panico'){const th=u.inc||Kn||{x:u.x+1,y:u.y},h=HQ[u.s],a0=Math.atan2(u.y-th.y,u.x-th.x),b=Math.atan2(h.y-u.y,h.x-u.x),dx=Math.cos(a0)+Math.cos(b)*.5,dy=Math.sin(a0)+Math.sin(b)*.5,l=Math.hypot(dx,dy)||1;
@@ -1889,6 +1902,16 @@ function mAssault(m,id,s,c,avgA){const F=[];for(const o of uNear(c.x,c.y,170))if
  mv.forEach((u,i)=>{let p={x:q.x+(i%3-1)*5,y:q.y+Math.floor(i/3)*5};if(!okPt(p))p=q;u.fl={x:p.x,y:p.y,t:25,tg:o.id};u.fm=null;u.cov=null;u.prone=0;u.tx=p.x;u.ty=p.y;u.p=null;mDrop(u);mShow(u,'asalto')});
  MNSQ[id]={a:'asalto',anc:{x:avgA.x,y:avgA.y},q,at:CLK,lc:CLK,ids:new Set(mv.map(u=>u.id)),F:null};
  if(s===ME){note(s,`⚔ ${(SQ[m[0].st]||{n:'Una escuadra'}).n} va ganando el tiroteo y asalta por iniciativa propia ${zona(s,o.x,o.y)}: ${sg.length?'la ametralladora suprime y ':''}los fusileros avanzan a saltos.`,{x:o.x,y:o.y,t:8,T:8,c:'atk',l:'ASALTO'})}}
+// pozo de tirador: un soldado quieto, sin cobertura y con amenaza conocida (o vigilando un área) cava un pozo corto donde está
+const FXK=new Set(['inf','mg','gra','coh','fra','ce','ing']);let FXN=0;
+function mDig(u,Kn,age,P){if(!FXK.has(u.k)||u.hs!=null||u.veh||u.inside||u.carry||u.bld||u.cov||u.inc||u.supd>0||u._tgC||u.sup||u.run>0||inTr(u)||inCov(u)||urb(u)){u.fxP=0;return}
+ const dt=Math.min(2,CLK-(u.fxT??CLK));u.fxT=CLK;if(u.fxX==null||Math.hypot(u.x-u.fxX,u.y-u.fxY)>1.5){u.fxX=u.x;u.fxY=u.y;u.fxS=CLK;u.fxP=0;return}
+ const want=(Kn&&age<120)||u.guard||(u.sq&&MNC[u.sq]&&CLK-MNC[u.sq].lc<120);if(!want||CLK-u.fxS<6)return;
+ if(TRN.filter(t=>t.fx&&t.s==u.s).length>=40)return;for(const t of TRN){const q=t.pts[0];if(Math.abs(q.x-u.x)<7&&Math.abs(q.y-u.y)<7)return}
+ const T=u.k=='ce'||u.k=='ing'?10:22/((P&&P.d)||1);u.fxP=(u.fxP||0)+dt/T;mShow(u,'cava');
+ if(u.fxP<1)return;u.fxP=0;const th=Kn||HQ[1-u.s],a=Math.atan2(th.y-u.y,th.x-u.x)+Math.PI/2,L=2.6,pts=[{x:u.x-Math.cos(a)*L,y:u.y-Math.sin(a)*L},{x:u.x+Math.cos(a)*L,y:u.y+Math.sin(a)*L}];
+ if(pts.some(q=>!okPt(q)))return;TRN.push({s:u.s,x:u.x,y:u.y,id:++UID,pts,len:trLen(pts),fx:1});stampTr(pts);u.tx=u.x;u.ty=u.y;
+ if(u.s===ME&&!(FXN>CLK)){FXN=CLK+60;note(u.s,`⛏ Tus soldados cavan pozos de tirador por su cuenta ${zona(u.s,u.x,u.y)} para cubrirse.`)}}
 function menteTick(dt){if(!MNON)return;
  for(const u of U){if(u.k=='drn'||u.inside||isV(u))continue;if(u.lkp&&(!u.mK||u.lkp.t>u.mK.t))u.mK={x:u.lkp.x,y:u.lkp.y,id:u.lkp.id,t:u.lkp.t,v:0};else if(u.inc&&u.inc.t>3.5&&(!u.mK||CLK-u.mK.t>1))u.mK={x:u.inc.x,y:u.inc.y,id:null,t:CLK,v:0};else if(u.alert>5&&u.alertAt&&(!u.mK||CLK-u.mK.t>1))u.mK={x:u.alertAt.x,y:u.alertAt.y,id:null,t:CLK,v:0}}
  for(const u of U){if(u.prone>0){if(u.mPs==null)u.mPs=CLK}else u.mPs=null}
@@ -2145,17 +2168,20 @@ function aiReact(dt){if((ART-=dt)>0)return;ART=.25;
    o.ang=Math.atan2(d.y-o.y,d.x-o.x);o.eng=Math.max(o.eng||0,1);if(Math.random()<.6){F.push(trR(o,d.x+R(-3,3),d.y+R(-3,3),'b',0));o.am=Math.max(0,o.am-3);magUse(o,3)}
    if(Math.random()<(d.st=='dive'?.004:.002)){d.dead=1;F.push({x0:d.x,y0:d.y,x1:d.x,y1:d.y,s:d.s,kind:'gx',age:0,dur:.01});note(o.s,'✔ Tus soldados derribaron a tiros un dron FPV enemigo.');note(d.s,'⚠ Soldados enemigos derribaron a tiros tu dron FPV.');break}}
   const tg=d.tgt;if(!d.dead&&d.st=='dive'&&tg&&tg.k&&!isV(tg))for(const o of U){if(o.s!=tg.s||o===tg||isV(o)||o.inside||o.force>0||o.hs!=null||inTr(o)||o.cov||D(o,tg)>14)continue;const a=Math.atan2(o.y-tg.y,o.x-tg.x)+R(-.5,.5),q={x:o.x+Math.cos(a)*11,y:o.y+Math.sin(a)*11};if(okPt(q)){o.cov=q;o.icov=1;o.covT=2}}}}
-function coverFrom(u,th,RD=36){let best=null,bs=0;
+// dispersión: los compañeros (y los puntos a los que ya van a cubrirse) restan puntos a una cobertura; así no se amontonan
+function mFriends(u,RD){const F=[];for(const o of uNear(u.x,u.y,RD+10)){if(o===u||o.s!=u.s||o.inside||o.hp<=0||isV(o)||o.k=='drn')continue;if(Math.abs(o.x-u.x)<RD+10&&Math.abs(o.y-u.y)<RD+10)F.push(o.cov&&o.icov?o.cov:o)}return F}
+function mCrowd(F,p){let c=0;for(const o of F){const d2=(o.x-p.x)**2+(o.y-p.y)**2;if(d2<64)c+=d2<9?1.1:d2<25?.55:.2}return c}
+function coverFrom(u,th,RD=36){let best=null,bs=0;const FR=mFriends(u,RD);
  for(let dy=-RD;dy<=RD;dy+=4)for(let dx=-RD;dx<=RD;dx+=4){const dd=Math.hypot(dx,dy);if(dd>RD)continue;let p={x:u.x+dx,y:u.y+dy};if(TRG[nr(p.y)*NW+nc(p.x)]===1)p=trSnap(p);
   if((u.guard&&gOut(u.guard,p)>(inCov(p)?28:0))||nb_(p.x,p.y)||ter(p)==4)continue;
-  const sc=(!clr(p.x,p.y,th.x,th.y)||vehBlock(th,p)?1.5:rockCov(p,th)?1.3:inCov(p)?1:0)-dd/60-Math.min(2,thAt(u.s,p))*.35;if(sc>bs){bs=sc;best=p}}return best}
+  const sc=(!clr(p.x,p.y,th.x,th.y)||vehBlock(th,p)?1.5:rockCov(p,th)?1.3:inCov(p)?1:0)-dd/60-Math.min(2,thAt(u.s,p))*.35-mCrowd(FR,p);if(sc>bs){bs=sc;best=p}}return best}
 const safe=(u,th)=>!clr(u.x,u.y,th.x,th.y)||inCov(u);
 function goCov(u,k,dt){const sp=k.sp*dt*sm(u)*SPD*1.4*(u.prone>0?.3:1),dx=u.cov.x-u.x,dy=u.cov.y-u.y,d=Math.hypot(dx,dy);
  if(d<=sp){u.x=u.cov.x;u.y=u.cov.y;u.cov=null;if(u.icov){u.icov=0;u.tx=u.x;u.ty=u.y;u.p=null}}else{const nx=u.x+dx/d*sp,ny=u.y+dy/d*sp;if(nb_(nx,ny))u.cov=null;else{u.x=nx;u.y=ny;u.mv=1}}}
-function findCover(u,tg,w,RD=36){let best=null,bs=-1e9;const rr=w.r*(tg.k=='drn'?.5:1);
+function findCover(u,tg,w,RD=36){let best=null,bs=-1e9;const FR=mFriends(u,RD),rr=w.r*(tg.k=='drn'?.5:1);
  for(let dy=-RD;dy<=RD;dy+=4)for(let dx=-RD;dx<=RD;dx+=4){const dd=Math.hypot(dx,dy);if(dd>RD)continue;let p={x:u.x+dx,y:u.y+dy};if(TRG[nr(p.y)*NW+nc(p.x)]===1)p=trSnap(p);
   if((u.guard&&gOut(u.guard,p)>(inCov(p)?28:0))||nb_(p.x,p.y)||ter(p)==4||!inCov(p)||D(p,tg)>rr||!clr(p.x,p.y,tg.x,tg.y))continue;
-  const sc=(inTr(p)?1.8:nearF(p)?1.6:nearVeh(p)&&vehBlock(tg,p)?1.5:nearH(p)?1.2:nearVeh(p)?1.15:1)+(tg.k&&!inTr(p)&&(wlBehind(tg,p)||treeBlock(tg,p)||trees(tg.x,tg.y,p.x,p.y))?.45:0)+(rockCov(p,tg)?.55:0)+Math.max(-.3,Math.min(.5,(HT(p)-HT(tg))*.03))-dd/60-Math.min(2,thAt(u.s,p))*.25;if(sc>bs){bs=sc;best=p}}return best}
+  const sc=(inTr(p)?1.8:nearF(p)?1.6:nearVeh(p)&&vehBlock(tg,p)?1.5:nearH(p)?1.2:nearVeh(p)?1.15:1)+(tg.k&&!inTr(p)&&(wlBehind(tg,p)||treeBlock(tg,p)||trees(tg.x,tg.y,p.x,p.y))?.45:0)+(rockCov(p,tg)?.55:0)+Math.max(-.3,Math.min(.5,(HT(p)-HT(tg))*.03))-dd/60-Math.min(2,thAt(u.s,p))*.25-mCrowd(FR,p);if(sc>bs){bs=sc;best=p}}return best}
 const UGS=32,UGW=Math.ceil(W/UGS),UGH=Math.ceil(H/UGS),UGC=new Array(UGW*UGH);let UGU=[];const UBI=new Map(),SQM=new Map();
 function ugBuild(){for(const i of UGU)UGC[i].length=0;UGU=[];UBI.clear();SQM.clear();for(const u of U){UBI.set(u.id,u);if(u.sq){let m=SQM.get(u.sq);if(!m){m=[];SQM.set(u.sq,m)}m.push(u)}if(u.inside)continue;const cx=Math.min(UGW-1,Math.max(0,(u.x/UGS)|0)),cy=Math.min(UGH-1,Math.max(0,(u.y/UGS)|0)),i=cy*UGW+cx;let a=UGC[i];if(!a)a=UGC[i]=[];if(!a.length)UGU.push(i);a.push(u)}}
 // unidades (no embarcadas) cerca de un punto; la lista incluye algunas algo más lejanas: filtrar por distancia
@@ -2951,6 +2977,12 @@ var HQFL=[0,1];function hqFlag(h,i){const sx=i?-6:6,sy=i?6.5:-6.5,px=h.x+sx,py=h
 // tableta táctica: símbolos OTAN de escuadras y vehículos; clic para seleccionarlos
 let MMSQ=[];const NATOP2={};function natoP(x){return NATOP2[x]||(NATOP2[x]=new Path2D(NATOP[x]))}
 function mmKind(m){if(m.length==1)return m[0].k;const c={};for(const u of m)if(u.k!='rad'&&u.k!='med')c[u.k]=(c[u.k]||0)+1;let b=m[0].k,n=0;for(const x in c)if(c[x]>n){n=c[x];b=x}return b}
+// símbolo OTAN de 24×16 centrado en el origen actual (mapa y tableta)
+function natoDraw(kind,en,on,low,fill){g.save();g.scale(.667,.667);g.translate(-18,-12);g.lineJoin='round';
+ if(en){g.beginPath();g.moveTo(18,-1);g.lineTo(37,12);g.lineTo(18,25);g.lineTo(-1,12);g.closePath();g.fillStyle='#ff9a9a';g.fill();g.lineWidth=2.4;g.strokeStyle='#1a0b0b';g.stroke()}
+ else{g.fillStyle=fill||'#a8dcff';g.fillRect(2,2,32,20);g.lineWidth=on||low?4:2.4;g.strokeStyle=low?'#e53935':on?'#ffd54f':'#0b1a24';g.strokeRect(2,2,32,20)}
+ g.strokeStyle='#0b1a24';g.fillStyle='#0b1a24';g.lineWidth=2.2;for(const d of NATOK[kind]||['X']){if(NATOP[d])g.stroke(natoP(d));else if(d=='o'){g.beginPath();g.arc(18,17,2.6,0,7);g.stroke()}else if(d=='w'){g.beginPath();g.arc(12,18.5,2,0,7);g.arc(24,18.5,2,0,7);g.fill()}else{g.font='700 8px Barlow,system-ui';g.textAlign='center';g.textBaseline='middle';g.lineWidth=2.5;g.strokeStyle=en?'#ff9a9a':'#a8dcff';g.strokeText(d,18,NATOK[kind][0]=='X'?8:18);g.fillText(d,18,NATOK[kind][0]=='X'?8:18);g.textBaseline='alphabetic';g.strokeStyle='#0b1a24';g.lineWidth=2.2}}
+ g.restore()}
 function mmSym(x,y,kind,en,on){const S=.42,w=36*S,h=24*S;g.save();g.translate(x-w/2,y-h/2);g.scale(S,S);g.lineJoin='round';
  if(en){g.beginPath();g.moveTo(18,1);g.lineTo(35,12);g.lineTo(18,23);g.lineTo(1,12);g.closePath();g.fillStyle='#ff9a9a';g.fill();g.lineWidth=2.4;g.strokeStyle='#1a0b0b';g.stroke()}
  else{g.fillStyle='#a8dcff';g.fillRect(2,2,32,20);g.lineWidth=on?4:2.4;g.strokeStyle=on?'#ffd54f':'#0b1a24';g.strokeRect(2,2,32,20)}
@@ -2966,22 +2998,10 @@ function icons(){ICR=[];const q={};for(const u of U)if(u.sq&&u.st&&!u.inside&&(u
   const ix=m.reduce((a,u)=>a+u.x,0)/m.length,iy=Math.min(...m.map(u=>u.y))-11*z;if(!en)ICR.push({sq:m[0].sq,x:ix,y:iy,hw:13*z,hh:9*z});
   g.save();g.translate(ix,iy);g.scale(z,z);
   const am_=m.filter(u=>AMX(u)>0),low=!en&&am_.length&&am_.reduce((a,u)=>a+u.am/AMX(u),0)/am_.length<.25;if(!en){if(low&&!LOWN.has(+id)){LOWN.add(+id);{const cx=m.reduce((a,u)=>a+u.x,0)/m.length,cy=m.reduce((a,u)=>a+u.y,0)/m.length;note(ME,`⚠ ${(SQ[st]||{n:'Escuadra'}).n} con poca munición ${zona(ME,cx,cy)}: retírala a un punto de abastecimiento.`,{x:cx,y:cy,t:10,T:10,c:'sup',l:'MUNICIÓN'})}}else if(!low&&LOWN.has(+id)&&am_.reduce((a,u)=>a+u.am/AMX(u),0)/am_.length>.5)LOWN.delete(+id)}
-  g.fillStyle=low?'rgba(198,40,40,.95)':en?'rgba(110,24,24,.85)':st=='uav'?(['out','on','back'].includes((m[0].dr||{}).st)?'rgba(46,125,50,.92)':'rgba(198,40,40,.92)'):'rgba(20,30,40,.75)';g.strokeStyle=en?'#ff8a80':on?'#ffd54f':'#fff';g.lineWidth=1.6;g.fillRect(-12,-8,24,16);g.strokeRect(-12,-8,24,16);g.beginPath();
-  if(st=='at')g.rect(-4,-4,8,8);
-  else if(st=='mgt'){g.stroke();g.beginPath();g.fillStyle=en?'#ff8a80':'#fff';g.font='bold 9px Barlow,system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('MG',0,.5);g.textBaseline='alphabetic'}
-  else if(st=='aa'){g.moveTo(-7,5);g.arc(0,5,7,Math.PI,0);g.moveTo(-3,-1);g.lineTo(3,-5)}
-  else if(st=='ing'||st=='ci'){g.moveTo(-7,-3);g.lineTo(7,-3);g.moveTo(-7,-3);g.lineTo(-7,4);g.moveTo(0,-3);g.lineTo(0,4);g.moveTo(7,-3);g.lineTo(7,4);if(st=='ci'){g.moveTo(-3,6);g.lineTo(3,6)}}
-  else if(st=='inf'||st=='linf'){g.moveTo(-12,-8);g.lineTo(12,8);g.moveTo(12,-8);g.lineTo(-12,8)}
-  else if(st=='fra'){g.arc(0,0,6,0,7);g.moveTo(-4,-4);g.lineTo(4,4);g.moveTo(4,-4);g.lineTo(-4,4)}
-  else if(st=='med'){g.moveTo(0,-5);g.lineTo(0,5);g.moveTo(-5,0);g.lineTo(5,0)}
-  else if(st=='tel'){g.moveTo(0,6);g.lineTo(0,-3);g.moveTo(-3,6);g.lineTo(0,-1);g.lineTo(3,6);g.moveTo(-4,-5);g.arc(0,-3,4.5,-2.7,-.45)}
-  else if(st=='fpv'){g.moveTo(-5,-4);g.lineTo(5,4);g.moveTo(5,-4);g.lineTo(-5,4);g.moveTo(0,1);g.lineTo(0,7);g.moveTo(-2.5,4.5);g.lineTo(0,7);g.lineTo(2.5,4.5)}
-  else if(st=='uav'){g.moveTo(-5,-4);g.lineTo(5,4);g.moveTo(5,-4);g.lineTo(-5,4);g.moveTo(-3,-4);g.arc(-5,-4,2,0,7);g.moveTo(7,-4);g.arc(5,-4,2,0,7);g.moveTo(-3,4);g.arc(-5,4,2,0,7);g.moveTo(7,4);g.arc(5,4,2,0,7)}
-  else if(st=='mix'){g.stroke();g.beginPath();for(let i=0;i<10;i++){const r=i%2?2.6:6.2,a=-Math.PI/2+i*Math.PI/5;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r+.5):g.moveTo(Math.cos(a)*r,Math.sin(a)*r+.5)}g.closePath();g.fillStyle=en?'#ff8a80':'#ffd54f';g.fill();g.beginPath()}
+  natoDraw(mmKind(m),en,on,low,st=='uav'&&!['out','on','back'].includes((m[0].dr||{}).st)?'#ffb4a8':null);g.beginPath();
   g.stroke();if(!en){const n=NET[ME],c=n.sqc&&n.sqc[id];g.fillStyle=c==null?'#ef5350':c==n.hqc?'#80deea':'#ffca28';g.beginPath();g.arc(15,-6,3,0,7);g.fill()}g.restore()}
  for(const t of U){if(!isV(t)||(t.s!=ME&&!vis(ME,t)))continue;const en=t.s!=ME,on=sel.has(t),ix=t.x,iy=t.y-(t.k=='moto'?7:11)-9*z;if(!en)ICR.push({tk:t.id,x:ix,y:iy,hw:13*z,hh:9*z});
-  g.save();g.translate(ix,iy);g.scale(z,z);g.fillStyle=en?'rgba(110,24,24,.85)':'rgba(20,30,40,.75)';g.strokeStyle=en?'#ff8a80':on?'#ffd54f':'#fff';g.lineWidth=1.6;g.fillRect(-12,-8,24,16);g.strokeRect(-12,-8,24,16);
-  g.beginPath();if(t.k=='amb'){g.stroke();g.fillStyle='#fff';g.fillRect(-6,-6,12,12);g.fillStyle='#d32f2f';g.fillRect(-1.6,-4.6,3.2,9.2);g.fillRect(-4.6,-1.6,9.2,3.2);g.beginPath()}else if(t.k=='ifv'){g.ellipse(0,1,8,4,0,0,7);g.moveTo(-4,-5);g.lineTo(4,-5);g.moveTo(0,-5);g.lineTo(0,-2)}else if(t.k=='moto'){g.arc(-6,3,2.5,0,7);g.moveTo(8.5,3);g.arc(6,3,2.5,0,7);g.moveTo(-6,3);g.lineTo(0,-3);g.lineTo(6,3)}else{g.moveTo(-7,0);g.lineTo(6,0);g.moveTo(2,-4);g.lineTo(7,0);g.lineTo(2,4)}g.stroke();g.restore()}}
+  g.save();g.translate(ix,iy);g.scale(z,z);natoDraw(t.k,en,on,false,null);g.restore()}}
 function drawComms(){const n=NET[ME];if(!n.edges)return;const z=1/cam.z;g.save();g.lineWidth=1*z;g.setLineDash([3*z,3*z]);
  for(const[a,b,c]of n.edges){g.strokeStyle=c==n.hqc?'rgba(128,222,234,.75)':'rgba(255,202,40,.75)';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}g.setLineDash([]);
  for(const u of U){if(u.s!=ME||!RAD.has(u.k))continue;const c=n.nodeC.get(u);const iso=c==null||(n.size[c]==1);g.strokeStyle=iso?'rgba(239,83,80,.9)':c==n.hqc?'rgba(128,222,234,.95)':'rgba(255,202,40,.95)';g.lineWidth=1.2*z;g.beginPath();g.arc(u.x,u.y,4.2,0,7);g.stroke()}
@@ -3407,6 +3427,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.60.0',a:['Las tropas ya no se amontonan en un mismo punto al cubrirse: cada soldado busca su propia cobertura, repartidos por el área de combate','Los vehículos ya no atraviesan carpas, hospital, fábricas, polvorines, torres ni fortificaciones: las rodean','Pozos de tirador: si una escuadra se queda quieta en zona de combate sin cobertura, algunos soldados cavan por su cuenta un pozo para cubrirse (⛏)','Símbolos OTAN encima de las escuadras y los vehículos en el mapa (azul propio, rojo enemigo, amarillo seleccionado)'],q:[]},
  {v:'4.59.0',a:['Al seleccionar un vehículo con tropas, el cuadro para bajarlas aparece encima del vehículo (y no abajo a la izquierda): arrástralas al mapa, doble clic para bajar una o «Bajar todos»','Símbolos militares OTAN (APP-6) en las tarjetas de tropas: infantería (X), antitanque (Λ), médico (cruz), radio (rayo), observador (diagonal), ingeniero, mortero, antiaéreo, drones y vehículos','Tableta táctica: tus escuadras y vehículos aparecen con su símbolo OTAN (y los enemigos que ves, en rombo rojo); clic en un símbolo para seleccionar la escuadra (Shift suma) y clic derecho en la tableta para mandarla'],q:[]},
  {v:'4.58.0',a:['Arreglado: un soldado que camina hacia donde lo mandaste ya no se desvía a cubrirse por su cuenta y se queda ahí; la iniciativa solo actúa cuando llega','Arreglado: si separas a unos soldados de su escuadra con una orden, ya no vuelven solos con ella'],q:[]},
  {v:'4.57.0',a:['HUD: al hacer clic en una tarjeta del panel de abajo (tropas, drones, ingeniería, logística) ahora sí aparecen las unidades'],q:['Error: las tarjetas del HUD nuevo no hacían nada al cliquearlas']},
