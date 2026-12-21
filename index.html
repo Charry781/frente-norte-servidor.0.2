@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.51.0';
+const GAMEVER='4.52.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -848,8 +848,14 @@ let HPORT=null,HPORTL=null;function hPorts(){if(HPORT&&HPORTL===HSL)return HPORT
  const mk=(p,q)=>{const mid=hsRoute(H,p.din,q.din),pts=[p.din,...mid,q.din,{x:q.x,y:q.y}];let L=D(p,p.din);for(let i=1;i<pts.length;i++)L+=D(pts[i-1],pts[i]);const fi=nearFree(nc(p.x),nr(p.y)),ti=nearFree(nc(q.x),nr(q.y));if(!fi||!ti)return;const i=fi[1]*NW+fi[0],j=ti[1]*NW+ti[0];(HPORT.get(i)||HPORT.set(i,[]).get(i)).push({j,c:L/CW*1.15,H,from:{x:p.x,y:p.y},pts:pts.map(q=>({x:q.x,y:q.y,ht:H.i}))})};
  mk(a,b);mk(b,a)}return HPORT}
 const SPP=new Map();
-// si un soldado queda dentro de una casa sin ruta (orden nueva a mitad de camino), sale caminando por la puerta más cercana
-function hsExit(u){const H=hsAt(u);if(!H||!H.doors||!H.doors.length)return false;const dr=hsDoor(H,{x:u.tx,y:u.ty}),pts=[...hsRoute(H,u,dr.din),dr.din,{x:dr.x,y:dr.y}].map(q=>({x:q.x,y:q.y,ht:H.i}));u.p=pts.concat(findPath(dr.x,dr.y,u.tx,u.ty));u.pi=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;u.htr=true;return true}
+// casas abiertas: un soldado puede ir a cualquier punto dentro de una casa, entrando y saliendo por las puertas caminando
+const hIn=p=>{const H=hsAt(p);return H&&hsIn(H,p,-.25)?H:null};
+const hPts=(H,a)=>a.map(q=>({x:q.x,y:q.y,ht:H.i}));
+function uPath(u){const T={x:u.tx,y:u.ty};if(isV(u)||u.k=='drn')return findPath(u.x,u.y,T.x,T.y);const Hs=hIn(u),Ht=hIn(T);if(!Hs&&!Ht)return findPath(u.x,u.y,T.x,T.y);
+ if(Hs&&Hs===Ht)return hPts(Hs,[...hsRoute(Hs,u,T),T]);let out=[],st={x:u.x,y:u.y};
+ if(Hs&&Hs.doors.length){const dr=hsDoor(Hs,Ht?Ht.h:T);out=hPts(Hs,[...hsRoute(Hs,u,dr.din),dr.din,{x:dr.x,y:dr.y}]);st={x:dr.x,y:dr.y}}
+ if(Ht&&Ht.doors.length){const dr=hsDoor(Ht,st);return out.concat(findPath(st.x,st.y,dr.x,dr.y),[{x:dr.x,y:dr.y}],hPts(Ht,[dr.din,...hsRoute(Ht,dr.din,T),T]))}
+ return out.concat(findPath(st.x,st.y,T.x,T.y))}
 function findPath(x0,y0,x1,y1){
  const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return[];
  const si=s0[1]*NW+s0[0],gi=g0[1]*NW+g0[0],gx=g0[0],gy=g0[1];sver++;
@@ -883,10 +889,10 @@ function move(u,k,dt){
  if(u.k!='drn'){sp*=SPD*(u.run>0?2:1);
   if(!u.fm&&!u.board&&!u.resup&&!u.rescue&&!u.carry&&!u.mt&&!u.pmed&&!(u.guard&&!u.inc)&&!(u.force>0)&&u.sq&&BND[u.sq]!==undefined&&u.ft!=BND[u.sq]&&!(u.stk>=1)){const q=u.p&&u.p[u.pi];if(q)u.ang=Math.atan2(q.y-u.y,q.x-u.x);return}
   if(!u.fm&&!u.board&&!u.mt&&!u.pmed&&!u.guard&&u.sq&&LAG[u.sq]){const l=LAG[u.sq].u;if(l!==u&&D(u,l)>28&&Math.hypot(u.tx-u.x,u.ty-u.y)<LAG[u.sq].r)return}
-  u.htr=!!(u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null);if(nb_(u.tx,u.ty)&&!u.board&&u.hgo==null){const f=nearFree(nc(u.tx),nr(u.ty));if(f){u.tx=(f[0]+.5)*CW;u.ty=(f[1]+.5)*CH;u.p=null}}if(nb_(u.x,u.y)&&!u.htr&&u.hs==null&&!isV(u)&&hsExit(u)){}else if(nb_(u.x,u.y)&&!u.htr){const f=nearFree(nc(u.x),nr(u.y));if(f){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH;u.p=null}}
+  u.htr=!!(u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null);if(nb_(u.tx,u.ty)&&!u.board&&u.hgo==null&&!(!isV(u)&&u.k!='drn'&&hIn({x:u.tx,y:u.ty}))){const f=nearFree(nc(u.tx),nr(u.ty));if(f){u.tx=(f[0]+.5)*CW;u.ty=(f[1]+.5)*CH;u.p=null}}if(nb_(u.x,u.y)&&!u.htr&&!(u.hs==null&&!isV(u)&&hIn(u))){const f=nearFree(nc(u.x),nr(u.y));if(f){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH;u.p=null}}
   u.sk=(u.sk||0)+(u.wire==2?0:dt);if(u.sk>1.5&&!u.htr&&u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&Math.hypot(u.tx-u.x,u.ty-u.y)>4){u.stk=(u.stk||0)+1;if(u.stk>=2){const f=nearFree(nc(u.x),nr(u.y));if(f&&nb_(u.x,u.y)){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH}if(u.fm){u.fpt=3}u.p=null;u.pcd=0;for(let i=0;i<8;i++){const a=R(0,6.283),q={x:u.x+Math.cos(a)*2.2,y:u.y+Math.sin(a)*2.2};if(okPt(q)){u.x=q.x;u.y=q.y;break}}if(u.stk>=4){u.stk=0;const P=findPath(u.x,u.y,u.tx,u.ty);if(P&&P.length>1){const q=P[Math.min(2,P.length-1)];if(okPt(q)&&D(u,q)<10){u.x=q.x;u.y=q.y}}}}}else if(u.sk>1.5)u.stk=0;
   if(u.sk>1.5){if(u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&u.p&&u.pi<u.p.length)u.p=null;u.lx=u.x;u.ly=u.y;u.sk=0}
-  u.pcd=(u.pcd||0)-dt;if(!u.p||(!u.htr&&u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){if((pb<=0||performance.now()>PBD)&&(u.pw=(u.pw||0)+dt)<.2)return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;u.p=findPath(u.x,u.y,u.tx,u.ty);PS=-1;u.pi=0}
+  u.pcd=(u.pcd||0)-dt;if(!u.p||(!u.htr&&u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){if((pb<=0||performance.now()>PBD)&&(u.pw=(u.pw||0)+dt)<.2)return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;u.p=uPath(u);PS=-1;u.pi=0}
   if(u.pi>=u.p.length)return;if(u.pi+1<u.p.length&&(u.spT=(u.spT||0)-dt)<=0){u.spT=.25;const q=u.p[u.pi+1];if(q.ht==null&&!u.htr&&D(u,q)<45&&lineOK(u,q))u.pi++}tx=u.p[u.pi].x;ty=u.p[u.pi].y}
  const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);
  if(u.k=='drn'){if(d>3){const m=Math.min(d,sp);u.x+=dx/d*m;u.y+=dy/d*m}return}
@@ -1208,7 +1214,7 @@ const hsRoom=(H,p)=>{const[fx,fy]=hsLoc(H,p);let b=0,bd=1e9;HPLAN.r.forEach(([x0
 function hsRoute(H,a,b){const ra=hsRoom(H,a),rb=hsRoom(H,b);if(ra==rb)return[];const prev=[-1,-1,-1,-1],q=[ra];prev[ra]=ra;while(q.length){const r=q.shift();if(r==rb)break;for(const[x,y]of HPLAN.d.map(d=>[d[0],d[1]]).filter(e=>e[0]==r||e[1]==r)){const n=x==r?y:x;if(prev[n]<0){prev[n]=r;q.push(n)}}}
  const out=[],h=H.h,c=Math.cos(h.a||0),sn=Math.sin(h.a||0);for(let r=rb;r!=ra&&prev[r]>=0;r=prev[r]){const d=HPLAN.d.find(d=>(d[0]==r&&d[1]==prev[r])||(d[1]==r&&d[0]==prev[r]));if(!d)break;const lx=d[2]*h.w,ly=d[3]*h.h;out.unshift({x:h.x+c*lx-sn*ly,y:h.y+sn*lx+c*ly})}return out}
 // caminar dentro de la casa hacia un punto siguiendo la ruta por las puertas; devuelve la distancia que falta
-function hsWalk(u,H,t,sp){if(u._hrT!==t){u._hrT=t;u._hr=hsRoute(H,u,t)}let q=u._hr.length?u._hr[0]:t;if(q!==t&&D(u,q)<.35){u._hr.shift();q=u._hr.length?u._hr[0]:t}
+function hsWalk(u,H,t,sp){if(u._hin){const q=u._hin,dx=q.x-u.x,dy=q.y-u.y,dd=Math.hypot(dx,dy);if(dd<.35){u._hin=null}else{const m=Math.min(dd,sp);u.x+=dx/dd*m;u.y+=dy/dd*m;u.mv=1;if(!u.eng)u.ang=Math.atan2(dy,dx);return 9}}if(u._hrT!==t){u._hrT=t;u._hr=hsRoute(H,u,t)}let q=u._hr.length?u._hr[0]:t;if(q!==t&&D(u,q)<.35){u._hr.shift();q=u._hr.length?u._hr[0]:t}
  const dx=q.x-u.x,dy=q.y-u.y,dd=Math.hypot(dx,dy);if(dd>.05){const m=Math.min(dd,sp);u.x+=dx/dd*m;u.y+=dy/dd*m;u.mv=1;if(!u.eng)u.ang=Math.atan2(dy,dx)}return u._hr.length?9:D(u,t)}
 const hsHurt=u=>u.hp<(K[u.k]?K[u.k].hp:100)*.35;
 // cambiar de puesto dentro de la casa (orden del jugador o decisión del soldado)
@@ -1223,14 +1229,14 @@ function enterHouse(u,H,dr){dr=dr||H.door;const fr=H.slots.map((sl,j)=>[sl,j]).f
  const th=u.inc||u.alertAt||HQ[1-u.s];fr.sort((p,q)=>Math.abs(((Math.atan2(th.y-p[0].y,th.x-p[0].x)-p[0].a)%6.2832+9.4248)%6.2832-3.1416)-Math.abs(((Math.atan2(th.y-q[0].y,th.x-q[0].x)-q[0].a)%6.2832+9.4248)%6.2832-3.1416));
  {const inPref=!WP[u.k]||hsHurt(u);fr.sort((p,q)=>(inPref?(q[0].inr?1:0)-(p[0].inr?1:0):(p[0].inr?1:0)-(q[0].inr?1:0)))}
  if(u.hpref){const P=u.hpref;fr.sort((p,q)=>D(p[0],P)-D(q[0],P));u.hpref=null;u.hlk=CLK+60}
- const[sl,j]=fr[0];sl.id=u.id;u.hs=H.i;u._hrT=null;u.sl=j;u.x=dr.din.x;u.y=dr.din.y;u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;if(!u.hgoKeep)u.guard=null;u.hgoKeep=0;u.hgoAuto=0;u.cov=null;u.prone=0;u.lie=0;u.route=null;u.sup=null;u.force=0;u.fl=null;u.cqbm=0;
+ const[sl,j]=fr[0];sl.id=u.id;u.hs=H.i;u._hrT=null;u.sl=j;u._hin=D(u,dr.din)>.5&&!hsIn(H,u,-.25)?{x:dr.din.x,y:dr.din.y}:null;u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;if(!u.hgoKeep)u.guard=null;u.hgoKeep=0;u.hgoAuto=0;u.cov=null;u.prone=0;u.lie=0;u.route=null;u.sup=null;u.force=0;u.fl=null;u.cqbm=0;
  if(u.s==ME&&!(HSN[H.i]>CLK)){HSN[H.i]=CLK+8;note(u.s,'🏠 Tropas dentro de la casa: disparan por las ventanas y se agachan cuando no disparan.')}}
 const HSN={};
-function leaveHouse(u,dest){const H=HSL[u.hs];if(H){const sl=H.slots[u.sl];if(sl&&sl.id==u.id)sl.id=null;const dr=dest?hsDoor(H,dest):u.inc&&H.doors.length>1?H.doors.reduce((a,b)=>D(a,u.inc)>=D(b,u.inc)?a:b):H.door;u.x=dr.x;u.y=dr.y;u.tx=u.x;u.ty=u.y}u.hs=null;u.sl=null;u.p=null;u.duck=0}
+function leaveHouse(u,dest){const H=HSL[u.hs];if(H){const sl=H.slots[u.sl];if(sl&&sl.id==u.id)sl.id=null;const dr=dest?hsDoor(H,dest):u.inc&&H.doors.length>1?H.doors.reduce((a,b)=>D(a,u.inc)>=D(b,u.inc)?a:b):H.door;u.tx=dr.x;u.ty=dr.y}u.hs=null;u.sl=null;u.p=null;u.duck=0;u._hin=null}
 const hsEnemy=(H,s)=>U.some(o=>o.hs===H.i&&o.s!=s&&o.hp>0);
 const HBR=['inf','gra','rad','ce','mg','coh','med','mor','ing'];
 function assaultHouse(u,H){if(u.hs!=null&&u.hs!==H.i)leaveHouse(u);u.hgo=H.i;u.hga=1;u.hgaW=0;u.hgaSm=0;u.hgoAuto=0;const dr=hsDoor(H,u);u.tx=dr.x;u.ty=dr.y;u.p=null;u.fm=null;u.guard=null;u.route=null;u.sup=null;u.cov=null;u.force=1.2;u.bld=null;u.board=null;u.atk=null}
-function breachHouse(u,H,dr){if(!(H._fb>CLK)){H._fb=CLK+8;for(const o of U)if(o.hs===H.i&&o.s!=u.s&&o.hp>0){o.cd=Math.max(o.cd||0,R(1.4,2.4));o._fl=CLK+1.5}pAdd({t:'flash',x:H.h.x,y:H.h.y,L:.2,r:9});pAdd({t:'lt',x:H.h.x,y:H.h.y,L:.25,r:30});for(let i=0;i<4;i++)pAdd({t:'sm',x:H.h.x+R(-2,2),y:H.h.y+R(-2,2),vx:R(-2,2),vy:R(-2,2),L:R(1.5,2.5),r:R(1.5,2.5),g:.9,al:.4})}u.hs=H.i;u.sl=-1;u._hrT=null;u.hga=0;u.hgo=null;u.hgaW=0;u.x=dr.din.x;u.y=dr.din.y;u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.cov=null;u.prone=0;u.lie=0;u.force=0;u.cqbm=0;u.duck=0;
+function breachHouse(u,H,dr){if(!(H._fb>CLK)){H._fb=CLK+8;for(const o of U)if(o.hs===H.i&&o.s!=u.s&&o.hp>0){o.cd=Math.max(o.cd||0,R(1.4,2.4));o._fl=CLK+1.5}pAdd({t:'flash',x:H.h.x,y:H.h.y,L:.2,r:9});pAdd({t:'lt',x:H.h.x,y:H.h.y,L:.25,r:30});for(let i=0;i<4;i++)pAdd({t:'sm',x:H.h.x+R(-2,2),y:H.h.y+R(-2,2),vx:R(-2,2),vy:R(-2,2),L:R(1.5,2.5),r:R(1.5,2.5),g:.9,al:.4})}u.hs=H.i;u.sl=-1;u._hrT=null;u.hga=0;u.hgo=null;u.hgaW=0;u._hin=D(u,dr.din)>.5&&!hsIn(H,u,-.25)?{x:dr.din.x,y:dr.din.y}:null;u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.cov=null;u.prone=0;u.lie=0;u.force=0;u.cqbm=0;u.duck=0;
  if(u.s==ME&&!(HSN['b'+H.i]>CLK)){HSN['b'+H.i]=CLK+10;note(u.s,'🚪 Tus tropas entran a la casa y la despejan habitación por habitación.')}}
 function hgoTick(u){const H=HSL[u.hgo];if(!H){u.hgo=null;u.hga=0;return}const en=hsEnemy(H,u.s);
  if(en&&!u.hga){if(u.hgoAuto){u.hgo=null;u.hgoAuto=0;return}u.hga=1;u.hgaW=0}
@@ -1339,7 +1345,7 @@ function drawInterior(H){const h=H.h,w=h.w,hh=h.h,X=f=>f*w,Y=f=>f*hh,S=SOLW;let 
   
   H._ic=C}
  g.drawImage(C,-w/2,-hh/2,w,hh)}
-function drawHouses(){const z=1/cam.z,occ=new Set();for(const u of U)if(u.s==ME&&u.hs!=null)occ.add(u.hs);for(const d of DOWN)if(d.s==ME){const i=hsOf(d);if(i>=0)occ.add(i)}for(const b of BODY)if(b.s==ME&&b.t<150){const i=hsOf(b);if(i>=0)occ.add(i)}for(const u of U)if(u.s==ME&&u.htr&&u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null)occ.add(u.p[u.pi].ht);HOCC=occ;const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+cv.clientWidth/cam.z+20,vy1=cam.y+cv.clientHeight/cam.z+20;
+function drawHouses(){const z=1/cam.z,occ=new Set();for(const u of U)if(u.s==ME&&u.hs!=null)occ.add(u.hs);for(const d of DOWN)if(d.s==ME){const i=hsOf(d);if(i>=0)occ.add(i)}for(const b of BODY)if(b.s==ME&&b.t<150){const i=hsOf(b);if(i>=0)occ.add(i)}for(const u of U)if(u.s==ME&&u.hs==null&&!u.inside&&!isV(u)&&(u.htr||nb_(u.x,u.y))){if(u.htr&&u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null)occ.add(u.p[u.pi].ht);else{const H=hIn(u);if(H)occ.add(H.i)}}HOCC=occ;const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+cv.clientWidth/cam.z+20,vy1=cam.y+cv.clientHeight/cam.z+20;
  for(const i of occ){const H=HSL[i];if(!H)continue;const h=H.h;if(h.x<vx0||h.x>vx1||h.y<vy0||h.y>vy1)continue;
   if(!H.gc){try{const c=Math.cos(h.a||0),sn=Math.sin(h.a||0),pts=[[-h.w/2-2.6,-h.h/2-2.6],[0,-h.h/2-2.8],[-h.w/2-2.8,0],[h.w/2+2.6,-h.h/2-2.6]],x=BASEC.getContext('2d');let best=null,bl=-1;for(const[lx,ly]of pts){const X=Math.round(h.x+c*lx-sn*ly),Y=Math.round(h.y+sn*lx+c*ly),d=x.getImageData(X-1,Y-1,3,3).data;let r=0,g_=0,b=0;for(let k=0;k<36;k+=4){r+=d[k];g_+=d[k+1];b+=d[k+2]}const L=r+g_+b;if(L>bl){bl=L;best=`rgb(${r/9|0},${g_/9|0},${b/9|0})`}}H.gc=best}catch(e){H.gc='#6d8846'}}
   
@@ -3266,6 +3272,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.52.0',a:['Casas abiertas: las tropas pueden ir a cualquier punto dentro de una casa y moverse por sus habitaciones como en el resto del mapa, entrando y saliendo por las puertas','Al tomar posiciones en una casa los soldados entran caminando desde la puerta, y al salir caminan hasta la puerta (antes aparecían de golpe en la puerta)','La casa se ve sin techo mientras haya tropas tuyas adentro'],q:['Salto de los soldados a la puerta al entrar o salir de una casa']},
  {v:'4.51.0',a:['Los soldados cruzan las casas por dentro cuando les acorta el camino: entran por una puerta, pasan de habitación en habitación por las puertas interiores y salen por la otra, caminando (sin aparecer del otro lado). Mientras cruzan una casa se le quita el techo para verlos','Si a un soldado le das otra orden mientras está dentro de una casa, sale caminando por la puerta más cercana'],q:['Huertas encimadas: donde dos huertas se superponían queda solo una, en todo el mapa']},
  {v:'4.50.0',a:['Casas vistas en la misma perspectiva del juego: 90 grados desde arriba (ya no se ven inclinadas). El techo a dos aguas se nota por la luz de cada lado, la cumbrera y la chimenea','Interior visto desde arriba: paredes con grosor y su sombra en el piso'],q:['Vista inclinada de las casas (se veían las fachadas)']},
  {v:'4.49.0',a:['Interior de las casas en 3D: al entrar se ven paredes sólidas con grosor y altura (cortadas a media altura para ver adentro), con los huecos de puertas y ventanas','Las paredes frenan las granadas y explosiones: si hay una pared entre la explosión y el soldado, no le hace daño (solo lo aturde), también para los que caminan por dentro de la casa'],q:['Muebles del interior (camas, mesas, sillones)']},
