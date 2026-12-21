@@ -309,7 +309,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.59.0';
+const GAMEVER='4.61.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2484,7 +2484,7 @@ function sndInit(){if(SND.ctx){if(SND.ctx.state!='running')SND.ctx.resume().catc
   // viento de fondo
   const w=c.createBufferSource();w.buffer=SND.brown;w.loop=true;const wf=c.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;const wg=SND.wind=c.createGain();wg.gain.value=0;w.connect(wf);wf.connect(wg);wg.connect(mg);w.start();
   const wl=c.createOscillator();wl.frequency.value=.07;const wlg=c.createGain();wlg.gain.value=180;wl.connect(wlg);wlg.connect(wf.frequency);wl.start();
-  SND.ready=true;if(c.state!='running')c.resume().catch(()=>{})}catch(e){SND.ctx=null}}
+  SND.ready=true;if(c.state!='running')c.resume().catch(()=>{});setTimeout(sbBuild,300)}catch(e){SND.ctx=null}}
 function sndToggle(){SND.on=!SND.on;try{localStorage.setItem('fnSnd',SND.on?'1':'0')}catch(e){}sndInit();if(SND.master)SND.master.gain.setTargetAtTime(SND.on?.5:0,SND.ctx.currentTime,.05);const b=$('gmSnd');if(b)b.textContent=SND.on?'♪ Sonido: activado':'♪ Sonido: silenciado'}
 function sndPos(x,y){const vw=cv.clientWidth/cam.z,vh=cv.clientHeight/cam.z,lx=cam.x+vw/2,ly=cam.y+vh/2,h=vw*MPP*.12,dx=(x-lx)*MPP,dy=(y-ly)*MPP;
  return{d:Math.sqrt(dx*dx+dy*dy+h*h),pan:Math.max(-.85,Math.min(.85,(x-lx)/(vw/2)*.75)),lx,ly,h}}
@@ -2501,22 +2501,83 @@ function sTone(o,t0,type,f1,f2,peak,a,dec){const c=SND.ctx,s=c.createOscillator(
 // disparos: fusil, ametralladora, francotirador, cañón de 25 mm
 const SHOT={pis:{g:.55,R:900,cr:3200,cd:.04,bf:1100,bd:.08,th:180,td:.05,tp:.35},rif:{g:.9,R:1500,cr:2600,cd:.055,bf:900,bd:.13,th:140,td:.08,tp:.55},mg:{g:1,R:1800,cr:2200,cd:.06,bf:720,bd:.16,th:115,td:.1,tp:.7},
  fra:{g:1.45,R:2600,cr:2000,cd:.09,bf:520,bd:.34,th:85,td:.2,tp:1},can:{g:1.9,R:3000,cr:1400,cd:.07,bf:520,bd:.45,th:68,td:.32,tp:1.3}};
-function shotS(T,x,y){const P=SHOT[T],o=sOut(x,y,P.g*R(.85,1.05),P.R,.006);if(!o)return;const t=o.t0,v=R(.92,1.08);
+function shotS(T,x,y){const P=SHOT[T],o=sOut(x,y,P.g*R(.85,1.05),P.R,.006);if(!o)return;if(o.p.d<700)SND.ls=SND.ctx.currentTime;if(SBR&&sbPlay(T+(o.p.d>380?'F':'N'),x,y,0,0,0,o)){if(T=='mg'&&o.p.d<90&&Math.random()<.3)sbPlay('cas',x,y,.22,160,.01);return}const t=o.t0,v=R(.92,1.08);
  sNz(o,t,.1,'bandpass',P.cr*v,.8,1,.0008,P.cd);sNz(o,t,.4,'lowpass',P.bf*v,.9,.75,.002,P.bd);sTone(o,t,'sine',P.th*v,P.th*.4,P.tp,.002,P.td);
  if(o.p.d>300)sNz(o,t,.3,'lowpass',650,.8,Math.min(2.2,o.p.d/450),.002,.12+o.p.d/8000);if(T=='can')sNz(o,t+.02,.6,'lowpass',260,.7,.6,.01,.6,1)}
 function crackS(f){if(!sOK())return;const p=sndPos(f.x0,f.y0);if(p.h>60)return;const L=Math.hypot(f.x1-f.x0,f.y1-f.y0);if(L<20)return;
  const t_=Math.max(0,Math.min(1,((p.lx-f.x0)*(f.x1-f.x0)+(p.ly-f.y0)*(f.y1-f.y0))/(L*L))),cx=f.x0+(f.x1-f.x0)*t_,cy=f.y0+(f.y1-f.y0)*t_,dm=Math.hypot(cx-p.lx,cy-p.ly)*MPP;
  if(dm>25||t_*L*MPP<40)return;const c=SND.ctx,o={i:c.createGain()};o.i.gain.value=.35*(1-dm/25)+.05;const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){pn.pan.value=Math.max(-.8,Math.min(.8,(cx-p.lx)/12));o.i.connect(pn);pn.connect(SND.master)}else o.i.connect(SND.master);
- const t=c.currentTime+t_*L*MPP/850;sNz(o,t,.03,'highpass',3200,.7,1,.0005,.025)}
-function boomS(x,y,r){if(!sOK())return;const k=Math.max(.5,r/10),o=sOut(x,y,1.25+r*.11,5200,.003);if(!o)return;const t=o.t0;
+ const t=c.currentTime+t_*L*MPP/850;if(SBR){const b=sbPick('snap');if(b){const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=.9+Math.random()*.2;s.connect(o.i);s.start(t);return}}sNz(o,t,.03,'highpass',3200,.7,1,.0005,.025)}
+function boomS(x,y,r){if(!sOK())return;const k=Math.max(.5,r/10),o=sOut(x,y,1.25+r*.11,5200,.003);if(!o)return;SND.ls=SND.ctx.currentTime;if(SBR&&sbPlay((r>=10?'bl':'bs')+(o.p.d>650?'F':'N'),x,y,0,0,0,o))return;const t=o.t0;
  sNz(o,t,.12,'highpass',1400,.7,.9,.001,.09);sTone(o,t,'sine',58,26,1.6,.004,1.1*k);sNz(o,t,2,'lowpass',700,.8,1.4,.004,1.7*k,1,140);
  sNz(o,t+.12,.8,'bandpass',2800,1.2,.12,.02,.55*k);if(o.p.d<300)sNz(o,t+.25,1.2,'bandpass',1800,2,.05,.1,.9)}
-function rpgS(x,y){const o=sOut(x,y,1.3,2500,.005);if(!o)return;const t=o.t0;sTone(o,t,'sine',95,40,1,.003,.18);sNz(o,t,.15,'lowpass',1200,.7,.8,.002,.2);sNz(o,t+.03,.7,'bandpass',700,1.5,.55,.05,.65,0,2600)}
-function mortS(x,y){const o=sOut(x,y,1.3,2600,.005);if(!o)return;const t=o.t0;sTone(o,t,'sine',125,48,1.2,.004,.3);sNz(o,t,.5,'lowpass',380,.8,.9,.006,.4,1)}
+function rpgS(x,y){const o=sOut(x,y,1.3,2500,.005);if(!o)return;if(SBR&&sbPlay('rpg',x,y,0,0,0,o))return;const t=o.t0;sTone(o,t,'sine',95,40,1,.003,.18);sNz(o,t,.15,'lowpass',1200,.7,.8,.002,.2);sNz(o,t+.03,.7,'bandpass',700,1.5,.55,.05,.65,0,2600)}
+function mortS(x,y){const o=sOut(x,y,1.3,2600,.005);if(!o)return;if(SBR&&sbPlay('mort',x,y,0,0,0,o))return;const t=o.t0;sTone(o,t,'sine',125,48,1.2,.004,.3);sNz(o,t,.5,'lowpass',380,.8,.9,.006,.4,1)}
 function whistleS(x,y,dur){if(!sOK())return;const p=sndPos(x,y);if(p.d>750)return;const c=SND.ctx,o=sOut(x,y,.55,800,.004);if(!o)return;const T=Math.min(1.6,dur*.6),t=c.currentTime+Math.max(0,dur-T);
  const s=c.createOscillator();s.type='sine';s.frequency.setValueAtTime(R(1500,1900),t);s.frequency.exponentialRampToValueAtTime(R(480,600),t+T);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+T*.85);g.gain.linearRampToValueAtTime(0,t+T);s.connect(g);g.connect(o.i);s.start(t);s.stop(t+T+.05)}
-function smokeS(x,y){const o=sOut(x,y,.6,350,.005);if(!o)return;sNz(o,o.t0,.1,'bandpass',900,1,.6,.001,.06);sNz(o,o.t0+.1,3,'highpass',3500,.6,.12,.3,2.6)}
+function smokeS(x,y){const o=sOut(x,y,.6,350,.005);if(!o)return;if(SBR&&sbPlay('smk',x,y,0,0,0,o))return;sNz(o,o.t0,.1,'bandpass',900,1,.6,.001,.06);sNz(o,o.t0+.1,3,'highpass',3500,.6,.12,.3,2.6)}
 function flakS(x,y){const o=sOut(x,y,.8,2000,.005);if(!o)return;sNz(o,o.t0,.1,'bandpass',1600,.9,.9,.001,.08);sTone(o,o.t0,'sine',110,50,.5,.002,.12)}
+// ===== 4.61.0: banco de sonidos precalculados =====
+// Cada sonido se sintetiza una sola vez (en ratos libres, al activar el audio) con varias variantes y una versión lejana.
+// Reproducir uno cuesta 5 nodos de audio en vez de ~15 (menos CPU en combates grandes) y permite sonidos mucho más ricos:
+// estampido + cuerpo + golpe grave + reflexiones tempranas, ecos en la lejanía, escombros en las explosiones, etc.
+const SB={},SBSR=32000;let SBR=false,SBQ=null;
+function sbBuild(){if(SBQ||!SND.ctx)return;const sr=SBSR,rnd=Math.random;
+ const mk=(sec,fn)=>{const n=Math.ceil(sec*sr),b=SND.ctx.createBuffer(1,n,sr),d=b.getChannelData(0);fn(d,n);let m=0;for(let i=0;i<n;i++){const v=Math.abs(d[i]);if(v>m)m=v}if(m>0){const k=.92/m;for(let i=0;i<n;i++)d[i]*=k}const fo=Math.min(n,Math.round(sr*.02));for(let i=0;i<fo;i++)d[n-1-i]*=i/fo;return b};
+ // filtro biquad (RBJ) con frecuencia ajustable
+ const BQ=(type,f,q)=>{let b0,b1,b2,a1,a2,x1=0,x2=0,y1=0,y2=0;const set=(f)=>{const w=2*Math.PI*Math.min(f,sr*.45)/sr,c=Math.cos(w),al=Math.sin(w)/(2*q),a0=1+al;
+   if(type=='lp'){b0=(1-c)/2/a0;b1=(1-c)/a0;b2=b0}else if(type=='hp'){b0=(1+c)/2/a0;b1=-(1+c)/a0;b2=b0}else{b0=al/a0;b1=0;b2=-al/a0}a1=-2*c/a0;a2=(1-al)/a0};set(f);
+  const fn=x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y};fn.set=set;return fn};
+ const N=()=>rnd()*2-1;let bl=0;const BR=()=>{bl=(bl+.02*N())/1.02;return bl*3.5};
+ const sat=(x,k)=>Math.tanh(x*k);
+ // reflexiones: suma copias retrasadas y apagadas (suelo, casas, árboles)
+ const refl=(d,n,list)=>{const src=Float32Array.from(d);for(const[dl,g,fc]of list){const o=Math.round(dl*sr),lp=BQ('lp',fc,.7);for(let i=0;i+o<n;i++)d[i+o]+=lp(src[i])*g}};
+ // ---- disparos: P = {crk: brillo del estampido, body: cuerpo, th: golpe grave, bd: caída del cuerpo, tl: cola, k: saturación}
+ const SP={pis:{crk:3800,body:1300,th:170,bd:.045,tl:.16,k:1.4,len:.45},rif:{crk:3000,body:950,th:120,bd:.07,tl:.28,k:1.7,len:.7},mg:{crk:2600,body:760,th:100,bd:.085,tl:.32,k:1.9,len:.75},
+  fra:{crk:2300,body:600,th:78,bd:.13,tl:.7,k:2.1,len:1.6},can:{crk:1700,body:420,th:62,bd:.2,tl:.9,k:2.4,len:1.6}};
+ const shotN=(P)=>mk(P.len,(d,n)=>{const v=.9+rnd()*.2,hp=BQ('hp',P.crk*v,.7),bp=BQ('bp',P.body*v,.9),tl=BQ('lp',1100*v,.7),ck=BQ('bp',4200,2);let ph=0;
+   for(let i=0;i<n;i++){const t=i/sr,e1=Math.exp(-t/.0022),e2=Math.exp(-t/P.bd),e3=t<.006?t/.006:Math.exp(-(t-.006)/P.tl);const f=P.th*v*(.45+.55*Math.exp(-t/.03));ph+=2*Math.PI*f/sr;
+    let x=hp(N())*e1*1.3+bp(N())*e2*1.1+Math.sin(ph)*Math.exp(-t/(P.bd*.9))*1.2+tl(BR())*e3*.35;if(t<.0008)x+=1.4*(1-t/.0008);d[i]=sat(x,P.k)}
+   refl(d,n,[[.011+rnd()*.008,.32,2600],[.027+rnd()*.015,.22,1800],[.055+rnd()*.03,.14,1200],[.11+rnd()*.05,.08,900]]);
+   if(P===SP.fra){for(const t0 of[.95,1.12]){const o=Math.round(t0*sr);for(let i=0;i<sr*.012&&o+i<n;i++)d[o+i]+=ck(N())*Math.exp(-i/sr/.003)*.25}}});
+ const shotF=(P)=>mk(P.len+1.2,(d,n)=>{const v=.9+rnd()*.2,lp=BQ('lp',Math.min(900,P.body*1.2)*v,.8),lp2=BQ('lp',260,.7);let ph=0;
+   for(let i=0;i<n;i++){const t=i/sr,e=t<.004?t/.004:Math.exp(-(t-.004)/(P.bd*1.6+.05));ph+=2*Math.PI*P.th*.8*v/sr;d[i]=sat(lp(N())*e*1.2+Math.sin(ph)*Math.exp(-t/.09)*.7+lp2(BR())*Math.exp(-t/(P.tl+.3))*.25,1.3)}
+   refl(d,n,[[.18+rnd()*.15,.45,500],[.42+rnd()*.25,.3,380],[.75+rnd()*.35,.18,300]])});
+ // ---- explosiones (k: tamaño)
+ const boomN=(k)=>mk(2.2+k,(d,n)=>{const fl=BQ('lp',5200,.7),v=.9+rnd()*.2,hp=BQ('hp',1000,.7),bp=BQ('bp',420*v,.8),lp=BQ('lp',220,.7),db=BQ('bp',3200,1.5);let ph=0,deb=0,dg=0;
+   for(let i=0;i<n;i++){const t=i/sr;const f=(26+46*Math.exp(-t/.09))*v;ph+=2*Math.PI*f/sr;
+    let x=hp(N())*Math.exp(-t/.004)*1.4+bp(N())*Math.exp(-t/(.07*k))*1.1+Math.sin(ph)*Math.exp(-t/(.32*k))*1.6+lp(BR())*(t<.02?t/.02:Math.exp(-(t-.02)/(.75*k)))*1.1;
+    if(t>.12&&t<1.4*k&&rnd()<.0016*Math.exp(-t/(.5*k))*sr/1000*6){deb=Math.round(sr*(.002+rnd()*.006));dg=(.08+rnd()*.22)*Math.exp(-t/(.6*k))}if(deb>0){x+=db(N())*dg;deb--}
+    d[i]=fl(sat(x,1.25))}refl(d,n,[[.06+rnd()*.04,.3,700],[.21+rnd()*.1,.2,400],[.5+rnd()*.3,.14,250]])});
+ const boomF=(k)=>mk(3.5+k,(d,n)=>{const v=.9+rnd()*.2,lp=BQ('lp',300*v,.8),lp2=BQ('lp',120,.7);let ph=0;
+   for(let i=0;i<n;i++){const t=i/sr;ph+=2*Math.PI*(30*v)/sr;d[i]=sat(lp(N())*(t<.01?t/.01:Math.exp(-(t-.01)/.12))+Math.sin(ph)*Math.exp(-t/(.45*k))*1.1+lp2(BR())*(t<.08?t/.08:Math.exp(-(t-.08)/(1.1*k)))*1.4,1.6)}
+   refl(d,n,[[.35+rnd()*.3,.5,220],[.9+rnd()*.5,.32,180],[1.6+rnd()*.6,.2,150]])});
+ // ---- chasquido supersónico + zumbido de la bala que pasa cerca
+ const snap=()=>mk(.32,(d,n)=>{const hp=BQ('hp',2500,.7),bp=BQ('bp',3000,2.5),f0=2600+rnd()*1400;
+   for(let i=0;i<n;i++){const t=i/sr;let x=0;if(t<.0007)x=1-t/.00035;x+=hp(N())*Math.exp(-t/.004)*.9;bp.set(f0*(1-.55*Math.min(1,t/.2)));x+=bp(N())*(t<.01?t/.01:Math.exp(-(t-.01)/.07))*.5;d[i]=x}});
+ // ---- rebote (ricochet)
+ const ric=()=>mk(.6,(d,n)=>{const f0=2000+rnd()*1600,f1=f0*(.32+rnd()*.15),hp=BQ('hp',1800,.7);let ph=0;
+   for(let i=0;i<n;i++){const t=i/sr,f=f1+(f0-f1)*Math.exp(-t/.12)+Math.sin(t*60)*40;ph+=2*Math.PI*f/sr;d[i]=Math.sin(ph)*(t<.004?t/.004:Math.exp(-(t-.004)/.13))*.7+hp(N())*Math.exp(-t/.006)*.8}});
+ // ---- vainas cayendo
+ const casing=()=>mk(.5,(d,n)=>{const hits=[[0,1],[.09+rnd()*.06,.55],[.2+rnd()*.08,.3]];for(const[t0,g]of hits){const f=(5200+rnd()*2400),o=Math.round(t0*sr);for(let i=0;o+i<n&&i<sr*.08;i++){const t=i/sr;d[o+i]+=(Math.sin(2*Math.PI*f*t)+.5*Math.sin(2*Math.PI*f*1.51*t))*Math.exp(-t/.022)*g}}});
+ // ---- mortero (tubo), cohete (silbido que sube), humo, antiaéreo
+ const mortL=()=>mk(1.4,(d,n)=>{const lp=BQ('lp',650,.8),rg=BQ('bp',900,6);let ph=0;for(let i=0;i<n;i++){const t=i/sr;ph+=2*Math.PI*(55+70*Math.exp(-t/.05))/sr;d[i]=sat(Math.sin(ph)*Math.exp(-t/.22)*1.3+lp(N())*Math.exp(-t/.12)+rg(N())*Math.exp(-t/.25)*.25,1.8)}refl(d,n,[[.09,.3,600],[.3,.18,400]])});
+ const rpgL=()=>mk(1.6,(d,n)=>{const hp=BQ('hp',900,.7),bp=BQ('bp',600,1.4),lp=BQ('lp',400,.7);let ph=0;for(let i=0;i<n;i++){const t=i/sr;bp.set(600+2200*Math.min(1,t/.7));ph+=2*Math.PI*(80*Math.exp(-t/.08)+30)/sr;
+   d[i]=sat(hp(N())*Math.exp(-t/.005)*1.2+Math.sin(ph)*Math.exp(-t/.15)+bp(N())*(t<.05?t/.05:Math.exp(-(t-.05)/.45))*.9+lp(BR())*Math.exp(-t/.4)*.5,1.6)}});
+ const smoke=()=>mk(3.4,(d,n)=>{const bp=BQ('bp',900,1),hp=BQ('hp',3200,.6);for(let i=0;i<n;i++){const t=i/sr;d[i]=bp(N())*Math.exp(-t/.05)*1.1+hp(N())*(t<.15?0:t<.45?(t-.15)/.3:Math.exp(-(t-.45)/1.3))*.12}});
+ // ---- ambiente: pájaros de día, grillos de noche
+ const birds=()=>mk(2.2,(d,n)=>{let t0=.05+rnd()*.2;const base=2200+rnd()*1800,nc=3+(rnd()*5|0),kind=rnd();for(let c=0;c<nc;c++){const L=.05+rnd()*.12,o=Math.round(t0*sr);let ph=0;
+   for(let i=0;o+i<n&&i<L*sr;i++){const t=i/sr,u=t/L,f=kind<.5?base*(1+.6*u)+Math.sin(t*180)*220:base*(1.5-.7*u)+Math.sin(t*90)*300;ph+=2*Math.PI*f/sr;d[o+i]+=Math.sin(ph)*Math.sin(Math.PI*u)*(.6+.4*rnd())}t0+=L+.04+rnd()*.18;if(t0>2)break}});
+ const crick=()=>mk(2.4,(d,n)=>{const f=4300+rnd()*600,rate=.38+rnd()*.25;let t0=rnd()*.2;while(t0<2.3){for(let p=0;p<3;p++){const o=Math.round((t0+p*.028)*sr);for(let i=0;o+i<n&&i<sr*.018;i++){const t=i/sr;d[o+i]+=Math.sin(2*Math.PI*f*t)*Math.sin(Math.PI*t/.018)}}t0+=rate*(.8+rnd()*.4)}});
+ const J=[];const add=(k,f,c)=>J.push(()=>{(SB[k]=SB[k]||[]).push(f())});
+ for(const T in SP){add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]))}for(const T in SP){add(T+'N',()=>shotN(SP[T]));add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]))}
+ for(let i=0;i<3;i++){add('bsN',()=>boomN(.7));add('blN',()=>boomN(1.25))}for(let i=0;i<2;i++){add('bsF',()=>boomF(.8));add('blF',()=>boomF(1.3))}
+ for(let i=0;i<4;i++)add('snap',snap);for(let i=0;i<3;i++){add('ric',ric);add('cas',casing)}for(let i=0;i<2;i++){add('mort',mortL);add('rpg',rpgL)}add('smk',smoke);
+ for(let i=0;i<3;i++)add('bird',birds);for(let i=0;i<2;i++)add('crk',crick);
+ SBQ=J;const run=()=>{const t0=performance.now();while(SBQ.length&&performance.now()-t0<8){try{SBQ.shift()()}catch(e){}}if(SBQ.length)setTimeout(run,30);else SBR=true};setTimeout(run,50)}
+const sbPick=k=>{const a=SB[k];return a&&a.length?a[(Math.random()*a.length)|0]:null};
+// reproduce un sonido del banco en (x,y): retardo por distancia, paneo, filtro de aire y envío a la reverberación
+function sbPlay(k,x,y,g0,range,minAtt,o_){const o=o_||sOut(x,y,g0,range,minAtt,1);if(!o)return null;const b=sbPick(k);if(!b)return null;const c=SND.ctx,s=c.createBufferSource();s.buffer=b;s.playbackRate.value=.93+Math.random()*.14;s.connect(o.i);s.start(o.t0);return o}
 function sndF(f){if(!sOK())return;const k=f.kind;
  if(k=='b'){const w=f.wk||'inf';shotS(w=='pis'?'pis':w=='fra'?'fra':w=='mg'||w=='ifvmg'||w=='aa'?'mg':w=='ifv'?'can':'rif',f.x0,f.y0);crackS(f)}
  else if(k=='rk'){if(f.x0!=f.x1||f.y0!=f.y1)rpgS(f.x0,f.y0)}else if(k=='mt'){mortS(f.x0,f.y0);whistleS(f.x1,f.y1,f.dur)}
@@ -2540,10 +2601,12 @@ function sndTick(dt){if(!SND.ready)return;const c=SND.ctx,t=c.currentTime,live=S
   e.out.gain.setTargetAtTime(sAtt(P.g*(.55+.45*e.load),p.d,P.R),t,.12);e.lp.frequency.setTargetAtTime(Math.max(250,16000*Math.exp(-p.d/450)),t,.2);if(e.out._pn)e.out._pn.pan.setTargetAtTime(p.pan,t,.1)}
  // artillería lejana de ambiente (frente activo a varios km)
  if(live&&(SND.amb-=dt)<=0){SND.amb=R(18,55);const o={i:c.createGain()},lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=R(180,320);o.i.connect(lp);if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=R(-.9,.9);lp.connect(pn);pn.connect(SND.rev);const dg=c.createGain();dg.gain.value=.5;pn.connect(dg);dg.connect(SND.master)}else lp.connect(SND.master);o.i.gain.value=R(.05,.12);
-  const n_=Math.random()<.4?R(2,4)|0:1;for(let i=0;i<n_;i++){const tt=t+i*R(.6,1.8);sTone(o,tt,'sine',45,24,1,.02,1.6);sNz(o,tt,2.5,'lowpass',300,.7,1,.03,2.2,1)}}}
+  const n_=Math.random()<.4?R(2,4)|0:1;for(let i=0;i<n_;i++){const tt=t+i*R(.6,1.8),b=SBR&&sbPick('blF');if(b){const s_=c.createBufferSource();s_.buffer=b;s_.playbackRate.value=R(.8,1);s_.connect(o.i);s_.start(tt);continue}sTone(o,tt,'sine',45,24,1,.02,1.6);sNz(o,tt,2.5,'lowpass',300,.7,1,.03,2.2,1)}}
+ // ambiente tranquilo: pájaros de día y grillos de noche, solo si no hubo combate cerca en 20 s
+ if(live&&SBR&&(SND.nat=(SND.nat??6)-dt)<=0){SND.nat=R(3.5,9);if(t-(SND.ls||-99)>20&&cam.z>.5){const vw=cv.clientWidth/cam.z,vh=cv.clientHeight/cam.z,x=cam.x+vw*R(.15,.85),y=cam.y+vh*R(.15,.85);sbPlay(LIGHT>.45?'bird':'crk',x,y,LIGHT>.45?.16:.1,500,.004)}}}
 
 function fxScan(){for(const f of F){if(f.age>=0&&!f._sn){f._sn=1;try{sndF(f)}catch(e){}}if(f.age>=0&&!f._mz){f._mz=1;if((f.kind=='b'||f.kind=='rk')&&(f.x0!=f.x1||f.y0!=f.y1))shotFX(f)}
- if(f.age>=f.dur&&!f._im){f._im=1;if(f.kind=='b'){if(!f.st)hitFX(f.x1,f.y1)}else if(f.kind=='gr'||f.kind=='gx')boomFX(f.x1,f.y1,6);else if(f.kind=='mt')boomFX(f.x1,f.y1,16);else if(f.kind=='rk')boomFX(f.x1,f.y1,f.x0==f.x1&&f.y0==f.y1?8:10)}}}
+ if(f.age>=f.dur&&!f._im){f._im=1;if(f.kind=='b'){if(!f.st){hitFX(f.x1,f.y1);if(SBR&&Math.random()<.05&&sOK())sbPlay('ric',f.x1,f.y1,.32,420,.01)}}else if(f.kind=='gr'||f.kind=='gx')boomFX(f.x1,f.y1,6);else if(f.kind=='mt')boomFX(f.x1,f.y1,16);else if(f.kind=='rk')boomFX(f.x1,f.y1,f.x0==f.x1&&f.y0==f.y1?8:10)}}}
 function stepFX(dt){for(const q of PT){q.l+=dt;if(q.vx!=null){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t=='deb'||q.t=='dust'||q.t=='spk'){q.vx*=Math.pow(.02,dt);q.vy*=Math.pow(.02,dt)}if(q.t=='sm'){q.vx*=Math.pow(.3,dt);q.vy=q.vy*Math.pow(.3,dt)-.8*dt;q.x+=WIND.x*dt;q.y+=WIND.y*dt}if(q.t=='dust'){q.x+=WIND.x*dt*.6;q.y+=WIND.y*dt*.6}if(q.t=='dst2'){q.vx*=Math.pow(.04,dt);q.vy*=Math.pow(.04,dt);q.x+=WIND.x*dt*.5;q.y+=WIND.y*dt*.5}}}PT=PT.filter(q=>q.l<q.L);for(const d of DEC)d.t-=dt;DEC=DEC.filter(d=>d.t>0)}
 const CLD=Array.from({length:9},(_,i)=>({x:(i*997)%W,y:(i*613)%H,r:180+(i*137)%260,k:.6+(i%3)*.2}));
 const CLS=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(10,20,30,.13)');gr.addColorStop(.6,'rgba(10,20,30,.08)');gr.addColorStop(1,'rgba(10,20,30,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return c})();
@@ -3460,6 +3523,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.61.0',a:['Mucho más rendimiento con muchas tropas: en un PC sin tarjeta gráfica, una batalla de 320 soldados pasa de ~15 a ~25 FPS y una de 630 de ~8 a ~12 FPS','Techos de las casas pintados una sola vez en el fondo (antes se redibujaban en cada cuadro), y el fondo ya no se repinta entero mientras faltan detalles del mapa','IA más barata: elección de blanco, fuego amigo, visión y radio calculan solo lo necesario; con muchas tropas reaccionan cada ~0,2 s en vez de 0,1 s','Sonidos nuevos y más realistas: disparos con estampido, cuerpo y eco según la distancia, explosiones con golpe grave y escombros, chasquido de las balas que pasan cerca, rebotes, vainas de ametralladora, cohete, mortero y humo','Ambiente: pájaros de día y grillos de noche cuando no hay combate cerca'],q:[]},
  {v:'4.59.0',a:['Al seleccionar un vehículo con tropas, el cuadro para bajarlas aparece encima del vehículo (y no abajo a la izquierda): arrástralas al mapa, doble clic para bajar una o «Bajar todos»','Símbolos militares OTAN (APP-6) en las tarjetas de tropas: infantería (X), antitanque (Λ), médico (cruz), radio (rayo), observador (diagonal), ingeniero, mortero, antiaéreo, drones y vehículos','Tableta táctica: tus escuadras y vehículos aparecen con su símbolo OTAN (y los enemigos que ves, en rombo rojo); clic en un símbolo para seleccionar la escuadra (Shift suma) y clic derecho en la tableta para mandarla'],q:[]},
  {v:'4.58.0',a:['Arreglado: un soldado que camina hacia donde lo mandaste ya no se desvía a cubrirse por su cuenta y se queda ahí; la iniciativa solo actúa cuando llega','Arreglado: si separas a unos soldados de su escuadra con una orden, ya no vuelven solos con ella'],q:[]},
  {v:'4.57.0',a:['HUD: al hacer clic en una tarjeta del panel de abajo (tropas, drones, ingeniería, logística) ahora sí aparecen las unidades'],q:['Error: las tarjetas del HUD nuevo no hacían nada al cliquearlas']},
