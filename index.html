@@ -249,7 +249,7 @@ for(const k in WP)if(K[k])K[k].r=WP[k].r;K.fra.v=960;K.obs.v=960;Object.assign(K
 const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.50.0';
+const GAMEVER='4.51.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -297,6 +297,8 @@ function spline(P,step){const out=[];for(let i=0;i<P.length-1;i++){const p0=P[Ma
  const l=P[P.length-1];out.push({x:l[0],y:l[1]});return out}
 const segDist=(px,py,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1;let t=((px-a.x)*dx+(py-a.y)*dy)/L;t=t<0?0:t>1?1:t;const ex=px-a.x-dx*t,ey=py-a.y-dy*t;return Math.sqrt(ex*ex+ey*ey)};
 function polyDist(px,py,pts){let m=1e9;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];if(Math.abs(px-a.x)>m+40&&Math.abs(px-b.x)>m+40||Math.abs(py-a.y)>m+40&&Math.abs(py-b.y)>m+40)continue;const d=segDist(px,py,a,b);if(d<m)m=d}return m}
+// dos rectángulos girados se tocan (separación de ejes)
+function gdOverlap(A,B,pad=0){const ax=[A.a||0,(A.a||0)+Math.PI/2,B.a||0,(B.a||0)+Math.PI/2],cs=o=>{const c=Math.cos(o.a||0),s=Math.sin(o.a||0),w=o.w/2+pad/2,h=o.h/2+pad/2;return[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[o.x+c*x-s*y,o.y+s*x+c*y])},PA=cs(A),PB=cs(B);for(const t of ax){const nx=Math.cos(t),ny=Math.sin(t);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const[x,y]of PA){const p=x*nx+y*ny;a0=Math.min(a0,p);a1=Math.max(a1,p)}for(const[x,y]of PB){const p=x*nx+y*ny;b0=Math.min(b0,p);b1=Math.max(b1,p)}if(a1<b0||b1<a0)return false}return true}
 const inRect=(px,py,r,pad=0)=>{const c=Math.cos(-r.a),s=Math.sin(-r.a),dx=px-r.x,dy=py-r.y,lx=dx*c-dy*s,ly=dx*s+dy*c;return Math.abs(lx)<=r.w/2+pad&&Math.abs(ly)<=r.h/2+pad};
 // ---------- ríos
 {const main=spline([[3570,-90],[3435,270],[3210,630],[2985,1035],[2925,1350],[3015,1590],[2850,1935],[2895,2340],[3105,2700],[2985,3090],[3090,3570]],10);
@@ -357,7 +359,7 @@ for(const v of VIL){
    if(!pts.every(q=>riverD(q.x,q.y)>12&&!nearBase(q.x,q.y,40)&&!nearHQ(q.x,q.y,60)&&q.x>30&&q.y>30&&q.x<W0-30&&q.y<H0-30))continue;streets.push(road(P,4,'calle'));used.add(a);used.add(best)}}
  for(const st of streets)for(let i=0;i<st.length-1;i+=2){const a=st[i],b=st[i+1]||a,ang=Math.atan2(b.y-a.y,b.x-a.x);
   for(const side of[-1,1]){if(mr()<.18)continue;const off=mrr(13.5,18.5),w=mrr(12,17.5),h=mrr(9,12.5);const r={x:a.x-Math.sin(ang)*off*side,y:a.y+Math.cos(ang)*off*side,w,h,a:ang+mrr(-.06,.06),c:mpick(ROOF),k:'casa'};
-   if(Math.hypot(r.x-v.x,r.y-v.y)>230)continue;if(freeForHouse(r)){MAPD.houses.push(r);if(mr()<.75){const go=off+h/2+9,gx_=a.x-Math.sin(ang)*go*side,gy_=a.y+Math.cos(ang)*go*side;if(roadD(gx_,gy_,9)>0&&riverD(gx_,gy_)>10)MAPD.gardens.push({x:a.x-Math.sin(ang)*go*side,y:a.y+Math.cos(ang)*go*side,w:w+mrr(2,8),h:mrr(9,14),a:ang,c:mpick(['#7f9c4e','#8aa356','#9a8a5a','#6f8c45'])})}}}}
+   if(Math.hypot(r.x-v.x,r.y-v.y)>230)continue;if(freeForHouse(r)){MAPD.houses.push(r);if(mr()<.75){const go=off+h/2+9,gx_=a.x-Math.sin(ang)*go*side,gy_=a.y+Math.cos(ang)*go*side;if(roadD(gx_,gy_,9)>0&&riverD(gx_,gy_)>10){const gd={x:a.x-Math.sin(ang)*go*side,y:a.y+Math.cos(ang)*go*side,w:w+mrr(2,8),h:mrr(9,14),a:ang,c:mpick(['#7f9c4e','#8aa356','#9a8a5a','#6f8c45'])};if(!MAPD.gardens.some(o=>gdOverlap(o,gd,1.5)))MAPD.gardens.push(gd)}}}}}
  // iglesia / edificio central
  const ch={x:v.x+mrr(-20,20),y:v.y+mrr(-20,20),w:24,h:14,a:mr()*Math.PI,c:['#d8d3c8','#b9b3a6'],k:'iglesia'};for(let t=0;t<30&&!freeForHouse(ch);t++){ch.x=v.x+mrr(-60,60);ch.y=v.y+mrr(-60,60)}if(freeForHouse(ch))MAPD.houses.push(ch);
  }
@@ -841,24 +843,33 @@ const SPD=.235;
 function nearFree(c,r){if(!nav[r*NW+c])return[c,r];for(let d=1;d<80;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!=d)continue;const x=c+dx,y=r+dy;if(x>=0&&y>=0&&x<NW&&y<NH&&!nav[y*NW+x])return[x,y]}return null}
 const sg=new Float32Array(NW*NH),sp_=new Int32Array(NW*NH),sv=new Uint32Array(NW*NH),cl=new Uint32Array(NW*NH);let sver=0;
 function los(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/(CW*.6));for(let i=1;i<n;i++){const t=i/n;if(nb_(x0+(x1-x0)*t,y0+(y1-y0)*t))return 0}return 1}
+// ===== cruzar casas por dentro: cada casa con dos puertas es un paso (puerta → habitaciones → otra puerta)
+let HPORT=null,HPORTL=null;function hPorts(){if(HPORT&&HPORTL===HSL)return HPORT;HPORTL=HSL;HPORT=new Map();for(const H of HSL){if(!H.doors||H.doors.length<2)continue;const[a,b]=H.doors;
+ const mk=(p,q)=>{const mid=hsRoute(H,p.din,q.din),pts=[p.din,...mid,q.din,{x:q.x,y:q.y}];let L=D(p,p.din);for(let i=1;i<pts.length;i++)L+=D(pts[i-1],pts[i]);const fi=nearFree(nc(p.x),nr(p.y)),ti=nearFree(nc(q.x),nr(q.y));if(!fi||!ti)return;const i=fi[1]*NW+fi[0],j=ti[1]*NW+ti[0];(HPORT.get(i)||HPORT.set(i,[]).get(i)).push({j,c:L/CW*1.15,H,from:{x:p.x,y:p.y},pts:pts.map(q=>({x:q.x,y:q.y,ht:H.i}))})};
+ mk(a,b);mk(b,a)}return HPORT}
+const SPP=new Map();
+// si un soldado queda dentro de una casa sin ruta (orden nueva a mitad de camino), sale caminando por la puerta más cercana
+function hsExit(u){const H=hsAt(u);if(!H||!H.doors||!H.doors.length)return false;const dr=hsDoor(H,{x:u.tx,y:u.ty}),pts=[...hsRoute(H,u,dr.din),dr.din,{x:dr.x,y:dr.y}].map(q=>({x:q.x,y:q.y,ht:H.i}));u.p=pts.concat(findPath(dr.x,dr.y,u.tx,u.ty));u.pi=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;u.htr=true;return true}
 function findPath(x0,y0,x1,y1){
  const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return[];
  const si=s0[1]*NW+s0[0],gi=g0[1]*NW+g0[0],gx=g0[0],gy=g0[1];sver++;
  const h=[],push=(f,i)=>{h.push([f,i]);let k=h.length-1;while(k>0){const q=(k-1)>>1;if(h[q][0]<=h[k][0])break;[h[q],h[k]]=[h[k],h[q]];k=q}};
  const pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let k=0;for(;;){let a=2*k+1,b=a+1,m=k;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m==k)break;[h[m],h[k]]=[h[k],h[m]];k=m}}return t};
  const HW_=Math.hypot(gx-s0[0],gy-s0[1])>140?1.6:Math.hypot(gx-s0[0],gy-s0[1])>60?1.2:.95,hf=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return HW_*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
- const tw=thW(),TT=PS<0?null:THR[PS],VC=PV?VCOST:null;sg[si]=0;sv[si]=sver;sp_[si]=-1;push(hf(s0[0],s0[1]),si);let found=0,it=0,bI=si,bH=1e9;
+ const tw=thW(),TT=PS<0?null:THR[PS],VC=PV?VCOST:null;sg[si]=0;sv[si]=sver;sp_[si]=-1;push(hf(s0[0],s0[1]),si);const PT=PV?null:hPorts();SPP.clear();let found=0,it=0,bI=si,bH=1e9;
  while(h.length&&it++<140000){const[,i]=pop();if(cl[i]==sver)continue;cl[i]=sver;if(i==gi){found=1;break}
   const cx=i%NW,cy=(i/NW)|0;{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]||(VBK&&VBK[j]))continue;
    if(dx&&dy&&(nav[cy*NW+x]||nav[y*NW+cx]))continue;
-   const ng=sg[i]+(dx&&dy?1.414:1)*(VC?VC[j]+(NAVD?NDP[NAVD[j]]:0):(cst[i]+cst[j])/2*(tw?1+tw*Math.min(4,TT[FC[j]]+LDZ[PS][FC[j]]*1.5)*(TRG[j]?.25:1):1));if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;push(ng+hf(x,y),j)}}}
+   const ng=sg[i]+(dx&&dy?1.414:1)*(VC?VC[j]+(NAVD?NDP[NAVD[j]]:0):(cst[i]+cst[j])/2*(tw?1+tw*Math.min(4,TT[FC[j]]+LDZ[PS][FC[j]]*1.5)*(TRG[j]?.25:1):1));if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.delete(j);push(ng+hf(x,y),j)}}
+  if(PT){const pl=PT.get(i);if(pl)for(const pp of pl){const j=pp.j;if(cl[j]==sver)continue;const ng=sg[i]+pp.c;if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.set(j,pp);push(ng+hf(j%NW,(j/NW)|0),j)}}}}
  if(!found&&bI==si)return[];const gE=found?gi:bI;
  const idx=[];for(let i=gE;i!=-1;i=sp_[i])idx.push(i);idx.reverse();
  const c=idx.map(i=>({x:(i%NW+.5)*CW,y:(((i/NW)|0)+.5)*CH}));
  if(Math.hypot(x1-c[c.length-1].x,y1-c[c.length-1].y)<CW*2&&!nb_(x1,y1))c[c.length-1]={x:x1,y:y1};
- c[0]={x:x0,y:y0};const out=[];let a=0;
- while(a<c.length-1){let b=Math.min(c.length-1,a+40);while(b>a+1&&!okSeg(c[a],c[b],sg[idx[b]]-sg[idx[a]]))b--;out.push(c[b]);a=b}
+ c[0]={x:x0,y:y0};const out=[];let a=0;const brk=new Map();for(let k=1;k<idx.length;k++){const pp=SPP.get(idx[k]);if(pp&&sp_[idx[k]]===idx[k-1])brk.set(k,pp)}
+ for(const[k,pp]of brk){c[k-1]={x:pp.from.x,y:pp.from.y};c[k]={x:pp.pts[pp.pts.length-1].x,y:pp.pts[pp.pts.length-1].y}}
+ while(a<c.length-1){if(brk.has(a+1)){const pp=brk.get(a+1);out.push(...pp.pts.map(q=>({...q})));a=a+1;continue}let b=Math.min(c.length-1,a+40);for(let k=a+1;k<=b;k++)if(brk.has(k)){b=k-1;break}while(b>a+1&&!okSeg(c[a],c[b],sg[idx[b]]-sg[idx[a]]))b--;out.push(c[b]);a=b}
  return out}
 let pb=1,PBD=0,VPB=1;
 function mgF(u,k){const g=MG[u.mg];if(!g){u.mg=null;return 1}const rem=Math.hypot(u.tx-u.x,u.ty-u.y);if(rem<2.5){u.mg=null;return 1}
@@ -872,11 +883,11 @@ function move(u,k,dt){
  if(u.k!='drn'){sp*=SPD*(u.run>0?2:1);
   if(!u.fm&&!u.board&&!u.resup&&!u.rescue&&!u.carry&&!u.mt&&!u.pmed&&!(u.guard&&!u.inc)&&!(u.force>0)&&u.sq&&BND[u.sq]!==undefined&&u.ft!=BND[u.sq]&&!(u.stk>=1)){const q=u.p&&u.p[u.pi];if(q)u.ang=Math.atan2(q.y-u.y,q.x-u.x);return}
   if(!u.fm&&!u.board&&!u.mt&&!u.pmed&&!u.guard&&u.sq&&LAG[u.sq]){const l=LAG[u.sq].u;if(l!==u&&D(u,l)>28&&Math.hypot(u.tx-u.x,u.ty-u.y)<LAG[u.sq].r)return}
-  if(nb_(u.tx,u.ty)&&!u.board&&u.hgo==null){const f=nearFree(nc(u.tx),nr(u.ty));if(f){u.tx=(f[0]+.5)*CW;u.ty=(f[1]+.5)*CH;u.p=null}}if(nb_(u.x,u.y)){const f=nearFree(nc(u.x),nr(u.y));if(f){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH;u.p=null}}
-  u.sk=(u.sk||0)+(u.wire==2?0:dt);if(u.sk>1.5&&u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&Math.hypot(u.tx-u.x,u.ty-u.y)>4){u.stk=(u.stk||0)+1;if(u.stk>=2){const f=nearFree(nc(u.x),nr(u.y));if(f&&nb_(u.x,u.y)){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH}if(u.fm){u.fpt=3}u.p=null;u.pcd=0;for(let i=0;i<8;i++){const a=R(0,6.283),q={x:u.x+Math.cos(a)*2.2,y:u.y+Math.sin(a)*2.2};if(okPt(q)){u.x=q.x;u.y=q.y;break}}if(u.stk>=4){u.stk=0;const P=findPath(u.x,u.y,u.tx,u.ty);if(P&&P.length>1){const q=P[Math.min(2,P.length-1)];if(okPt(q)&&D(u,q)<10){u.x=q.x;u.y=q.y}}}}}else if(u.sk>1.5)u.stk=0;
+  u.htr=!!(u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null);if(nb_(u.tx,u.ty)&&!u.board&&u.hgo==null){const f=nearFree(nc(u.tx),nr(u.ty));if(f){u.tx=(f[0]+.5)*CW;u.ty=(f[1]+.5)*CH;u.p=null}}if(nb_(u.x,u.y)&&!u.htr&&u.hs==null&&!isV(u)&&hsExit(u)){}else if(nb_(u.x,u.y)&&!u.htr){const f=nearFree(nc(u.x),nr(u.y));if(f){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH;u.p=null}}
+  u.sk=(u.sk||0)+(u.wire==2?0:dt);if(u.sk>1.5&&!u.htr&&u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&Math.hypot(u.tx-u.x,u.ty-u.y)>4){u.stk=(u.stk||0)+1;if(u.stk>=2){const f=nearFree(nc(u.x),nr(u.y));if(f&&nb_(u.x,u.y)){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH}if(u.fm){u.fpt=3}u.p=null;u.pcd=0;for(let i=0;i<8;i++){const a=R(0,6.283),q={x:u.x+Math.cos(a)*2.2,y:u.y+Math.sin(a)*2.2};if(okPt(q)){u.x=q.x;u.y=q.y;break}}if(u.stk>=4){u.stk=0;const P=findPath(u.x,u.y,u.tx,u.ty);if(P&&P.length>1){const q=P[Math.min(2,P.length-1)];if(okPt(q)&&D(u,q)<10){u.x=q.x;u.y=q.y}}}}}else if(u.sk>1.5)u.stk=0;
   if(u.sk>1.5){if(u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&u.p&&u.pi<u.p.length)u.p=null;u.lx=u.x;u.ly=u.y;u.sk=0}
-  u.pcd=(u.pcd||0)-dt;if(!u.p||(u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){if((pb<=0||performance.now()>PBD)&&(u.pw=(u.pw||0)+dt)<.2)return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;u.p=findPath(u.x,u.y,u.tx,u.ty);PS=-1;u.pi=0}
-  if(u.pi>=u.p.length)return;if(u.pi+1<u.p.length&&(u.spT=(u.spT||0)-dt)<=0){u.spT=.25;const q=u.p[u.pi+1];if(D(u,q)<45&&lineOK(u,q))u.pi++}tx=u.p[u.pi].x;ty=u.p[u.pi].y}
+  u.pcd=(u.pcd||0)-dt;if(!u.p||(!u.htr&&u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){if((pb<=0||performance.now()>PBD)&&(u.pw=(u.pw||0)+dt)<.2)return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;u.p=findPath(u.x,u.y,u.tx,u.ty);PS=-1;u.pi=0}
+  if(u.pi>=u.p.length)return;if(u.pi+1<u.p.length&&(u.spT=(u.spT||0)-dt)<=0){u.spT=.25;const q=u.p[u.pi+1];if(q.ht==null&&!u.htr&&D(u,q)<45&&lineOK(u,q))u.pi++}tx=u.p[u.pi].x;ty=u.p[u.pi].y}
  const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);
  if(u.k=='drn'){if(d>3){const m=Math.min(d,sp);u.x+=dx/d*m;u.y+=dy/d*m}return}
  {const vf0=CLK-(u.lmT??-9)>.4?.55:(u.vf||.55);u.vf=Math.min(1,vf0+dt*4);u.lmT=CLK;sp*=u.vf}
@@ -1328,7 +1339,7 @@ function drawInterior(H){const h=H.h,w=h.w,hh=h.h,X=f=>f*w,Y=f=>f*hh,S=SOLW;let 
   
   H._ic=C}
  g.drawImage(C,-w/2,-hh/2,w,hh)}
-function drawHouses(){const z=1/cam.z,occ=new Set();for(const u of U)if(u.s==ME&&u.hs!=null)occ.add(u.hs);for(const d of DOWN)if(d.s==ME){const i=hsOf(d);if(i>=0)occ.add(i)}for(const b of BODY)if(b.s==ME&&b.t<150){const i=hsOf(b);if(i>=0)occ.add(i)}HOCC=occ;const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+cv.clientWidth/cam.z+20,vy1=cam.y+cv.clientHeight/cam.z+20;
+function drawHouses(){const z=1/cam.z,occ=new Set();for(const u of U)if(u.s==ME&&u.hs!=null)occ.add(u.hs);for(const d of DOWN)if(d.s==ME){const i=hsOf(d);if(i>=0)occ.add(i)}for(const b of BODY)if(b.s==ME&&b.t<150){const i=hsOf(b);if(i>=0)occ.add(i)}for(const u of U)if(u.s==ME&&u.htr&&u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null)occ.add(u.p[u.pi].ht);HOCC=occ;const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+cv.clientWidth/cam.z+20,vy1=cam.y+cv.clientHeight/cam.z+20;
  for(const i of occ){const H=HSL[i];if(!H)continue;const h=H.h;if(h.x<vx0||h.x>vx1||h.y<vy0||h.y>vy1)continue;
   if(!H.gc){try{const c=Math.cos(h.a||0),sn=Math.sin(h.a||0),pts=[[-h.w/2-2.6,-h.h/2-2.6],[0,-h.h/2-2.8],[-h.w/2-2.8,0],[h.w/2+2.6,-h.h/2-2.6]],x=BASEC.getContext('2d');let best=null,bl=-1;for(const[lx,ly]of pts){const X=Math.round(h.x+c*lx-sn*ly),Y=Math.round(h.y+sn*lx+c*ly),d=x.getImageData(X-1,Y-1,3,3).data;let r=0,g_=0,b=0;for(let k=0;k<36;k+=4){r+=d[k];g_+=d[k+1];b+=d[k+2]}const L=r+g_+b;if(L>bl){bl=L;best=`rgb(${r/9|0},${g_/9|0},${b/9|0})`}}H.gc=best}catch(e){H.gc='#6d8846'}}
   
@@ -3255,6 +3266,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.51.0',a:['Los soldados cruzan las casas por dentro cuando les acorta el camino: entran por una puerta, pasan de habitación en habitación por las puertas interiores y salen por la otra, caminando (sin aparecer del otro lado). Mientras cruzan una casa se le quita el techo para verlos','Si a un soldado le das otra orden mientras está dentro de una casa, sale caminando por la puerta más cercana'],q:['Huertas encimadas: donde dos huertas se superponían queda solo una, en todo el mapa']},
  {v:'4.50.0',a:['Casas vistas en la misma perspectiva del juego: 90 grados desde arriba (ya no se ven inclinadas). El techo a dos aguas se nota por la luz de cada lado, la cumbrera y la chimenea','Interior visto desde arriba: paredes con grosor y su sombra en el piso'],q:['Vista inclinada de las casas (se veían las fachadas)']},
  {v:'4.49.0',a:['Interior de las casas en 3D: al entrar se ven paredes sólidas con grosor y altura (cortadas a media altura para ver adentro), con los huecos de puertas y ventanas','Las paredes frenan las granadas y explosiones: si hay una pared entre la explosión y el soldado, no le hace daño (solo lo aturde), también para los que caminan por dentro de la casa'],q:['Muebles del interior (camas, mesas, sillones)']},
  {v:'4.48.0',a:['Los soldados que caminan derecho contra un vehículo ya no se quedan pegados empujándolo: lo rodean por el costado más corto hacia donde iban'],q:['Soldados atascados contra camiones, blindados y Humvee']},
