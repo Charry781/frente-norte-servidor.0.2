@@ -468,7 +468,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.24.1';
+const GAMEVER='5.25.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1622,56 +1622,50 @@ function rebDie(r){const b={x:r.x,y:r.y,a:(r.ang||0)+R(-.8,.8),s:2,k:'inf',t:0,r
 function rebBlast(x,y,r,v){for(const q of REB){const d=Math.hypot(q.x-x,q.y-y);if(d>r*2.3)continue;const H=q.hs!=null?HSL[q.hs]:null;let f;if(H)f=hsIn(H,{x,y},.3)?(hsRoom(H,{x,y})===hsRoom(H,q)?1.2:.45):d<r?(r>=8?.8:.25):0;else f=d<r?1-.5*d/r:.12;if(!f)continue;q.hp-=v*f;q.supd=Math.max(q.supd||0,2);q.inc=q.inc||{x,y,t:3}}}
 function drawReb(){const z=1/cam.z;for(const r of REB){if(!inV(r.x,r.y,10)||!vis(ME,r))continue;const hi=r.hs!=null;if(hi&&r._hid&&!HOCC.has(r.hs))continue;g.globalAlpha=1;if(SOLR)drawSold(r);else{g.fillStyle='#ffb300';g.beginPath();g.arc(r.x,r.y,1.7,0,7);g.fill()}
   g.strokeStyle='rgba(255,179,0,.95)';g.lineWidth=Math.max(.3,1.4*z);g.beginPath();g.arc(r.x,r.y,2.3,0,7);g.stroke();bar(r.x,r.y-3.5,r.hp/K.reb.hp,3,.45)}}
-// ===== 5.24.0: puntos estratégicos y misiones. Las ciudades y la base abandonada son de quien las mantenga con infantería y sin enemigos en la zona.
-// Además cada bando recibe misiones del juego: tomar una casa marcada y buscar a un grupo de rebeldes. Completarlas da dinero.
-const CPR=120,CPS=30,CPHS=20,CPV={v:60,b:80,h:25},CPNX=45;
+// ===== 5.24.0: puntos estratégicos y misiones. Las ciudades y la base abandonada son de quien tenga más infantería dentro (toda la ciudad cuenta).
+// Además cada bando recibe misiones del juego: limpiar y ocupar casas marcadas donde se esconden rebeldes. Completarlas da dinero.
+const CPS=30,CPHS=20,CPV={v:60,b:80},CPNX=45;
 let CPT=[],CPM=[[],[]],CPA=0,CPQ=null,CPN=0,CPC=0;
 const cpOn=()=>started&&!TUT;
-function cpInit(){CPT=[...VIL.map(v=>({n:v.n,x:v.x,y:v.y,v:CPV.v})),{n:'Base abandonada',x:BASEP.x,y:BASEP.y,v:CPV.b}].map(c=>Object.assign(c,{o:-1,by:-1,p:0,w:0}));CPM=[[],[]];CPN=0;CPC=0;CPA=1;CPQ=null;CPG=[[0,0],[0,0]]}
+// radio que cubre toda la ciudad: hasta la casa o el edificio más alejado que le pertenece
+const cpRad=c=>{const near=h=>D(h,c)<420&&VIL.concat([BASEP]).every(v=>D(v,h)>=D(c,h)-1);return Math.min(420,Math.max(150,...MAPD.houses.filter(near).map(h=>D(h,c)+Math.max(h.w,h.h)/2+12)))};
+function cpInit(){CPT=[...VIL.map(v=>({n:v.n,x:v.x,y:v.y,v:CPV.v})),{n:'Base abandonada',x:BASEP.x,y:BASEP.y,v:CPV.b}].map(c=>Object.assign(c,{o:-1,by:-1,p:0,w:0,tr:[0,0],r:cpRad(c)}));CPM=[[],[]];CPN=0;CPC=0;CPA=1;CPQ=null;CPG=[[0,0],[0,0]]}
 let CPG=[[0,0],[0,0]];
 const cpMan=u=>!isV(u)&&u.k!='drn'&&!u.inside&&!u.veh&&!u.ambC&&u.hp>0;
 function cpPay(s,x,y,n){CASH[s]+=n;CFS=CFS.filter(e=>CLK-e[5]<5);CFS.push([++CFN,s,r1(x),r1(y),n,CLK]);if(s==ME)CFX.push({x,y,n,t:0})}
 const cpPing=(q,l)=>({x:q.x,y:q.y,t:12,T:12,c:'sup',l});
 function cpZona(s,p){const z=zona(s,p.x,p.y);if(!z.startsWith('en '))return z;const l=MAPD.labels.slice().sort((a,b)=>D(a,p)-D(b,p))[0];return 'en '+l.t}
 function cpTick(dt){if(!cpOn()||over||!CPT.length)return;if((CPA-=dt)>0)return;const st=.25-CPA;CPA=.25;CPC+=st;const mn=U.filter(cpMan);
- for(const c of CPT){const n=[0,0];for(const u of mn)if(Math.abs(u.x-c.x)<CPR&&Math.abs(u.y-c.y)<CPR&&D(u,c)<CPR)n[u.s]++;c.w=n[0]&&n[1]?1:0;if(c.w)continue;const s=n[0]?0:n[1]?1:-1;
+ for(const c of CPT){const n=[0,0];for(const u of mn)if(Math.abs(u.x-c.x)<c.r&&Math.abs(u.y-c.y)<c.r&&D(u,c)<c.r)n[u.s]++;c.tr=n;c.w=n[0]&&n[0]===n[1]?1:0;if(c.w)continue;const s=n[0]>n[1]?0:n[1]>n[0]?1:-1;
   if(s<0||s===c.o){c.p=Math.max(0,c.p-st/CPS);if(!c.p)c.by=-1;continue}
   if(c.by!==s){if(c.p>0&&c.by>=0){c.p=Math.max(0,c.p-st/CPS*2);continue}c.by=s;if(c.o>=0&&!(c._nt>CLK)){c._nt=CLK+60;note(c.o,`⚠ El enemigo está capturando ${c.n}.`,Object.assign(cpPing(c,c.n.toUpperCase()),{c:'atk'}))}}
-  c.p+=st/CPS*Math.max(.25,Math.min(1.6,n[s]/5));
+  c.p+=st/CPS*Math.max(.25,Math.min(1.6,(n[s]-n[1-s])/5));
   if(c.p>=1){const old=c.o;c.o=s;c.p=0;c.by=-1;cpPay(s,c.x,c.y,c.v);note(s,`⚑ Capturaste ${c.n}: +$${c.v}.`,cpPing(c,'CAPTURADO'));note(1-s,old===1-s?`⚠ El enemigo te quitó ${c.n}.`:`⚠ El enemigo capturó ${c.n}.`,Object.assign(cpPing(c,c.n.toUpperCase()),{c:'atk'}))}}
  for(const s of[0,1]){if(!HUM(s))continue;const M=CPM[s];
-  for(const m of M){if(m.k=='h'){const H=HSL[m.h],a=mn.filter(u=>u.s==s&&u.hs===H.i).length;m.w=a&&hsEnemy(H,s)?1:0;if(a&&!m.w)m.p=Math.min(1,m.p+st/CPHS);else if(!a)m.p=Math.max(0,m.p-st/CPHS);if(m.p>=1){m.dn=1;cpPay(s,m.x,m.y,m.v);note(s,`⚑ Misión cumplida: la casa es tuya. +$${m.v}.`,cpPing(m,'CUMPLIDA'))}}
-   else{m.n=REB.reduce((a,q)=>a+(q.hp>0&&m.r.includes(q.id)?1:0),0);if(!m.n){m.dn=1;const cerca=t=>U.some(u=>u.s==t&&u.hp>0&&!u.inside&&D(u,m)<350);
-     if(!cerca(s)&&cerca(1-s))note(s,'⚑ Misión cancelada: el enemigo encontró antes a los rebeldes.');else{cpPay(s,m.x,m.y,m.v);note(s,`⚑ Misión cumplida: rebeldes eliminados. +$${m.v}.`,cpPing(m,'CUMPLIDA'))}}}}
-  for(const m of M)if(m.dn)CPG[s][m.k=='h'?0:1]=CLK+CPNX;CPM[s]=M.filter(m=>!m.dn);
-  for(const[i,k]of[[0,'h'],[1,'r']])if(CPC>6+i*12&&!(CPG[s][i]>CLK)&&!CPM[s].some(m=>m.k==k)){CPG[s][i]=CLK+8;cpNew(s,k)}}}
+  for(const m of M){const H=HSL[m.h],a=mn.filter(u=>u.s==s&&u.hs===H.i).length;m.n=REB.reduce((a,q)=>a+(q.hp>0&&m.r.includes(q.id)?1:0),0);m.w=a&&hsEnemy(H,s)?1:0;if(a&&!m.w)m.p=Math.min(1,m.p+st/CPHS);else if(!a)m.p=Math.max(0,m.p-st/CPHS);if(m.p>=1){m.dn=1;cpPay(s,m.x,m.y,m.v);note(s,`⚑ Misión cumplida: la casa es tuya. +$${m.v}.`,cpPing(m,'CUMPLIDA'))}}
+  for(const m of M)if(m.dn)CPG[s][m.i]=CLK+CPNX;CPM[s]=M.filter(m=>!m.dn);
+  for(const i of[0,1])if(CPC>6+i*12&&!(CPG[s][i]>CLK)&&!CPM[s].some(m=>m.i==i)){CPG[s][i]=CLK+8;cpNew(s,i)}}}
 // lugar para una misión: más cerca de tu cuartel que del enemigo, sin tropas alrededor y lejos de las demás misiones
-function cpNew(s,k){const me=HQ[s],en=HQ[1-s],L=D(me,en),ok=(p,r0)=>{const d=D(p,me);return d>r0&&d<L*.42&&D(p,en)>Math.max(560,d*.8)&&!U.some(u=>u.hp>0&&D(u,p)<260)&&!CPM.some(M=>M.some(m=>D(m,p)<300))};
+function cpNew(s,i){const me=HQ[s],en=HQ[1-s],L=D(me,en),ok=(p,r0)=>{const d=D(p,me);return d>r0&&d<L*.42&&D(p,en)>Math.max(560,d*.8)&&!U.some(u=>u.hp>0&&D(u,p)<260)&&!CPM.some(M=>M.some(m=>D(m,p)<300))};
  const cpPick=C=>[0,1].map(()=>C[Math.floor(Math.random()*C.length)]).sort((a,b)=>D(a.h,me)-D(b.h,me))[0];
- if(k=='h'){const C=HSL.filter(H=>!H.h.tent&&H.doors.length&&ok(H.h,380)&&!hsEnemy(H,s));if(!C.length)return;const H=cpPick(C),m={id:++CPN,k,h:H.i,x:H.h.x,y:H.h.y,p:0,w:0,v:CPV.h};CPM[s].push(m);note(s,`⚑ Nueva misión: captura la casa marcada ${cpZona(s,m)} (+$${m.v}).`,cpPing(m,'CAPTURAR CASA'));return}
- let q=null;if(Math.random()<.65){const C=HSL.filter(H=>!H.h.tent&&ok(H.h,560)&&!REB.some(o=>o.hs===H.i));if(C.length){const H=cpPick(C);q={x:H.h.x,y:H.h.y,H}}}
- for(let i=0;i<300&&!q;i++){const p={x:R(200,W-200),y:R(150,H-150)};if(ter(p)==1&&okPt(p)&&ok(p,560))q=p}if(!q)return;
- const n0=REB.length;rebPut(q,1+Math.floor(Math.random()*3));const r=REB.slice(n0).map(o=>o.id);if(!r.length)return;const a=R(0,6.283),d=R(15,75),m={id:++CPN,k,x:Math.round(Math.max(60,Math.min(W-60,q.x+Math.cos(a)*d))),y:Math.round(Math.max(60,Math.min(H-60,q.y+Math.sin(a)*d))),r,n:r.length,p:0,w:0,v:25+10*r.length};
- CPM[s].push(m);note(s,`⚑ Nueva misión: busca a los rebeldes escondidos ${cpZona(s,m)} (+$${m.v}).`,cpPing(m,'BUSCAR REBELDES'))}
-const cpSnap=sd=>({c:CPT.map(c=>[c.o,c.by,+c.p.toFixed(2),c.w]),m:CPM[sd].map(m=>({id:m.id,k:m.k,h:m.h,x:m.x,y:m.y,n:m.n,p:+m.p.toFixed(2),w:m.w,v:m.v}))});
-function cpApply(o){if(!o)return;o.c.forEach((a,i)=>{const c=CPT[i];if(c){c.o=a[0];c.by=a[1];c.p=a[2];c.w=a[3]}});CPM[ME]=o.m}
+ const C=HSL.filter(H=>!H.h.tent&&H.doors.length&&ok(H.h,480)&&!hsEnemy(H,s)&&!U.some(u=>u.hs===H.i));if(!C.length)return;const H=cpPick(C),n0=REB.length;rebPut({x:H.h.x,y:H.h.y,H},1+Math.floor(Math.random()*3));const r=REB.slice(n0).map(o=>o.id);if(!r.length)return;
+ const m={id:++CPN,i,h:H.i,x:H.h.x,y:H.h.y,r,n:r.length,p:0,w:0,v:25+10*r.length};CPM[s].push(m);note(s,`⚑ Nueva misión: hay rebeldes en la casa marcada ${cpZona(s,m)}. Elimínalos y ocúpala (+$${m.v}).`,cpPing(m,'CASA CON REBELDES'))}
+const cpSnap=sd=>({c:CPT.map(c=>[c.o,c.by,+c.p.toFixed(2),c.w,c.tr]),m:CPM[sd].map(m=>({id:m.id,i:m.i,h:m.h,x:m.x,y:m.y,n:m.n,p:+m.p.toFixed(2),w:m.w,v:m.v}))});
+function cpApply(o){if(!o)return;o.c.forEach((a,i)=>{const c=CPT[i];if(c){c.o=a[0];c.by=a[1];c.p=a[2];c.w=a[3];c.tr=a[4]}});CPM[ME]=o.m}
 // la IA manda una escuadra sana a tomar el punto libre o enemigo que le quede mejor; las demás siguen con el plan
 function cpAi(sqs,cl,phase){const sq=CPQ&&sqs.find(m=>m[0].sq===CPQ.sq);if(CPQ&&(!sq||sq[0]._ret||sq[0]._raid||CPQ.c.o===1||phase=='defend'||CLK>CPQ.t)){if(sq)sq.forEach(u=>{u._T=null;u.guard=null});CPQ=null}
- if(CPQ||!cpOn()||phase=='defend'||CPC<45||sqs.length<3)return;const e=c=>cl.filter(k=>D(k,c)<CPR+60).reduce((a,k)=>a+k.armed,0),c=CPT.filter(c=>c.o!==1&&e(c)<6).sort((a,b)=>D(a,HQ[1])+e(a)*120-D(b,HQ[1])-e(b)*120)[0];if(!c)return;
+ if(CPQ||!cpOn()||phase=='defend'||CPC<45||sqs.length<3)return;const e=c=>cl.filter(k=>D(k,c)<c.r+40).reduce((a,k)=>a+k.armed,0),c=CPT.filter(c=>c.o!==1&&e(c)<6).sort((a,b)=>D(a,HQ[1])+e(a)*120-D(b,HQ[1])-e(b)*120)[0];if(!c)return;
  const m=sqs.filter(m=>['inf','linf'].includes(m[0].st)&&m.length>=3&&!m[0]._ret&&!m[0]._raid&&m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length>.7).sort((a,b)=>D(cen(a),c)-D(cen(b),c))[0];if(m)CPQ={sq:m[0].sq,c,t:CLK+420}}
 const cpCol=o=>o<0?'#ece6cf':o==ME?CMB:CMR;
 function cpFlag(x,X,Y,h,col){x.lineWidth=h*.16;x.strokeStyle='rgba(0,0,0,.8)';x.beginPath();x.moveTo(X,Y);x.lineTo(X,Y-h);x.stroke();x.lineWidth=h*.08;x.strokeStyle='#f3efe2';x.stroke();x.beginPath();x.moveTo(X,Y-h);x.lineTo(X+h*.75,Y-h*.76);x.lineTo(X,Y-h*.5);x.closePath();x.fillStyle=col;x.fill();x.lineWidth=h*.05;x.strokeStyle='rgba(0,0,0,.8)';x.stroke()}
 function cpBar(X,Y,w,p,col){const z=1/cam.z;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(X-w/2-z,Y-z,w+2*z,6*z);g.fillStyle=col;g.fillRect(X-w/2,Y,w*p,4*z)}
 function cpText(t,X,Y,col){const z=1/cam.z;g.font=`700 ${12*z}px Barlow,system-ui`;g.textAlign='center';g.lineWidth=3*z;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,X,Y);g.fillStyle=col;g.fillText(t,X,Y)}
 function cpDraw(){if(!cpOn())return;const z=1/cam.z;g.save();
- for(const c of CPT){if(!inV(c.x,c.y,CPR+20))continue;const col=cpCol(c.o);g.globalAlpha=.6;g.strokeStyle=col;g.lineWidth=1.8*z;g.setLineDash([10*z,7*z]);g.beginPath();g.arc(c.x,c.y,CPR,0,7);g.stroke();g.setLineDash([]);
-  if(c.p>0&&c.by>=0){g.globalAlpha=.95;g.strokeStyle=cpCol(c.by);g.lineWidth=3.5*z;g.beginPath();g.arc(c.x,c.y,CPR,-Math.PI/2,-Math.PI/2+c.p*6.283);g.stroke()}
-  g.globalAlpha=1;const y=c.y+36*z;cpFlag(g,c.x,y,24*z,col);if(c.w)cpText('EN DISPUTA',c.x,y+16*z,'#ffca28');else if(c.p>0&&c.by>=0){cpText((c.by==ME?'CAPTURANDO ':'EL ENEMIGO CAPTURA ')+Math.floor(c.p*100)+' %',c.x,y+16*z,cpCol(c.by));cpBar(c.x,y+21*z,90*z,c.p,cpCol(c.by))}}
- for(const m of CPM[ME]){if(m.k=='h'){const H=HSL[m.h];if(!H||!inV(m.x,m.y,30))continue;const h=H.h,pl=.6+.4*Math.sin(ANIMT*3);g.save();g.translate(h.x,h.y);g.rotate(h.a||0);g.globalAlpha=pl;g.strokeStyle='#ffd54f';g.lineWidth=2.2*z;g.strokeRect(-h.w/2-1.5,-h.h/2-1.5,h.w+3,h.h+3);g.restore();const y=m.y-Math.max(h.w,h.h)/2-12*z;cpText(m.w?'CASA EN DISPUTA':m.p>0?'CAPTURANDO '+Math.floor(m.p*100)+' %':'CAPTURAR CASA',m.x,y,'#ffd54f');if(m.p>0)cpBar(m.x,y+4*z,70*z,m.p,'#ffd54f')}
-  else{if(!inV(m.x,m.y,CPR+20))continue;g.fillStyle='rgba(255,152,0,.07)';g.strokeStyle='rgba(255,167,38,.85)';g.lineWidth=1.8*z;g.setLineDash([5*z,6*z]);g.beginPath();g.arc(m.x,m.y,CPR,0,7);g.fill();g.stroke();g.setLineDash([]);cpText('BUSCAR REBELDES · '+(m.n==1?'queda 1':'quedan '+m.n),m.x,m.y-CPR-6*z,'#ffb74d')}}
+ for(const c of CPT){if(!inV(c.x,c.y,60))continue;const y=c.y+36*z,t=c.tr[0]&&c.tr[1]?` · ${c.tr[ME]} contra ${c.tr[1-ME]}`:'';cpFlag(g,c.x,y,24*z,cpCol(c.o));if(c.w)cpText('EMPATE'+t,c.x,y+16*z,'#ffca28');else if(c.p>0&&c.by>=0){cpText((c.by==ME?'CAPTURANDO ':'EL ENEMIGO CAPTURA ')+Math.floor(c.p*100)+' %'+t,c.x,y+16*z,cpCol(c.by));cpBar(c.x,y+21*z,90*z,c.p,cpCol(c.by))}}
+ for(const m of CPM[ME]){const H=HSL[m.h];if(!H||!inV(m.x,m.y,30))continue;const h=H.h,pl=.6+.4*Math.sin(ANIMT*3);g.save();g.translate(h.x,h.y);g.rotate(h.a||0);g.globalAlpha=pl;g.strokeStyle='#ffd54f';g.lineWidth=2.2*z;g.strokeRect(-h.w/2-1.5,-h.h/2-1.5,h.w+3,h.h+3);g.restore();const y=m.y-Math.max(h.w,h.h)/2-12*z;cpText(m.n?'REBELDES: '+m.n:m.p>0?'CAPTURANDO '+Math.floor(m.p*100)+' %':m.w?'CASA EN DISPUTA':'OCUPAR CASA',m.x,y,'#ffd54f');if(m.p>0)cpBar(m.x,y+4*z,70*z,m.p,'#ffd54f')}
  g.restore()}
-function cpMini(mx,my,k){if(!cpOn())return;for(const c of CPT){if(c.by>=0||c.w){g.strokeStyle=c.w?'#ffca28':cpCol(c.by);g.globalAlpha=.5+.5*Math.sin(ANIMT*5);g.lineWidth=2;g.beginPath();g.arc(mx+c.x*k,my+c.y*k,11,0,7);g.stroke();g.globalAlpha=1}cpFlag(g,mx+c.x*k-3,my+c.y*k+17,18,cpCol(c.o))}
- for(const m of CPM[ME]){const X=mx+m.x*k,Y=my+m.y*k;g.lineWidth=2;if(m.k=='h'){g.strokeStyle='#ffd54f';g.strokeRect(X-5,Y-5,10,10)}else{g.fillStyle='rgba(255,152,0,.2)';g.strokeStyle='#ffa726';g.beginPath();g.arc(X,Y,Math.max(6,CPR*k),0,7);g.fill();g.stroke()}}}
+function cpMini(mx,my,k){if(!cpOn())return;for(const c of CPT)cpFlag(g,mx+c.x*k-3,my+c.y*k+17,18,c.w?'#ffca28':c.by>=0&&ANIMT%1<.5?cpCol(c.by):cpCol(c.o));
+ g.lineWidth=2;g.strokeStyle='#ffd54f';for(const m of CPM[ME])g.strokeRect(mx+m.x*k-5,my+m.y*k-5,10,10)}
 // ===== 4.81.0: helicóptero de ataque: 4 misiles pequeños contra una zona, luego 10 minutos de espera. También rescata tropas =====
 let HMS=[],HACD=[0,0];const HAN=4,HAT=600,HAR=235;
 function haSet(u,p,A){Object.assign(u,{route:null,ev:null,patR:null,orbR:null,orb:null,deploy:null,guard:null,p:null,lzF:null,lzR:null,lo:null,gd:0,gr:0});const ra=A?Math.min(240,A.r):45,a=Math.atan2(u.y-p.y,u.x-p.x),r=ra*.5+130;u.mi={x:p.x,y:p.y,ra,poly:A&&A.poly||null,ts:CLK,q:{x:Math.max(20,Math.min(W-20,p.x+Math.cos(a)*r)),y:Math.max(20,Math.min(H-20,p.y+Math.sin(a)*r))},t:0,cd:.6,n:0};u.tx=u.mi.q.x;u.ty=u.mi.q.y}
@@ -4842,6 +4836,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.25.0',a:['Las ciudades se capturan por cantidad de tropas: avanza el bando que tenga más infantería dentro, y más rápido cuanta más ventaja lleve','El área de captura es toda la ciudad, hasta su última casa','Los rebeldes de las misiones se esconden dentro de la casa marcada: elimínalos y ocúpala para cobrar ($35 a $55)'],q:['Los círculos de captura y de búsqueda dibujados sobre el mapa']},
  {v:'5.24.1',a:['Los grupos se crean y se administran en la tableta táctica, con la tecla «Grupos»'],q:['Las fichas de grupos y el botón «+ Nuevo grupo» del costado izquierdo de la pantalla']},
  {v:'5.24.0',a:['Puntos estratégicos: captura los cinco pueblos y la base abandonada manteniendo infantería dentro del círculo sin enemigos. Cada pueblo da $60 y la base $80','Misiones del juego: tomar la casa marcada ($25) y buscar a los rebeldes escondidos en una zona ($35 a $55). Al cumplir una, llega otra a los 45 segundos','Panel «Objetivos» con el avance y el pago de cada uno; al pulsar uno, la cámara va al lugar. También salen en la tableta táctica','La IA enemiga manda escuadras a disputarte los pueblos'],q:[]},
  {v:'5.23.1',a:['Los botones «Grupos» y «Minimapa» ahora son teclas del marco de la tableta, una a cada costado y del mismo color café'],q:['Los botones que tapaban parte de la pantalla de la tableta']},
@@ -5138,7 +5133,7 @@ const TUTS=[
  {t:'Proteger un área',m:'Pulsa <b>Proteger área</b> (el escudo) y <b>arrastra el dedo</b> sobre el terreno marcado para dibujar la zona a defender. Un toque simple protege un círculo de 100 m. Con dos dedos sigues moviendo la cámara.',x:'Pulsa <b>Proteger área</b> (el escudo) y <b>arrastra</b> el mouse sobre el terreno marcado para dibujar la zona a defender. Un clic simple protege un círculo de 100 m. La escuadra se reparte buscando cobertura: trincheras, casas, rocas y árboles.',goal:'Ordena a la escuadra proteger un área',hi:()=>[$('oGrd')],go:()=>{TUT.p=tutCen()},mark:()=>TUT.p,ok:()=>tutMem().some(u=>u.guard)},
  {t:'¡Contacto!',x:'Una patrulla enemiga apareció al este. Tus soldados actúan solos: se tiran al suelo, buscan cobertura, responden al fuego y, si tienen ventaja, flanquean. Puedes ayudar con <b>Fuego de supresión</b> (la mira) sobre su posición.',goal:'Elimina a la patrulla enemiga',go:()=>tutEnemies(),mark:()=>{const e=TUT.en.find(u=>U.includes(u));return e?{x:e.x,y:e.y}:null},ok:()=>!TUT.en.some(u=>U.includes(u))||CLK-TUT.t0>120},
  {t:'Casas y trincheras',m:'Son las mejores coberturas. Bajo fuego, tus soldados se meten solos en la casa o trinchera libre más cercana. Para ocupar una casa, selecciona tropas y <b>tócala</b>; si hay enemigos dentro, la <b>asaltan</b> con humo y granada mientras el resto los cubre. Para subir a un vehículo, <b>mantén el dedo</b> sobre él.',x:'Son las mejores coberturas. Bajo fuego, tus soldados se meten solos en la casa o trinchera libre más cercana. Para ocupar una casa, selecciona tropas y haz <b>clic derecho sobre ella</b>; si hay enemigos dentro, la <b>asaltan</b> con humo y granada mientras el resto los cubre. En una trinchera la protección es muy alta: los ingenieros las construyen.',btn:1,mark:()=>{const c=tutCen();let b=null,bd=1e9;for(const H of HSL){const d=D(H.h,c);if(d<bd){bd=d;b=H.h}}return bd<400?b:null}},
- {t:'Rebeldes y botín',x:'En pueblos, casas sueltas y bosques se esconden <b>rebeldes</b> que disparan a los dos bandos. Tus escuadras mandan un equipo a despejar la casa. Al registrarlos, cada uno da entre 8 y 10 de <b>dinero</b>, que gastas en <b>Mejoras</b>: visión nocturna, linternas, láseres, blindaje y más. También ganas dinero con el panel <b>Objetivos</b>: capturar pueblos, tomar casas marcadas y buscar rebeldes.',btn:1,hi:()=>[$('tb5')]},
+ {t:'Rebeldes y botín',x:'En pueblos, casas sueltas y bosques se esconden <b>rebeldes</b> que disparan a los dos bandos. Tus escuadras mandan un equipo a despejar la casa. Al registrarlos, cada uno da entre 8 y 10 de <b>dinero</b>, que gastas en <b>Mejoras</b>: visión nocturna, linternas, láseres, blindaje y más. También ganas dinero con el panel <b>Objetivos</b>: capturar pueblos, y limpiar las casas marcadas donde se esconden rebeldes.',btn:1,hi:()=>[$('tb5')]},
  {t:'Asalto tras el blindado',x:'Contra una posición atrincherada, selecciona infantería con un <b>Humvee o blindado</b> cerca y usa <b>Asalto tras el blindado</b>: avanzan a pie detrás de él y al llegar salen por los costados. También lo hacen solos cuando les conviene.',btn:1,hi:()=>[$('ord')]},
  {t:'Tus tropas aprenden',x:'Cada baja, cada maniobra y cada pérdida les enseña algo. En la pestaña <b>Aprendizaje</b> ves las técnicas que ya dominan, cuánto falta para la siguiente y qué maniobra les funciona mejor. Los bots enemigos también aprenden.',btn:1,hi:()=>[$('tb7')]},
  {t:'Médicos y munición',x:'El <b>médico</b> lleva subfusil, cura a los heridos y arrastra a cubierto a los graves. Si el recuadro de una escuadra se pone <b>rojo</b>, le queda poca munición: cada soldado va solo a reabastecerse al cuartel o a un punto de abastecimiento cuando el camino es seguro.',btn:1},
@@ -5337,8 +5332,8 @@ function TCT(t){if(!t||typeof t!='string'||!isT()||!/clic|ratón|mouse|cursor|Sh
   const mine=CPT.filter(c=>c.o==ME).length;Q=[];let h='';const us=[...sel].filter(u=>u.s==ME),f=us.length?cen(us):HQ[ME],act=c=>c.by==ME||c.w||c.o==ME&&c.by>=0;
   // las ciudades en marcha o atacadas; si no hay ninguna, la más cercana que falte (a tu selección o a tu cuartel)
   let C=CPT.filter(act);if(!C.length)C=CPT.filter(c=>c.o!=ME).sort((a,b)=>D(a,f)-D(b,f)).slice(0,1);
-  for(const c of C.slice(0,2)){Q.push(c);const df=c.o==ME;h+=row((df?'Defiende ':'Captura ')+c.n,c.v,c.w?'En disputa: hay enemigos en la zona':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Mantén infantería en el círculo':'En manos del enemigo',c.by>=0?c.p:0,c.w||df).replace(df?/<b>\+\$\d+<\/b>/:/^$/,'')}
-  for(const m of CPM[ME]){Q.push(m);if(m.k=='h')h+=row('Captura la casa marcada',m.v,m.w?'En disputa: hay enemigos dentro':m.p>0?'Capturando: '+Math.floor(m.p*100)+' %':'Ocúpala: está '+cpZona(ME,m),m.p,m.w);else h+=row('Busca a los rebeldes',m.v,(m.n==1?'Queda 1':'Quedan '+m.n)+', '+cpZona(ME,m),0,0)}
+  for(const c of C.slice(0,2)){Q.push(c);const df=c.o==ME;h+=row((df?'Defiende ':'Captura ')+c.n,c.v,(c.w?'Empate':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Gana quien tenga más tropas dentro':'Del enemigo. Mete más tropas que él')+(c.tr[0]&&c.tr[1]?`. Tropas: ${c.tr[ME]} tuyas, ${c.tr[1-ME]} enemigas`:''),c.by>=0?c.p:0,c.w||df).replace(df?/<b>\+\$\d+<\/b>/:/^$/,'')}
+  for(const m of CPM[ME]){Q.push(m);h+=row(m.n?'Limpia la casa con rebeldes':'Ocupa la casa marcada',m.v,m.p>0&&!m.w?'Capturando: '+Math.floor(m.p*100)+' %':(m.n?(m.n==1?'Queda 1 rebelde':'Quedan '+m.n+' rebeldes'):m.w?'Hay enemigos dentro':'Ya sin rebeldes')+', '+cpZona(ME,m),m.p,m.w)}
   if(h!==key){key=h;L.innerHTML=h}const n=`Ciudades y base ${mine}/${CPT.length}`;if(N.textContent!==n)N.textContent=n};
  // no se redibuja mientras se pulsa: si no, el clic se pierde
  let dn=0;P.addEventListener('pointerdown',()=>{dn=performance.now()});setInterval(()=>{if(performance.now()-dn>350)tick()},300)})();
