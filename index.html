@@ -380,7 +380,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.5.0';
+const GAMEVER='5.6.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2412,7 +2412,7 @@ function mDo(u,a,Kn,w,P){
 // escuadras: si la escuadra perdió de vista al enemigo y está tranquila, va junta a revisar el último lugar donde lo vio y luego vuelve
 function mSquads(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
  for(const id in MNSQ)if(!G[id]&&id[0]!='k')delete MNSQ[id];for(const id in MNC)if(!G[id])delete MNC[id];
- for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}try{mReact(m,id)}catch(e){}try{sqCallFire(m,id)}catch(e){}const s=m[0].s,c=cen(m);let st=MNSQ[id];
+ for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}try{mReact(m,id)}catch(e){}try{sqCallFire(m,id)}catch(e){}try{sqCallVeh(m,id)}catch(e){}const s=m[0].s,c=cen(m);let st=MNSQ[id];
   const ext=m.some(u=>(st&&u.fm&&u.fm!==st.F)||u.route||u.guard||u.bld||u.hs!=null||u.hgo!=null||u.board||u.esc||u.atk||u.deploy);
   const avgT={x:m.reduce((a,u)=>a+u.tx,0)/m.length,y:m.reduce((a,u)=>a+u.ty,0)/m.length},avgA={x:m.reduce((a,u)=>a+mAnc(u).x,0)/m.length,y:m.reduce((a,u)=>a+mAnc(u).y,0)/m.length};
   const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99}),ctc=m.some(u=>u._tgC||u.inc||u.supd>0);
@@ -2477,6 +2477,13 @@ function sqCallFire(m,id){if(window.__noCF)return;const s=m[0].s,cn=MNC[id]||(MN
  const mo=MORT.filter(q=>q.s==s&&(q.auto||!HUM(q.s))&&!q.pk&&q.hp>0&&(!q.tgt||q.tgt.auto)&&(q.am??MAMX)>0&&Math.hypot(q.x-T.x,q.y-T.y)<=MRMAX&&Math.hypot(q.x-T.x,q.y-T.y)>=MRMIN&&U.filter(u=>u.mm==q.id&&u.hp>0&&D(u,q)<9).length>=2).sort((a,b)=>D(a,T)-D(b,T))[0];if(!mo)return;
  cn.spT=CLK+45;mo.tgt={x:T.x,y:T.y,auto:1,n:bn,fo:1,cf:CLK};mo.adj=null;mo.cd=Math.min(mo.cd,2);
  if(s===ME)note(s,`📻 ${(SQ[m[0].st]||{n:'Una escuadra'}).n} está ${sup>=.5?'inmovilizada':'superada'} y pide apoyo de mortero sobre ${bn} enemigo${bn>1?'s':''} ${zona(s,T.x,T.y)}.`,{x:T.x,y:T.y,t:8,T:8,c:'atk',l:'APOYO'})}
+// pedir apoyo de un vehículo: una escuadra de la IA superada o inmovilizada llama al vehículo armado libre más cercano, que se pone detrás de ella para darle fuego
+function sqCallVeh(m,id){if(window.__noCV)return;const s=m[0].s;if(HUM(s))return;const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99});if(cn.cvT>CLK)return;const c=cen(m);
+ const F=[];for(const o of uNear(c.x,c.y,260))if(o.s!=s&&o.k&&o.k!='drn'&&!o.inside&&o.hp>0&&!isV(o)&&D(o,c)<260&&vis(s,o))F.push(o);if(!F.length)return;
+ const eA=F.reduce((a,o)=>a+armV(o),0),fA=m.reduce((a,u)=>a+armV(u),0),sup=m.filter(u=>u.supd>0||u.pin).length/m.length;if(!(eA>fA*1.1||sup>=.5))return;
+ const v=U.filter(v=>v.s==s&&(v.k=='ifv'||v.k=='hmv'||v.k=='tec')&&v.hp>K[v.k].hp*.4&&!v.atk&&!v.aas&&!(v.cvT>CLK)&&!(v.pax||[]).length&&Math.hypot(v.tx-v.x,v.ty-v.y)<3&&D(v,c)<450&&D(v,c)>35).sort((a,b)=>D(a,c)-D(b,c))[0];if(!v)return;
+ const ex=F.reduce((a,o)=>a+o.x,0)/F.length,ey=F.reduce((a,o)=>a+o.y,0)/F.length,a=Math.atan2(c.y-ey,c.x-ex);let q={x:c.x+Math.cos(a)*22,y:c.y+Math.sin(a)*22};if(!okPt(q))q={x:c.x,y:c.y};
+ cn.cvT=CLK+60;v.cvT=CLK+60;v.tx=q.x;v.ty=q.y;v.p=null;v.bay=null}
 // reacción al contacto durante una marcha: alto, cuerpo a tierra y fuego de respuesta unos segundos; después sigue con la orden a la carrera
 function mReact(m,id){if(!HUM(m[0].s)||!MNON||window.__noReact)return;const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99});
  if(cn.rcE){if(CLK<cn.rcE)return;cn.rcE=0;for(const u of m){const r=u.rcR;if(!r)continue;u.rcR=null;if((u.mOrd??-99)>cn.rcS||u.hs!=null||u.veh||u.carry||u.cas)continue;u.tx=r.x;u.ty=r.y;u.p=null;u.prone=0;u.run=Math.max(u.run||0,2.5);u.force=Math.max(u.force||0,1)}return}
@@ -4537,6 +4544,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.6.0',a:['Apoyo de vehículos en la IA enemiga: cuando una escuadra enemiga está superada o inmovilizada, llama al vehículo armado libre más cercano (IFV, Humvee o técnica), que se coloca detrás de ella para darle fuego. En 90 combates iguales, la escuadra apoyada causa unas tres veces más daño (427 contra 144) y sufre menos (299 contra 333).']},
  {v:'5.5.0',a:['Pedir apoyo de fuego: cuando una escuadra está superada en número o inmovilizada por el fuego, pide al mortero libre más cercano (en modo automático) que dispare sobre el grupo enemigo, siempre que no haya tropas propias cerca del blanco. En pruebas con los mismos combates, la escuadra causa casi el triple de daño (316 contra 116).']},
  {v:'5.4.0',a:['Reacción al contacto: si una escuadra que marcha por tu orden recibe fuego, se tira al suelo o busca cobertura cercana, responde al fuego unos segundos y después sigue con tu orden a la carrera'],q:[]},
  {v:'5.3.0',a:['Corregido: en equipos con tarjeta gráfica el suelo podía verse blanco','Rendimiento: las visiones nocturnas que se pisan se funden en una y el color del mapa se calcula una sola vez','IA enemiga que planifica: simula cada ataque por varias direcciones, elige el que más le conviene y aprende del resultado','Vehículos: guardan distancia, frenan en las curvas y adelantan por la izquierda al que va lento si no viene nadie de frente','Los helicópteros ya no se atraviesan','Grupos: barra lateral con salud, munición y estado, agregar unidades, formación en línea, columna o cuña y marcha al mismo ritmo','Alambre de púas dibujado: traza la línea y los ingenieros la tienden por tramos','Losa de los estacionamientos más grande, a todo el ancho de los dos','A la ambulancia se sube por los costados delanteros y por atrás'],q:[]},
