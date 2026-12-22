@@ -378,7 +378,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.0.0';
+const GAMEVER='5.0.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -3086,9 +3086,9 @@ const MPP=2.083;
 const DAYC=2160;let NVF=1,LIGHT=1,DNS=-1;
 function dayLight(t){t=((t%DAYC)+DAYC)%DAYC;if(t<900)return 1;if(t<1080)return 1-(t-900)/180;if(t<1980)return 0;return (t-1980)/180}
 function dayTick(){LIGHT=dayLight(GT);NVF=.22+.78*LIGHT;const t=GT%DAYC,st=t<900?0:t<1080?1:t<1980?2:3;if(st!==DNS){if(DNS>=0&&started){if(st==1)note(ME,'🌆 Atardece: en pocos minutos cae la noche y la visibilidad de las tropas se reducirá.');if(st==2)note(ME,'☾ Cae la noche: las tropas ven mucho menos (los drones no se ven afectados). Los fogonazos delatan a quien dispara.');if(st==3)note(ME,'🌅 Amanece: la visibilidad vuelve a la normalidad.')}DNS=st}}
-const NVU=new Set(['fra','obs']);let FLR=[];
+const NVU=new Set(['fra','obs']);const NVX=60/2.083;let FLR=[];
 const flLit=q=>{for(const f of FLR)if((f.x-q.x)**2+(f.y-q.y)**2<f.r*f.r)return true;return false};
-const nvF=(u,p)=>{let f=p&&(p.rev>CLK||NVF<.6&&linOn(p))?Math.max(NVF,.55):NVF;if(p&&NVF<.6&&gear(u,'lin')&&!gear(u,'nv')&&Math.abs(p.x-u.x)<LINR&&Math.abs(p.y-u.y)<LINR&&D(u,p)<LINR&&Math.abs(aWrap(Math.atan2(p.y-u.y,p.x-u.x)-(u.ang||0)))<LINA)return Math.max(f,.8);const nv=gear(u,'nv');if(f>=.95||!FLR.length&&!NVU.has(u.k)&&!nv)return f;const lt=flLit(u)||(p&&flLit(p));if(nv||NVU.has(u.k)){if(lt)return p&&flLit(p)?Math.max(f,.6):f;if(p&&!isV(u)&&Math.abs(aWrap(Math.atan2(p.y-u.y,p.x-u.x)-(u.ang||0)))>NVA)return f;return Math.max(f,.85)}return p&&flLit(p)?Math.max(f,.9):f};
+const nvF=(u,p)=>{let f=p&&(p.rev>CLK||NVF<.6&&linOn(p))?Math.max(NVF,.55):NVF;if(p&&NVF<.6&&gear(u,'lin')&&!gear(u,'nv')&&Math.abs(p.x-u.x)<LINR&&Math.abs(p.y-u.y)<LINR&&D(u,p)<LINR&&Math.abs(aWrap(Math.atan2(p.y-u.y,p.x-u.x)-(u.ang||0)))<LINA)return Math.max(f,.8);const nv=gear(u,'nv');if(f>=.95||!FLR.length&&!NVU.has(u.k)&&!nv)return f;const lt=flLit(u)||(p&&flLit(p));if(nv||NVU.has(u.k)){if(lt)return p&&flLit(p)?Math.max(f,.6):f;if(p&&!isV(u)&&Math.abs(aWrap(Math.atan2(p.y-u.y,p.x-u.x)-(u.ang||0)))>NVA)return f;return Math.max(f,Math.min(1,NVF+NVX/kV(u)))}return p&&flLit(p)?Math.max(f,.9):f};
 const kV=u=>K[u.k].v*(gear(u,'bin')?1.3:1);
 const vR=(u,p)=>kV(u)*(u.k=='drn'?1:nvF(u,p))*(p&&u.k!='drn'&&!isV(u)?1+Math.max(-.12,Math.min(.3,(HT(u)-HT(p))*.014)):1);
 function sndInit(){if(SND.ctx){if(SND.ctx.state!='running')SND.ctx.resume().catch(()=>{});return}
@@ -3800,7 +3800,8 @@ function portTick(dt){if(!PRT.length)return;for(const o of PRT){const u=UBI.get(
  PRT=PRT.filter(o=>!o.dead)}
 function drawPort(){for(const o of PRT){if(!inV(o.x,o.y,8)||o.s!=ME&&!vis(ME,o))continue;if(SOLR)drawSold(o);if(o.b){const a=o.ang||0;g.save();g.translate(o.x+Math.cos(a)*1.5,o.y+Math.sin(a)*1.5);g.rotate(a);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-.8,-1,2,2.4);g.fillStyle='#6d5a33';g.fillRect(-1,-1.2,2,2.4);g.strokeStyle='#3d3119';g.lineWidth=.18;g.strokeRect(-1,-1.2,2,2.4);g.beginPath();g.moveTo(-1,0);g.lineTo(1,0);g.stroke();g.restore()}}}
 // ===== visión nocturna: un bando ve en celeste y el otro en verde fósforo, dentro del ángulo de visión de quien la lleva. Las bengalas y los focos la encandilan =====
-const NVP=[[92,226,226],[72,232,132]];let NVK=[0,1];const NVA=.82,nvHas=u=>gear(u,'nv')||NVU.has(u.k);
+const NVP=[[92,226,226],[72,232,132]];let NVK=[0,1];// 5.0.1: el visor ve en un cono de 60° hacia donde mira, y solo 60 m más lejos que a simple vista de noche
+const NVA=Math.PI/6,nvHas=u=>gear(u,'nv')||NVU.has(u.k);
 // molde del cono: claro al centro y fundido a negro en los bordes, como el tubo de un visor
 let NVC_=null;function nvCone(){if(NVC_)return NVC_;const n=256,c=NVC_=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),I=x.createImageData(n,n),h=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const X=i+.5-h,Y=j+.5-h,d=Math.hypot(X,Y)/h,a=Math.abs(Math.atan2(Y,X)),fr=Math.max(0,Math.min(1,(1-d)/.34)),fa=Math.max(0,Math.min(1,(NVA-a)/.2)),q=d<.07?1:fa;I.data[(j*n+i)*4+3]=250*fr*fr*(3-2*fr)*q*q*(3-2*q)}x.putImageData(I,0,0);return c}
 let NVN=null;function drawNvg(x,sc){if(NVF>.72)return[];const L=[];for(const u of U){if(u.s!=ME||u.inside||u.hp<=0||u.k=='drn'||!nvHas(u))continue;const dz=flLit(u),r=vR(u)*(dz?.3:1);if(!inV(u.x,u.y,r))continue;L.push([u.x,u.y,u.ang||0,r,dz])}
@@ -4437,6 +4438,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.0.1',a:['Visión nocturna más realista: el visor ve en un cono de 60° hacia donde mira el soldado y alcanza 60 m más que a simple vista de noche (antes veía casi como de día)'],q:[]},
  {v:'5.0.0',a:['Conducción táctica: un vehículo que cae en una emboscada acelera y atraviesa la zona de fuego sin frenar ni ceder el paso','Un camión o ambulancia vacío que recibe disparos detenido se aparta solo a un lugar cubierto','Pilotos: con el radar antiaéreo enganchado, el helicóptero vuela en zigzag para romper el enganche','Los Humvees reparten sus 30 cajas también a quien camina hasta ellos (antes solo al que estaba al lado)'],q:[]},
  {v:'4.99.0',a:['Pedido de fuego: si un observador o un radio ve al enemigo, el mortero automático dispara sobre esa posición aunque no haya dron','Los morteros corrigen el tiro como en la realidad: el primer disparo cae lejos, los siguientes se acercan (largo, corto) hasta caer encima (de ~20 m a 1–2 m del blanco). Solo corrigen si alguien observa el blanco','El mortero mantiene el mismo blanco mientras siga ahí, en vez de saltar de un grupo a otro'],q:[]},
  {v:'4.98.0',a:['HUD: las tarjetas de compra se ven siempre enteras, sin ninguna cortada en el borde; el panel de abajo es más ancho y la rueda o el arrastre avanzan de tarjeta en tarjeta'],q:['Tarjetas cortadas en el borde del panel']},
