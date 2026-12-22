@@ -414,7 +414,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.10.1';
+const GAMEVER='5.11.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4010,9 +4010,13 @@ function fogReset(){for(const e of FEX)e.fill(0);FGA.fill(1);FDI.fill(0);FVI.fil
 function fogRing(E,x,y,r){const c0=Math.max(0,((x-r)/FGC)|0),c1=Math.min(FGW-1,((x+r)/FGC)|0),r0=Math.max(0,((y-r)/FGC)|0),r1=Math.min(FGH-1,((y+r)/FGC)|0),r2=r*r;let n=0;for(let j=r0;j<=r1;j++){const dy=(j+.5)*FGC-y;for(let i=c0;i<=c1;i++){const dx=(i+.5)*FGC-x,d2=dx*dx+dy*dy;if(d2>r2)continue;const k=j*FGW+i,v=Math.min(255,Math.max(1,(r-Math.sqrt(d2))*4.2))|0;if(v>FVI[k])FVI[k]=v;const o=E[k];if(v>o)E[k]=v;if(!o){n++;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=i+a,Y=j+b;if(X>=0&&Y>=0&&X<FGW&&Y<FGH)FDI[Y*FGW+X]=1}}}}return n}
 // área que se descubre en la niebla: más grande (4.96.0)
 const fogR=u=>u.k=='drn'?125:isH(u)&&u.alt>.35?Math.min(430,vR(u)*1.3):Math.max(100,Math.min(360,vR(u)*1.25));
-function fogTick(){if(!started||TUT||over){if(FGFULL){FGFULL=0;BG=null}return}const n0=performance.now();if(FGFULL&&n0-FGT<120)return;FGT=n0;const E=FEX[ME];if(FGS!==ME){FGS=ME;FDI.fill(0);for(let j=0;j<FGH;j++)for(let i=0;i<FGW;i++)if(E[j*FGW+i])for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=i+a,Y=j+b;if(X>=0&&Y>=0&&X<FGW&&Y<FGH)FDI[Y*FGW+X]=1}}
+// 5.11.0: sin niebla visible (richi la pidió quitar): se ve todo el mapa; lo explorado se sigue anotando para la IA.
+// Los enemigos siguen apareciendo solo cuando tus tropas los ven. FOGV=true la vuelve a mostrar.
+const FOGV=false;
+function fogTick(){if(!started||TUT||over){if(FGFULL){FGFULL=0;BG=null}return}const n0=performance.now();if((FGFULL||!FOGV)&&n0-FGT<120)return;FGT=n0;const E=FEX[ME];if(FGS!==ME){FGS=ME;FDI.fill(0);for(let j=0;j<FGH;j++)for(let i=0;i<FGW;i++)if(E[j*FGW+i])for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=i+a,Y=j+b;if(X>=0&&Y>=0&&X<FGW&&Y<FGH)FDI[Y*FGW+X]=1}}
  FVI.fill(0);let nw=fogRing(E,HQ[ME].x,HQ[ME].y,440);const LK=new Set();for(const u of U){if(u.s!==ME||u.inside||u.hp<=0)continue;const r=fogR(u),k=((u.x/20)|0)*4096+((u.y/20)|0)+(((r/20)|0)*4194304);if(LK.has(k))continue;LK.add(k);nw+=fogRing(E,u.x,u.y,r)}
  for(const d of DV)if(d.s===ME)nw+=fogRing(E,d.x,d.y,d.r*1.15);for(const d of FPV)if(d.s===ME&&d.x!=null&&!d.dead)nw+=fogRing(E,d.x,d.y,100);for(const t of TWR)if(t.s===ME)nw+=fogRing(E,t.x,t.y,TWRR*1.3*Math.max(NVF,.45));for(const L of[SUPP,HOSP,FAC,BDF,FORT,POLV])for(const a of L)if(a.s===ME)nw+=fogRing(E,a.x,a.y,130);for(const u of U)if(u.s===ME&&u.k=='uav'&&u.dr&&u.dr.x!=null&&(u.dr.st=='on'||u.dr.st=='out'||u.dr.st=='back'))nw+=fogRing(E,u.dr.x,u.dr.y,125);
+ if(!FOGV)return;
  const first=!FGFULL;if(first){FGFULL=1;BG=null}if(!FGCV){FGCV=mkC(FGW,FGH);FGIM=FGCV.getContext('2d').createImageData(FGW,FGH);const P=FGIM.data;for(let i=0;i<FGN;i++){P[i*4]=50;P[i*4+1]=54;P[i*4+2]=57;P[i*4+3]=255}}
  let ch=first;const P=FGIM.data;for(let i=0;i<FGN;i++){const e_=E[i],t=e_?1-e_/255*(.7+.3*FVI[i]/255):1,a=FGA[i];if(a===t)continue;const v=first?t:a+(t-a)*.3;FGA[i]=Math.abs(t-v)<.012?t:v;P[i*4+3]=FGA[i]*255;ch=true}if(ch)FGCV.getContext('2d').putImageData(FGIM,0,0)}
 fogSee=(x,y)=>{if(!FGFULL)return true;const i=(x/FGC)|0,j=(y/FGC)|0;return i<0||j<0||i>=FGW||j>=FGH?false:FDI[j*FGW+i]===1};
@@ -4589,6 +4593,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.11.0',a:['Se ve todo el mapa: terreno, caminos, casas y bases. Los enemigos siguen apareciendo solo cuando tus tropas, drones u observadores los detectan'],q:['Niebla de guerra que oscurecía las zonas sin explorar']},
  {v:'5.10.1',a:['Corregido: desde la 5.7.3 el juego seguía mostrando «Versión 5.7.2» aunque ya estuviera actualizado, y «Buscar actualizaciones» repetía que había una versión nueva'],q:[]},
  {v:'5.10.0',a:['La infantería enemiga ya no cruza el campo abierto en línea recta: en marchas largas va pegada a árboles, casas y rocas. Tus tropas siguen las rutas de siempre'],q:[]},
  {v:'5.9.0',a:['Rendimiento: el cálculo de las tropas (movimiento, puntería e IA) tarda alrededor de un 40 % menos en batallas grandes, sin quitar nada del juego'],q:[]},
