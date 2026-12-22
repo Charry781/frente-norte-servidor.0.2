@@ -353,7 +353,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.91.0';
+const GAMEVER='4.92.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2300,9 +2300,9 @@ function lrnDeath(u){if(u.k=='drn'||isV(u)||u.s==null)return;const L=LRN[u.s];le
 // Cada ~0,9 s cada soldado puntúa varias acciones (0..1) según lo que sabe (memoria de amenazas), su estado (vida, moral, munición)
 // y su personalidad (valor, agresividad, disciplina), y hace la mejor. Las órdenes del jugador siempre mandan: la mente solo actúa
 // cuando el soldado no tiene una orden en curso, y nunca lo aleja más de ~55 m del puesto donde lo dejaste (luego vuelve solo).
-let MNT=0,MNN=0,MNON=true;const MNC={};try{MNON=localStorage.getItem('fnMente')!=='off'}catch(e){}const MNSQ={};
+let MNT=0,MNN=0,MNON=true,MNLV=2;const MNC={};try{MNON=localStorage.getItem('fnMente')!=='off';MNLV=MNON?+(localStorage.getItem('fnIni')||2):0}catch(e){}const MNSQ={};
 const MNK=new Set(['inf','mg','gra','coh','fra','med','rad','obs','ing','ce','tel']),MNF=new Set(['inf','mg','gra','coh','fra']);
-const MTXT={tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
+const MTXT={tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],patrulla:['⌕','patrulla y explora por su cuenta','patrulla'],abast:['▣','va a reabastecerse con su escuadra','munición'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
 const mR=()=>(Math.random()+Math.random())/2;
 function mPers(u){return u.mP||(u.mP={v:.65+mR()*.75,a:.55+mR()*.9,d:.65+mR()*.7})}
 function mBusy(u){return u.force>0||u.run>0||!!(u.route||u.fm||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL||u.rescue||u.ams||u.loot||u.itg||u.ambC||u.fl||u.demo||u.atk||u.guard||u.mm||u.cqbm||u.veh||u.inside||u.pmed||u.deploy||u.dodge)}
@@ -2377,16 +2377,17 @@ function mSquads(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!
    const mm=st.ids?m.filter(u=>st.ids.has(u.id)):m,aT=mm.length?{x:mm.reduce((a,u)=>a+u.tx,0)/mm.length,y:mm.reduce((a,u)=>a+u.ty,0)/mm.length}:avgT;
    const moving=m.some(u=>u.fm||u.fl);if(ext||(!moving&&CLK-st.at>1&&Math.hypot(aT.x-st.q.x,aT.y-st.q.y)>(st.a=='asalto'?30:18))){delete MNSQ[id];continue}
    const cont=m.some(u=>u._tgC||u.inc||u.supd>0);if(cont)st.lc=CLK;
-   if((st.a=='caza'||st.a=='asalto')&&!moving&&!cont&&CLK-st.lc>22&&CLK-st.at>12){st.a='vuelve';st.ids=null;st.q={x:st.anc.x,y:st.anc.y};st.at=CLK;fmOrder(m,st.anc);st.F=m[0].fm||null;m.forEach(u=>{mDrop(u);mShow(u,'vuelve')});continue}
+   if(st.a=='patrulla'&&cont){st.a='caza';st.q={x:c.x,y:c.y};st.lc=CLK;m.forEach(u=>{u.fm=null;u.tx=u.x;u.ty=u.y;u.p=null});if(s===ME&&!(MNN>CLK)){MNN=CLK+20;note(s,`⚠ ${(SQ[m[0].st]||{n:'Una escuadra'}).n} hace contacto durante su patrulla ${zona(s,c.x,c.y)}: se cubre y pelea.`,{x:c.x,y:c.y,t:8,T:8,c:'atk',l:'CONTACTO'})}continue}
+   if((st.a=='caza'||st.a=='asalto'||st.a=='patrulla')&&!moving&&!cont&&CLK-st.lc>(st.a=='patrulla'?R(5,9):22)&&CLK-st.at>12){st.a='vuelve';st.ids=null;st.q={x:st.anc.x,y:st.anc.y};st.at=CLK;fmOrder(m,st.anc);st.F=m[0].fm||null;m.forEach(u=>{mDrop(u);mShow(u,'vuelve')});continue}
    if(st.a=='vuelve'&&!moving&&D(c,st.anc)<15)delete MNSQ[id];continue}
   if(!MNON||m.some(u=>mBusy(u)||u._tgC||u.inc||u.supd>0||u.cov)||(PIS[id]&&PIS[id].mode))continue;
   if(m.some(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>6))continue;
-  let Kn=null;for(const u of m)if(u.mK&&!u.mK.v&&!(u.mK.id!=null&&!UBI.has(u.mK.id))&&(!Kn||u.mK.t>Kn.t))Kn=u.mK;if(!Kn)continue;const age=CLK-Kn.t,d=D(c,Kn);
-  if(age<6||age>35||d<45||d>260)continue;if(MNSQ['k'+id]===Kn)continue;MNSQ['k'+id]=Kn;
+  let Kn=null;for(const u of m)if(u.mK&&!u.mK.v&&!(u.mK.id!=null&&!UBI.has(u.mK.id))&&(!Kn||u.mK.t>Kn.t))Kn=u.mK;const age=Kn?CLK-Kn.t:1e9,d=Kn?D(c,Kn):0;if(!Kn||age>35){try{mAuto(m,id,s,c,avgA,cn)}catch(e){}continue}
+  if(age<6||d<45||d>260)continue;if(MNSQ['k'+id]===Kn)continue;MNSQ['k'+id]=Kn;
   const hp=m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length,mor=m.reduce((a,u)=>a+(u.mor??100),0)/m.length/100,agr=m.reduce((a,u)=>a+mPers(u).a,0)/m.length;
   if(hp<.6||mor<.6||m.some(u=>AMX(u)&&u.am<AMX(u)*.3))continue;
-  if(Math.random()>(HUM(s)?.35:.55)*agr*hp)continue;
-  const anc={x:avgA.x,y:avgA.y},f=Math.min(45,d-30)/d;let q={x:c.x+(Kn.x-c.x)*f,y:c.y+(Kn.y-c.y)*f};q=coverSpot(q,20,Kn);if(Math.hypot(q.x-anc.x,q.y-anc.y)>80)continue;
+  if(Math.random()>(HUM(s)?(MNLV>1?.6:.35):.55)*agr*hp)continue;
+  const anc={x:avgA.x,y:avgA.y},f=Math.min(45,d-30)/d;let q={x:c.x+(Kn.x-c.x)*f,y:c.y+(Kn.y-c.y)*f};q=coverSpot(q,20,Kn);if(Math.hypot(q.x-anc.x,q.y-anc.y)>(HUM(s)&&MNLV>1?130:80))continue;
   MNSQ[id]={a:'caza',anc,q,at:CLK,lc:CLK};m.forEach(u=>mDrop(u));fmOrder(m,q);MNSQ[id].F=m[0].fm||null;m.forEach(u=>mShow(u,'caza'));
   if(s===ME&&!(MNN>CLK)){MNN=CLK+35;note(s,`🧠 ${(SQ[m[0].st]||{n:'Una escuadra'}).n} va por su cuenta a revisar dónde vio al enemigo ${zona(s,q.x,q.y)}; si no encuentra nada vuelve a su puesto.`,{x:q.x,y:q.y,t:8,T:8,c:'atk',l:'INICIATIVA'})}}}
 // el compañero más cercano cubre al que recarga en pleno combate: dispara más seguido mientras tanto
@@ -2404,7 +2405,7 @@ function mAssault(m,id,s,c,avgA){const F=[];for(const o of uNear(c.x,c.y,170))if
  const hp=m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length,mor=m.reduce((a,u)=>a+(u.mor??100),0)/m.length/100,agr=m.reduce((a,u)=>a+mPers(u).a,0)/m.length;
  if(hp<.65||mor<.65||m.some(u=>AMX(u)>1&&u.am<AMX(u)*.35))return;if(!(fA>=eA*2.2/agr||(sp>.6&&fA>=eA*1.2)))return;
  const o=F.sort((a,b)=>D(a,c)-D(b,c))[0],d=D(c,o);if(d<28||d>150)return;
- const f=Math.min(.55,(d-20)/d);let q={x:c.x+(o.x-c.x)*f,y:c.y+(o.y-c.y)*f};q=coverSpot(q,16,o);if(HUM(s)&&Math.hypot(q.x-avgA.x,q.y-avgA.y)>80)return;
+ const f=Math.min(.55,(d-20)/d);let q={x:c.x+(o.x-c.x)*f,y:c.y+(o.y-c.y)*f};q=coverSpot(q,16,o);if(HUM(s)&&Math.hypot(q.x-avgA.x,q.y-avgA.y)>(MNLV>1?130:80))return;
  const sg=m.filter(u=>u.k=='mg'||u.k=='coh'||u.k=='fra'),mv=m.filter(u=>!sg.includes(u)&&u.k!='med'&&u.k!='rad'&&u.k!='obs'&&WP[u.k]&&u.am>0);if(mv.length<2)return;
  for(const u of sg){const w=WP[u.k];if(w&&u.am>0&&D(u,o)<w.r&&u.k!='fra')u.sup={x:o.x+R(-4,4),y:o.y+R(-4,4),t:R(8,12),rf:1}}
  mv.forEach((u,i)=>{let p={x:q.x+(i%3-1)*5,y:q.y+Math.floor(i/3)*5};if(!okPt(p))p=q;u.fl={x:p.x,y:p.y,t:25,tg:o.id};u.fm=null;u.cov=null;u.prone=0;u.tx=p.x;u.ty=p.y;u.p=null;mDrop(u);mShow(u,'asalto')});
@@ -2420,6 +2421,24 @@ function mDig(u,Kn,age,P){if(!FXK.has(u.k)||u.hs!=null||u.veh||u.inside||u.carry
  if(u.fxP<1)return;u.fxP=0;const th=Kn||HQ[1-u.s],a=Math.atan2(th.y-u.y,th.x-u.x)+Math.PI/2,L=2.6,pts=[{x:u.x-Math.cos(a)*L,y:u.y-Math.sin(a)*L},{x:u.x+Math.cos(a)*L,y:u.y+Math.sin(a)*L}];
  if(pts.some(q=>!okPt(q)))return;TRN.push({s:u.s,x:u.x,y:u.y,id:++UID,pts,len:trLen(pts),fx:1});stampTr(pts);u.tx=u.x;u.ty=u.y;
  if(u.s===ME&&!(FXN>CLK)){FXN=CLK+60;note(u.s,`⛏ Tus soldados cavan pozos de tirador por su cuenta ${zona(u.s,u.x,u.y)} para cubrirse.`)}}
+// 4.92.0: iniciativa propia sin enemigo a la vista: la escuadra quieta y sin órdenes recientes sale a patrullar lo que no se ha explorado
+// (y vuelve a su puesto), o va a reabastecerse con toda la escuadra cuando le queda poca munición
+function mAuto(m,id,s,c,avgA,cn){if(!HUM(s)||!MNLV)return;if(CLK-(cn.lc??-99)<20)return;
+ const lo=Math.max(...m.map(u=>u.mOrd??-99)),nm=(SQ[m[0].st]||{n:'Una escuadra'}).n;
+ const am=m.filter(u=>AMX(u)>1),ap=am.length?am.reduce((a,u)=>a+u.am/AMX(u),0)/am.length:1;
+ if(ap<.35&&!(cn.rsT>CLK)){cn.rsT=CLK+45;const a=rsPick(m[0]),dd=a?D(a,c):1e9;if(dd<(MNLV>1?380:220)&&dd>RSTOP*.8){const rs=m.filter(u=>AMX(u)>1&&u.am<AMX(u)*.6&&u.hs==null&&!u.veh&&!u.resup);
+   rs.forEach(u=>{mDrop(u);u.resup=1;u.rsTo=a.id;u.rt={x:u.x,y:u.y};u.rg=null;u.cov=null;u.sup=null;u.fm=null;u.route=null;u.p=null;u.prone=0;u.fl=null;mShow(u,'abast')});
+   if(rs.length&&s===ME)note(s,`▣ ${nm} se quedó con poca munición (${Math.round(ap*100)} %) y va por su cuenta a reabastecerse; después vuelve a su puesto.`,{x:a.x,y:a.y,t:6,T:6,c:'sup',l:'MUNICIÓN'});return}}
+ if(MNLV<2||CLK-lo<40||CLK-(cn.lc??-99)<60||cn.ptT>CLK||ap<.5)return;if(cn.ptT==null){cn.ptT=CLK+R(5,30);return}
+ if(m.some(u=>u.hs!=null||u.veh||u.pmed||u.resup)||m.filter(u=>inTr(u)).length>m.length/2)return;
+ const hp=m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length;if(hp<.7||m.length<3)return;
+ const E=FEX[s],eh=HQ[1-s],a0=Math.atan2(eh.y-avgA.y,eh.x-avgA.x);let b=null,bs=-1e9;
+ for(let i=0;i<16;i++){const a=i/16*6.283;for(const r of[70,100,130]){const q={x:avgA.x+Math.cos(a)*r,y:avgA.y+Math.sin(a)*r};if(!okPt(q))continue;
+  let un=0;const ci=(q.x/FGC)|0,cj=(q.y/FGC)|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const X=ci+di,Y=cj+dj;if(X>=0&&Y>=0&&X<FGW&&Y<FGH&&!E[Y*FGW+X])un++}
+  const sc=un*.35+Math.cos(a-a0)*.6-Math.min(4,thAt(s,q))*.6-(r-100)/200+(inCov(q)?.3:0)+R(0,.5);if(sc>bs){bs=sc;b=q}}}
+ cn.ptT=CLK+R(70,110);if(!b)return;const q=coverSpot(b,15,null);
+ MNSQ[id]={a:'patrulla',anc:{x:avgA.x,y:avgA.y},q,at:CLK,lc:CLK,F:null};m.forEach(u=>mDrop(u));fmOrder(m,q);MNSQ[id].F=m[0].fm||null;m.forEach(u=>mShow(u,'patrulla'));
+ if(s===ME&&!(MNN>CLK)){MNN=CLK+35;note(s,`⌕ ${nm} sale a patrullar por su cuenta ${zona(s,q.x,q.y)} y luego vuelve a su puesto.`,{x:q.x,y:q.y,t:6,T:6,c:'atk',l:'PATRULLA'})}}
 function menteTick(dt){if(!MNON)return;
  for(const u of U){if(u.k=='drn'||u.inside||isV(u))continue;if(u.lkp&&(!u.mK||u.lkp.t>u.mK.t))u.mK={x:u.lkp.x,y:u.lkp.y,id:u.lkp.id,t:u.lkp.t,v:0};else if(u.inc&&u.inc.t>3.5&&(!u.mK||CLK-u.mK.t>1))u.mK={x:u.inc.x,y:u.inc.y,id:null,t:CLK,v:0};else if(u.alert>5&&u.alertAt&&(!u.mK||CLK-u.mK.t>1))u.mK={x:u.alertAt.x,y:u.alertAt.y,id:null,t:CLK,v:0}}
  for(const u of U){if(u.prone>0){if(u.mPs==null)u.mPs=CLK}else u.mPs=null}
@@ -3755,7 +3774,7 @@ function hitP(u,tg,w,d){let p=hitP0(u,tg,w,d);const s=u.s;if(s>1||isV(u))return 
 const lxDmg=(u,t)=>LXG(u.s,'m1')&&t.k&&lxFl(u,t)?1.15:1;
 // ===== decisiones de escuadra: prueban flanqueo, asalto, fuego concentrado o repliegue, miden el resultado y repiten lo que mejor funciona en cada situación =====
 const PLO={flanco:['↪','flanquea con un equipo mientras el resto cubre'],asalto:['⚔','asalta con un equipo pequeño, cubierto por humo y fuego'],blindado:['⛨','avanza a pie detrás de un vehículo blindado'],fuego:['⌖','concentra el fuego desde donde está'],repliegue:['↩','rompe el contacto y se repliega a cubierto']},PLP={blindado:[.12,.3,.32],flanco:[0,.25,.15],asalto:[-.6,-.12,.35],fuego:[.15,.1,0],repliegue:[.4,-.3,-.8]};
-let AIQ=[{},{}],PLN=[];const AIQK='fnIA2';function aiqLoad(){AIQ=[{},{}];if(!HUM(1))try{AIQ[1]=JSON.parse(localStorage.getItem(AIQK)||'{}')||{}}catch(e){}}function aiqSave(){if(NETM||!started)return;try{localStorage.setItem(AIQK,JSON.stringify(AIQ[1]))}catch(e){}}
+let AIQ=[{},{}],PLN=[];const AIQK='fnIA2';function aiqLoad(){AIQ=[{},{}];if(!HUM(1))try{AIQ[1]=JSON.parse(localStorage.getItem(AIQK)||'{}')||{}}catch(e){}if(!NETM&&HUM(ME))try{AIQ[ME]=JSON.parse(localStorage.getItem('fnIAp')||'{}')||{}}catch(e){}}function aiqSave(){if(NETM||!started)return;try{if(!HUM(1))localStorage.setItem(AIQK,JSON.stringify(AIQ[1]));if(HUM(ME))localStorage.setItem('fnIAp',JSON.stringify(AIQ[ME]))}catch(e){}}
 const plTer=p=>nearVil(p.x,p.y,40)?'pueblo':ter(p)==1||treesNear(p.x,p.y,18).length>3?'bosque':'campo';
 function planPick(s,m,o){const own=m.filter(u=>u.am>0).length+U.filter(u=>u.s==s&&!m.includes(u)&&!u.inside&&u.k!='drn'&&D(u,m[0])<60).length*.6,en=Math.max(1,uNear(o.x,o.y,55).filter(e=>e.s!=s&&e.k&&!e.inside&&e.k!='drn'&&D(e,o)<50&&vis(s,e)).length),r=own/en,b=r>1.7?2:r>.85?1:0,cx=b+plTer(o),Q=AIQ[s][cx]||(AIQ[s][cx]={}),L=HUM(s)?['flanco','asalto','fuego']:['flanco','asalto','fuego','repliegue'],av=aasAuto(s,m,o,cen(m));if(av)L.push('blindado');let N=1;for(const k of L)N+=(Q[k]||[0])[0];let best=null,bs=-9;for(const k of L){const q=Q[k]||[0,0],v=q[1]+PLP[k][b]/(1+q[0]*.35)+.38*Math.sqrt(Math.log(N+1)/(q[0]+1))+Math.random()*.06;if(v>bs){bs=v;best=k}}return{k:best,cx,av}}
 function planLog(s,m,o,P){const E=uNear(o.x,o.y,65).filter(e=>e.s!=s&&e.k&&e.k!='drn'&&!e.inside&&D(e,o)<60);PLN.push({s,k:P.k,cx:P.cx,t:CLK+22,a:m.map(u=>[u.id,u.hp]),e:E.map(u=>[u.id,u.hp])})}
@@ -4372,6 +4391,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.92.0',a:['Más iniciativa propia: una escuadra quieta y sin órdenes sale sola a patrullar lo que no se ha explorado (hasta 130 m) y vuelve a su puesto; si hace contacto en la patrulla, se cubre y pelea','Una escuadra con poca munición va por su cuenta a reabastecerse al punto o polvorín más cercano y luego vuelve','Tus escuadras revisan más seguido dónde vieron al enemigo y pueden alejarse más de su puesto para asaltar','Tus tropas recuerdan entre partidas qué maniobras les dieron mejor resultado (como ya hacían los bots enemigos)','Iniciativa de los soldados en Pausa: desactivada, normal o alta (alta por defecto)'],q:[]},
  {v:'4.91.0',a:['Los textos del juego ya no se seleccionan ni se resaltan en azul mientras juegas'],q:[]},
  {v:'4.89.0',a:[],q:['Gritos y quejidos de los soldados heridos (tuyos y enemigos)']},
  {v:'4.88.0',a:['Soldados con modelo nuevo: casco con funda, chaleco con portacargadores, mochila, brazos y piernas con volumen y el arma bien sujeta; cada rol se distingue (radio con antena, médico con mochila blanca y cruz, lanzacohetes con cohetes a la espalda)','Animaciones nuevas de heridos: boca arriba se retuercen apretándose la herida y levantan el brazo pidiendo ayuda, boca abajo estiran el brazo, sentados se sujetan la pierna y al arrastrarse tiran con los codos con una pierna herida','El herido arrastrado va inerte con los brazos sobre la cabeza y la cabeza hacia quien lo arrastra','Transición suave entre cuadros de los heridos y cuerpos caídos con el arma al lado'],q:['Quitados el brazo y la cabeza dibujados aparte sobre los heridos (ahora vienen en el modelo)']},
@@ -4609,7 +4629,7 @@ function gmToggle(){gmShow($('gm').hidden)}
 let gmAct=null;function gmAsk(q,f){gmAct=f;$('gmQ').textContent=q;$('gmConf').hidden=false}
 function surrender(){if(over)return;SURR=1;if(NETM=='guest'){netSend({t:'c',a:'surr'});note(ME,'⚑ Te rendiste.');return}HQ[ME].hp=0;if(NETM=='host')note(1,'⚑ Tu rival se rindió.')}
 function backToMenu(){onReset();const u=APP&&window.FN.home?window.FN.home:location.pathname+'';setTimeout(()=>{location.href=u},NETM?400:0)}
-$('mnu').onclick=gmToggle;$('gmRes').onclick=()=>gmShow(false);$('gmSnd').onclick=()=>{sndToggle()};$('gmFs').onclick=()=>{toggleFS()};$('gmHud').oninput=e=>{hudZoom(+e.target.value/100);gmSet()};$('gmRes2').onchange=e=>resSet(+e.target.value);$('gmQual').onclick=()=>qualNext();{const b=$('gmMente'),ui=()=>{b.textContent='🧠 Iniciativa de los soldados: '+(MNON?'activada':'desactivada')};ui();b.onclick=()=>{MNON=!MNON;try{localStorage.setItem('fnMente',MNON?'on':'off')}catch(e){}if(!MNON)for(const u of U){u.mShow=0;if(u.mA)mDrop(u)}ui()}}{const lb=document.getElementById('lbQual');if(lb)lb.onclick=()=>qualNext()}qualUI();
+$('mnu').onclick=gmToggle;$('gmRes').onclick=()=>gmShow(false);$('gmSnd').onclick=()=>{sndToggle()};$('gmFs').onclick=()=>{toggleFS()};$('gmHud').oninput=e=>{hudZoom(+e.target.value/100);gmSet()};$('gmRes2').onchange=e=>resSet(+e.target.value);$('gmQual').onclick=()=>qualNext();{const b=$('gmMente'),ui=()=>{b.textContent='🧠 Iniciativa de los soldados: '+['desactivada','normal','alta (actúan solos)'][MNLV]};ui();b.onclick=()=>{MNLV=(MNLV+2)%3;MNON=MNLV>0;try{localStorage.setItem('fnMente',MNON?'on':'off');if(MNON)localStorage.setItem('fnIni',MNLV)}catch(e){}if(!MNON)for(const u of U){u.mShow=0;if(u.mA)mDrop(u)}ui()}}{const lb=document.getElementById('lbQual');if(lb)lb.onclick=()=>qualNext()}qualUI();
 $('gmSur').onclick=()=>gmAsk('¿Rendirte? La partida terminará como derrota.',()=>{gmShow(false);surrender()});
 $('gmLeave').onclick=()=>gmAsk(NETM&&!over?'¿Salir de la partida? Contará como rendición y tu rival ganará.':'¿Salir de la partida y volver al menú principal?',()=>{if(NETM&&!over)surrender();backToMenu()});
 $('gmQuit').onclick=()=>gmAsk('¿Salir del juego?'+(NETM&&!over?' Contará como rendición.':''),()=>{if(NETM&&!over)surrender();setTimeout(()=>window.close(),NETM?400:0)});
