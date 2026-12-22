@@ -380,7 +380,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.3.0';
+const GAMEVER='5.4.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2349,7 +2349,7 @@ function lrnDeath(u){if(u.k=='drn'||isV(u)||u.s==null)return;const L=LRN[u.s];le
 // cuando el soldado no tiene una orden en curso, y nunca lo aleja más de ~55 m del puesto donde lo dejaste (luego vuelve solo).
 let MNT=0,MNN=0,MNON=true,MNLV=2;const MNC={};try{MNON=localStorage.getItem('fnMente')!=='off';MNLV=MNON?+(localStorage.getItem('fnIni')||2):0}catch(e){}const MNSQ={};
 const MNK=new Set(['inf','mg','gra','coh','fra','med','rad','obs','ing','ce','tel']),MNF=new Set(['inf','mg','gra','coh','fra']);
-const MTXT={auxilia:['✚','da primeros auxilios a un compañero','auxilia'],tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],patrulla:['⌕','patrulla y explora por su cuenta','patrulla'],abast:['▣','va a reabastecerse con su escuadra','munición'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
+const MTXT={reacc:['⚠','reacciona al contacto: al suelo y responde al fuego','contacto'],auxilia:['✚','da primeros auxilios a un compañero','auxilia'],tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],patrulla:['⌕','patrulla y explora por su cuenta','patrulla'],abast:['▣','va a reabastecerse con su escuadra','munición'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
 const mR=()=>(Math.random()+Math.random())/2;
 function mPers(u){return u.mP||(u.mP={v:.65+mR()*.75,a:.55+mR()*.9,d:.65+mR()*.7})}
 function mBusy(u){return u.force>0||u.run>0||!!(u.bdy||u.bdW||u.route||u.fm||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL||u.rescue||u.ams||u.loot||u.itg||u.ambC||u.fl||u.demo||u.atk||u.guard||u.mm||u.cqbm||u.veh||u.inside||u.pmed||u.deploy||u.dodge)}
@@ -2412,7 +2412,7 @@ function mDo(u,a,Kn,w,P){
 // escuadras: si la escuadra perdió de vista al enemigo y está tranquila, va junta a revisar el último lugar donde lo vio y luego vuelve
 function mSquads(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
  for(const id in MNSQ)if(!G[id]&&id[0]!='k')delete MNSQ[id];for(const id in MNC)if(!G[id])delete MNC[id];
- for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}const s=m[0].s,c=cen(m);let st=MNSQ[id];
+ for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}try{mReact(m,id)}catch(e){}const s=m[0].s,c=cen(m);let st=MNSQ[id];
   const ext=m.some(u=>(st&&u.fm&&u.fm!==st.F)||u.route||u.guard||u.bld||u.hs!=null||u.hgo!=null||u.board||u.esc||u.atk||u.deploy);
   const avgT={x:m.reduce((a,u)=>a+u.tx,0)/m.length,y:m.reduce((a,u)=>a+u.ty,0)/m.length},avgA={x:m.reduce((a,u)=>a+mAnc(u).x,0)/m.length,y:m.reduce((a,u)=>a+mAnc(u).y,0)/m.length};
   const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99}),ctc=m.some(u=>u._tgC||u.inc||u.supd>0);
@@ -2468,6 +2468,14 @@ function mDig(u,Kn,age,P){if(!FXK.has(u.k)||u.hs!=null||u.veh||u.inside||u.carry
  if(u.fxP<1)return;u.fxP=0;const th=Kn||HQ[1-u.s],a=Math.atan2(th.y-u.y,th.x-u.x)+Math.PI/2,L=2.6,pts=[{x:u.x-Math.cos(a)*L,y:u.y-Math.sin(a)*L},{x:u.x+Math.cos(a)*L,y:u.y+Math.sin(a)*L}];
  if(pts.some(q=>!okPt(q)))return;TRN.push({s:u.s,x:u.x,y:u.y,id:++UID,pts,len:trLen(pts),fx:1});stampTr(pts);u.tx=u.x;u.ty=u.y;
  if(u.s===ME&&!(FXN>CLK)){FXN=CLK+60;note(u.s,`⛏ Tus soldados cavan pozos de tirador por su cuenta ${zona(u.s,u.x,u.y)} para cubrirse.`)}}
+// reacción al contacto durante una marcha: alto, cuerpo a tierra y fuego de respuesta unos segundos; después sigue con la orden a la carrera
+function mReact(m,id){if(!HUM(m[0].s)||!MNON||window.__noReact)return;const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99});
+ if(cn.rcE){if(CLK<cn.rcE)return;cn.rcE=0;for(const u of m){const r=u.rcR;if(!r)continue;u.rcR=null;if((u.mOrd??-99)>cn.rcS||u.hs!=null||u.veh||u.carry||u.cas)continue;u.tx=r.x;u.ty=r.y;u.p=null;u.prone=0;u.run=Math.max(u.run||0,2.5);u.force=Math.max(u.force||0,1)}return}
+ if(cn.rcT>CLK)return;const W=m.filter(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>10&&u.hs==null&&!u.veh&&!u.board&&!u.carry&&!u.cas&&!u.resup&&!u.bld&&!u.rescue);if(W.length<m.length*.5)return;
+ const hit=m.find(u=>(u.inc&&u.inc.t>1.5)||u.supd>0);if(!hit)return;const th=hit.inc||null;cn.rcT=CLK+30;cn.rcS=CLK;cn.rcE=CLK+R(3.5,5.5);
+ for(const u of W){u.rcR={x:u.tx,y:u.ty};u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.force=0;u.run=0;if(!inCov(u)&&!inTr(u)){const q=th&&coverFrom(u,th,10);if(q){u.cov=q;u.icov=1;u.covT=3}else u.prone=Math.max(u.prone||0,4)}
+  const w=WP[u.k];if(th&&w&&u.k!='med'&&u.am>w.n*2&&D(u,th)<w.r*1.05)u.sup={x:th.x+R(-6,6),y:th.y+R(-6,6),t:R(3,5),rf:1};mShow(u,'reacc')}
+ if(m[0].s===ME&&!(MNN>CLK)){MNN=CLK+20;const c=cen(m);note(ME,`⚠ ${(SQ[m[0].st]||{n:'Una escuadra'}).n} recibe fuego mientras avanza ${zona(ME,c.x,c.y)}: cuerpo a tierra, responde al fuego y luego sigue a la carrera.`,{x:c.x,y:c.y,t:6,T:6,c:'atk',l:'CONTACTO'})}}
 // primeros auxilios entre compañeros: si no hay un médico cerca, el compañero más cercano y libre venda al herido (torniquete/vendaje, 6 s)
 function mBuddy(m){for(const u of m)if(u.hp>K[u.k].hp*.9)u.bnd=0;
  for(const u of m){const b=u.bdy;if(!b)continue;const w=b.o;if(!U.includes(w)||w.hp<=0||w.inside||u.inc&&u.inc.t>2||u.supd>0||u.eng>0||D(u,w)>35){u.bdy=null;w&&(w.bdW=null);continue}
@@ -4520,6 +4528,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.4.0',a:['Reacción al contacto: si una escuadra que marcha por tu orden recibe fuego, se tira al suelo o busca cobertura cercana, responde al fuego unos segundos y después sigue con tu orden a la carrera'],q:[]},
  {v:'5.3.0',a:['Corregido: en equipos con tarjeta gráfica el suelo podía verse blanco','Rendimiento: las visiones nocturnas que se pisan se funden en una y el color del mapa se calcula una sola vez','IA enemiga que planifica: simula cada ataque por varias direcciones, elige el que más le conviene y aprende del resultado','Vehículos: guardan distancia, frenan en las curvas y adelantan por la izquierda al que va lento si no viene nadie de frente','Los helicópteros ya no se atraviesan','Grupos: barra lateral con salud, munición y estado, agregar unidades, formación en línea, columna o cuña y marcha al mismo ritmo','Alambre de púas dibujado: traza la línea y los ingenieros la tienden por tramos','Losa de los estacionamientos más grande, a todo el ancho de los dos','A la ambulancia se sube por los costados delanteros y por atrás'],q:[]},
  {v:'5.2.0',a:['CQB: si queda un enemigo en otra habitación, una pareja de los que ya están dentro sale de su puesto y la despeja (antes se quedaban en las ventanas y el enemigo seguía vivo)'],q:[]},
  {v:'5.1.0',a:['Red neuronal en las escuadras (bots y tus tropas): entrenada con 10.000 combates simulados, decide si flanquear, asaltar, concentrar el fuego o replegarse según la situación (fuerzas, munición, moral, supresión, distancia, cobertura, terreno, armas). En 2.000 combates de prueba sufrió un 39 % menos de daño que la IA anterior causando casi el mismo daño','Las escuadras siguen ajustando esa decisión con lo que les funciona en cada partida'],q:[]},
