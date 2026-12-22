@@ -322,6 +322,19 @@ img{-webkit-user-drag:none}
 /* 4.98.0: tarjetas sin cortes: caben enteras y el desplazamiento avanza de tarjeta en tarjeta */
 #nh,#mem,#ord{--nhw:clamp(240px,21vw,320px)!important}
 #nhTray>div{scroll-snap-type:x mandatory;scroll-padding-left:6px}#nhTray>div>button{scroll-snap-align:start}
+/* 5.7.3: teléfono en vertical: el panel de abajo ocupa todo el ancho y la selección y las órdenes van encima */
+@media(max-width:760px){
+#nhDock{left:0!important;right:0!important;transform:none!important;width:100vw!important}
+#nhChips{flex-wrap:wrap;height:auto!important;gap:3px!important}#nhChips>*{height:28px;flex:1 1 auto}
+#nhBox{clip-path:none!important}#nhTabs{overflow-x:auto;padding:3px 3px 0!important}#nhTabs>button{flex:0 0 auto!important;min-width:64px}#nhTabs>button::before{display:none}
+#nhTray{height:112px!important}
+#nh,#mem,#ord{--nhw:50vw!important}
+#nhL,#nhR{display:none}
+#mem{bottom:var(--nhDockH,230px)!important;height:118px!important;background:rgba(9,14,11,.82)!important;clip-path:none!important;padding-top:6px!important}
+#ord{bottom:var(--nhDockH,230px)!important;min-height:0!important;max-height:40vh!important;clip-path:none!important}
+#nhClk{left:6px;right:6px!important;top:6px!important;height:44px!important;clip-path:none!important;overflow-x:auto}#nhClk .c{padding:0 7px!important;flex:1 1 auto}#nhClk .c b{font-size:15px!important}#nhClk .c b.s{font-size:12px!important}#nhClk .nhLbl{font-size:8px;letter-spacing:.08em}#nhClk #mnu{width:44px;flex:none}
+#feed{top:58px!important;right:6px!important;width:min(270px,70vw)!important}
+}
 </style>
 </head><body>
 <style>#boot,#mload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 40%,#1c2b1d 0%,#0d140f 60%,#070b08 100%);color:#dfe8d8;font-family:Barlow,system-ui,sans-serif;transition:opacity .6s}#boot.x,#mload.x{opacity:0;pointer-events:none}#boot::before,#mload::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(111,207,106,.035) 0 1px,transparent 1px 4px);pointer-events:none}.bTit{font-size:46px;font-weight:800;letter-spacing:.18em;color:#e9f3e3;text-shadow:0 0 18px rgba(111,207,106,.35)}.bSub{font-size:13px;letter-spacing:.35em;color:#8fbf86;margin-top:-10px}.bBar{width:min(420px,70vw);height:8px;border:1px solid #2f5534;background:rgba(0,0,0,.4);border-radius:2px;overflow:hidden}.bBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d8b3a,#6fcf6a);box-shadow:0 0 10px #6fcf6a;transition:width .3s}.bSt{font-size:12px;color:#9fb79a;letter-spacing:.08em;min-height:15px}.bTip{max-width:min(560px,80vw);text-align:center;font-size:14px;line-height:1.45;color:#cfdcc9;min-height:42px;border-top:1px solid #2f5534;padding-top:12px;margin-top:6px}.bTip b{color:#ffca28}.bRad{position:relative;width:84px;height:84px}.bRad::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(rgba(111,207,106,.45),transparent 25%);animation:bSpin 2s linear infinite;mask:radial-gradient(circle,transparent 46%,#000 47%)}@keyframes bSpin{to{transform:rotate(1turn)}}.bVer{position:absolute;bottom:12px;right:16px;font-size:11px;color:#5f7f5a;letter-spacing:.1em}</style>
@@ -354,7 +367,7 @@ img{-webkit-user-drag:none}
 <script>
 // 5.7.2: rescate. Va aparte del juego: si el juego falla al arrancar, sus botones quedan muertos, pero este bloque sigue buscando una versión corregida y la aplica.
 addEventListener('load',()=>{if(window.__fnOk)return;
- const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='([\d.]+)'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
+ const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='5.7.3'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
  const box=document.createElement('div'),tx=document.createElement('div'),b=document.createElement('button');box.id='fnRescate';
  box.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10001;max-width:560px;padding:14px 18px;background:#0d140f;border:1px solid #e6c84a;color:#f0ead0;font:15px/1.4 Barlow,system-ui,sans-serif;text-align:center';
  b.style.cssText='margin-top:10px;padding:8px 14px;cursor:pointer';b.textContent='Buscar actualización';box.append(tx,b);document.body.append(box);
@@ -4565,6 +4578,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.7.3',a:['HUD en el teléfono en vertical: el panel de compra ocupa todo el ancho abajo, la selección y las órdenes van justo encima y el reloj cabe arriba (antes el HUD desaparecía en pantallas angostas)'],q:['HUD invisible en teléfonos en vertical']},
  {v:'5.7.2',a:['Si el juego falla al arrancar, ahora busca e instala solo la versión corregida, sin depender de los botones del menú'],q:[]},
  {v:'5.7.1',a:['Corregido: no aparecían las novedades, no funcionaba «Buscar actualizaciones» y el menú de la partida no abría ni dejaba salir'],q:[]},
  {v:'5.7.0',a:['Con iniciativa alta, tus escuadras superadas o inmovilizadas también pueden pedir fuego a un mortero tuyo que esté libre (sin blanco y sin órdenes tuyas en los últimos 40 s), aunque no esté en modo automático. El mortero dispara unos 25 s y queda libre otra vez. En 40 combates iguales, la escuadra causa más del doble de daño (300 contra 130).']},
@@ -4914,7 +4928,7 @@ var NHMAP=false,NHB=160;
  const two=x=>String(x).padStart(2,'0'),mmss=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+two(x%60)};
  // reloj del día: el ciclo de DAYC s equivale a 24 h; el atardecer (c=900) son las 19:00
  const hora=c=>{const h=(9+c/(DAYC/24))%24;return two(Math.floor(h))+':'+two(Math.floor((h%1)*60))};
- const dock=$('nhDock');let NHCW=-1;
+ const dock=$('nhDock');let NHCW=-1,NHBV=-1;
  setInterval(()=>{const on=!!started&&$('lobby').hidden;if(nh.hidden===on)nh.hidden=!on;if(!on)return;
   const t=Math.floor(GT),c=t%DAYC;setT('nhHora',hora(c));setT('nhGT',(t>=3600?Math.floor(t/3600)+':':'')+two(Math.floor(t/60)%60)+':'+two(t%60));
   if(c<900){setT('nhAtL','Atardecer');setT('nhAt','19:00 · en '+mmss(900-c))}else if(c<1080){setT('nhAtL','Anochece');setT('nhAt','21:00 · en '+mmss(1080-c))}else if(c<1980){setT('nhAtL','Amanecer');setT('nhAt','07:00 · en '+mmss(1980-c))}else{setT('nhAtL','Día pleno');setT('nhAt','09:00 · en '+mmss(DAYC-c))}
@@ -4924,7 +4938,7 @@ var NHMAP=false,NHB=160;
   if(us.length==1){const u=us[0];T=isV(u)?(VC_[u.k]||'Vehículo'):'Tropa · '+(NM[u.k]||u.k);if(u.sq&&!isV(u))sq=U.some(o=>o!==u&&o.s==ME&&o.sq==u.sq&&o.hp>0&&!o.inside)}
   else if(us.length>1){const g=new Set(us.map(u=>u.sq||0));T=(g.size==1&&!g.has(0)?'Escuadrón':'Selección')+' · '+us.length+(us.length==1?' tropa':' tropas')}
   setT('nhSelT',T);const sb=$('nhSqB');if(sb.hidden===sq)sb.hidden=!sq;
-  const r=dock.getBoundingClientRect();NHB=Math.max(0,innerHeight-r.top);const cw=$('nhClk').offsetWidth;if(cw!==NHCW){NHCW=cw;$('nhTools').style.right=(cw+16)+'px'}},200);
+  const r=dock.getBoundingClientRect();NHB=Math.max(0,innerHeight-r.top);if(NHB!==NHBV){NHBV=NHB;document.documentElement.style.setProperty('--nhDockH',NHB+'px')}const cw=$('nhClk').offsetWidth;if(cw!==NHCW){NHCW=cw;$('nhTools').style.right=(cw+16)+'px'}},200);
 })();
 try{baseLay()}catch(e){console.warn(e)}
 // ===== 4.95.0: HUD más militar: imagen de cada unidad en sus tarjetas =====
