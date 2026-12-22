@@ -367,7 +367,7 @@ img{-webkit-user-drag:none}
 <script>
 // 5.7.2: rescate. Va aparte del juego: si el juego falla al arrancar, sus botones quedan muertos, pero este bloque sigue buscando una versión corregida y la aplica.
 addEventListener('load',()=>{if(window.__fnOk)return;
- const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='5.9.0'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
+ const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='5.10.0'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
  const box=document.createElement('div'),tx=document.createElement('div'),b=document.createElement('button');box.id='fnRescate';
  box.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10001;max-width:560px;padding:14px 18px;background:#0d140f;border:1px solid #e6c84a;color:#f0ead0;font:15px/1.4 Barlow,system-ui,sans-serif;text-align:center';
  b.style.cssText='margin-top:10px;padding:8px 14px;cursor:pointer';b.textContent='Buscar actualización';box.append(tx,b);document.body.append(box);
@@ -1034,7 +1034,7 @@ function thrCast(o,s,T){{
    const ci=((y/TC)|0)*TWc+((x/TC)|0);if(TMARK[ci]===st)continue;TMARK[ci]=st;T[ci]+=wt*att*(1-.55*d/r)}}}}
 const TCV=document.createElement('canvas');TCV.width=TWc;TCV.height=THc;
 function paintThreat(){const x=TCV.getContext('2d'),im=x.createImageData(TWc,THc),T=THR[ME];for(let i=0;i<T.length;i++){const v=Math.min(1,T[i]/2.5);im.data[i*4]=235;im.data[i*4+1]=Math.round(80-50*v);im.data[i*4+2]=40;im.data[i*4+3]=v>0.03?Math.round(40+120*v):0}x.putImageData(im,0,0)}
-const okSeg=(a,b,pc)=>{const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(L/(CW*.25))),st=L/n/CW;let t=0;for(let i=1;i<=n;i++){const X=a.x+(b.x-a.x)*i/n,Y=a.y+(b.y-a.y)*i/n,c=cat(X,Y);if(c>=99)return 0;let m=1;if(PS>=0){const tw=thW(),j=Math.max(0,Math.min(NH-1,nr(Y)))*NW+Math.max(0,Math.min(NW-1,nc(X))),q=FC[j];m=1+tw*Math.min(4,THR[PS][q]+LDZ[PS][q]*1.5)}t+=c*st*m}return t<=pc*1.05+1.5};
+const okSeg=(a,b,pc)=>{const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(L/(CW*.25))),st=L/n/CW;let t=0;for(let i=1;i<=n;i++){const X=a.x+(b.x-a.x)*i/n,Y=a.y+(b.y-a.y)*i/n,c=cat(X,Y);if(c>=99)return 0;let m=1;if(PS>=0){const tw=thW(),j=Math.max(0,Math.min(NH-1,nr(Y)))*NW+Math.max(0,Math.min(NW-1,nc(X))),q=FC[j];m=1+tw*Math.min(4,THR[PS][q]+LDZ[PS][q]*1.5)+(CVW?CVW*OPN[q]:0)}t+=c*st*m}return t<=pc*1.05+1.5};
 const nb_=(x,y)=>x<0||y<0||x>=W||y>=H||nav[nr(y)*NW+nc(x)];
 const blk=(u,x,y)=>u.k!='drn'&&nb_(x,y);
 const SPD=.235;
@@ -1055,7 +1055,13 @@ function uPath(u){const T={x:u.tx,y:u.ty};if(isV(u)||u.k=='drn')return findPath(
  if(Ht&&Ht.doors.length){const dr=hsDoor(Ht,st);return out.concat(findPath(st.x,st.y,dr.x,dr.y),[{x:dr.x,y:dr.y}],hPts(Ht,[dr.din,...hsRoute(Ht,dr.din,T),T]))}
  return out.concat(findPath(st.x,st.y,T.x,T.y))}
 const AHF=[],AHI=[];
-function findPath(x0,y0,x1,y1){
+// marchas largas a pie de la IA enemiga (tus tropas siguen tu ruta de siempre): el terreno abierto (lejos de árboles, casas y rocas) cuesta más, así la ruta va por los bordes con cobertura
+// el mapa de terreno abierto se calcula una vez, de a pocas filas por paso (~1 ms) para no dar tirones; hasta que está listo se usan las rutas normales
+let OPN=null,CVW=0,OPR=0;const OPC=new Uint8Array(TWc*THc);
+function opnStep(){const t0=performance.now();while(OPR<THc){const r=OPR++;for(let c=0;c<TWc;c++){let k=0;for(let a=0;a<3&&k<2;a++)for(let b=0;b<3&&k<2;b++){const p={x:Math.min(W-1,(c+(a+.5)/3)*TC),y:Math.min(H-1,(r+(b+.5)/3)*TC)};if(ter(p)==1||nearH(p)||rockCov(p)||treesNear(p.x,p.y,4).length)k++}OPC[r*TWc+c]=k>1?1:0}if(performance.now()-t0>1)return}
+ const G=new Float32Array(TWc*THc);for(let r=0;r<THc;r++)for(let c=0;c<TWc;c++){let d=3;for(let y=Math.max(0,r-2);y<=Math.min(THc-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(TWc-1,c+2);x++)if(OPC[y*TWc+x])d=Math.min(d,Math.max(Math.abs(x-c),Math.abs(y-r)));G[r*TWc+c]=d/3}OPN=G}
+function findPath(x0,y0,x1,y1){CVW=0;if(!PV&&PS>=0&&!HUM(PS)&&OPN&&Math.hypot(x1-x0,y1-y0)>120){CVW=window.__CVW??3}try{return findPath_(x0,y0,x1,y1)}finally{CVW=0}}
+function findPath_(x0,y0,x1,y1){
  const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return[];
  const si=s0[1]*NW+s0[0],gi=g0[1]*NW+g0[0],gx=g0[0],gy=g0[1];sver++;
  // trayecto corto y despejado: en línea recta, sin buscar
@@ -1068,7 +1074,7 @@ function findPath(x0,y0,x1,y1){
   const cx=i%NW,cy=(i/NW)|0;{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]||(VBK&&VBK[j]))continue;
    if(dx&&dy&&(nav[cy*NW+x]||nav[y*NW+cx]))continue;
-   const ng=sg[i]+(dx&&dy?1.414:1)*(VC?VC[j]+(NAVD?NDP[NAVD[j]]:0):(cst[i]+cst[j])/2*(tw?1+tw*Math.min(4,TT[FC[j]]+LDZ[PS][FC[j]]*1.5)*(TRG[j]?.25:1):1));if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.delete(j);push(ng+hf(x,y),j)}}
+   const ng=sg[i]+(dx&&dy?1.414:1)*(VC?VC[j]+(NAVD?NDP[NAVD[j]]:0):(cst[i]+cst[j])/2*(tw?1+tw*Math.min(4,TT[FC[j]]+LDZ[PS][FC[j]]*1.5)*(TRG[j]?.25:1)+(CVW?CVW*OPN[FC[j]]:0):1));if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.delete(j);push(ng+hf(x,y),j)}}
   if(PT){const pl=PT.get(i);if(pl)for(const pp of pl){const j=pp.j;if(cl[j]==sver)continue;const ng=sg[i]+pp.c;if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.set(j,pp);push(ng+hf(j%NW,(j/NW)|0),j)}}}}
  if(!found&&bI==si)return[];const gE=found?gi:bI;
  const idx=[];for(let i=gE;i!=-1;i=sp_[i])idx.push(i);idx.reverse();
@@ -2880,7 +2886,7 @@ const USTP=new Int32Array(UGW*UGH);let USTN=0;
 function uSeg(ax,ay,bx,by,pad,f){if(!UGOK)return uScan((ax+bx)/2,(ay+by)/2,Math.hypot(bx-ax,by-ay)/2+pad,f);USTN++;const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/8));
  for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n,c0=Math.max(0,((x-pad-4)/UGS)|0),c1=Math.min(UGW-1,((x+pad+4)/UGS)|0),r0=Math.max(0,((y-pad-4)/UGS)|0),r1=Math.min(UGH-1,((y+pad+4)/UGS)|0);
   for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){const j=cy*UGW+cx;if(USTP[j]===USTN)continue;USTP[j]=USTN;const a=UGC[j];if(a)for(let k=0;k<a.length;k++)if(f(a[k]))return a[k]}}return null}
-function step(dt){LODF=Math.min(2.2,Math.max(1,U.length/260));ugBuild();UGOK=true;try{step_(dt)}finally{UGOK=false}}
+function step(dt){LODF=Math.min(2.2,Math.max(1,U.length/260));ugBuild();if(!OPN&&!HUM(1))opnStep();UGOK=true;try{step_(dt)}finally{UGOK=false}}
 function step_(dt){
  try{aasTick(dt);escTick(dt)}catch(e){}
  try{houseTick(dt)}catch(e){}
@@ -4583,6 +4589,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.10.0',a:['La infantería enemiga ya no cruza el campo abierto en línea recta: en marchas largas va pegada a árboles, casas y rocas. Tus tropas siguen las rutas de siempre'],q:[]},
  {v:'5.9.0',a:['Rendimiento: el cálculo de las tropas (movimiento, puntería e IA) tarda alrededor de un 40 % menos en batallas grandes, sin quitar nada del juego'],q:[]},
  {v:'5.8.0',a:['Fuego de cobertura para el médico: mientras el médico va a recoger a un herido con enemigos a la vista, los compañeros cercanos suprimen al tirador más próximo al herido. En 200 combates iguales, la escuadra tiene un 25 % menos de bajas, el médico sobrevive más (72 % contra 64 %) y recoge algo más de heridos.'],q:[]},
  {v:'5.7.3',a:['HUD en el teléfono en vertical: el panel de compra ocupa todo el ancho abajo, la selección y las órdenes van justo encima y el reloj cabe arriba (antes el HUD desaparecía en pantallas angostas)'],q:['HUD invisible en teléfonos en vertical']},
