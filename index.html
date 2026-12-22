@@ -292,6 +292,31 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 body input,body textarea{-webkit-user-select:text;user-select:text}
 #lobCode,#lob4Code{-webkit-user-select:all!important;user-select:all!important}
 img{-webkit-user-drag:none}
+/* 4.95.0: HUD menos cuadrado y más militar */
+#nhTabs{gap:3px;padding:4px 6px 0;border-bottom:1px solid rgba(230,200,74,.35)!important;box-sizing:border-box}
+#nhTabs>button{border-right:0!important;background:rgba(255,255,255,.035)!important;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%);padding:0 10px!important}
+#nhTabs>button.on{background:linear-gradient(180deg,rgba(230,200,74,.28),rgba(230,200,74,.1))!important}
+#nhTabs>button::before{left:12px!important}
+.nhLf{display:none!important}.nhSh{display:inline!important}
+#nhBox{clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%,0 18px)!important}
+.nhC{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%,0 7px)!important}
+#nhL,#mem{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)!important}
+#nhR,#ord{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px)!important}
+#nhClk{clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px),0 14px)!important}
+#ord button{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+#mem .m{clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+#nhTray{height:140px!important}
+#nhTray>div>button{flex-basis:200px!important;width:200px!important;padding:0 0 7px!important}
+#nhTray>div>button:not([data-q]):not([data-v]){padding:8px 10px!important}
+.nhTx{display:block;padding:0 9px}
+.nhTx small{display:-webkit-box!important}
+.nhPic{display:block;position:relative;height:40px;margin:0 0 5px;border-bottom:1px solid rgba(230,200,74,.3);overflow:hidden;flex:none}
+.nhPic img{display:block;width:100%;height:100%;object-fit:cover}
+.nhPic svg.nato{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:33px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#nhTray>div>button small{-webkit-line-clamp:2!important}
+#nhChips>*{flex-shrink:1;min-width:0;overflow:hidden}#nhChips .nhC{padding:0 7px!important;gap:5px!important}
+@media(max-width:1500px){#nhRate{display:none!important}}
+@media(max-width:1100px){#nhTray{height:118px!important}#nhTray>div>button{flex-basis:150px!important;width:150px!important}.nhPic{height:30px}}
 </style>
 </head><body>
 <style>#boot,#mload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 40%,#1c2b1d 0%,#0d140f 60%,#070b08 100%);color:#dfe8d8;font-family:Barlow,system-ui,sans-serif;transition:opacity .6s}#boot.x,#mload.x{opacity:0;pointer-events:none}#boot::before,#mload::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(111,207,106,.035) 0 1px,transparent 1px 4px);pointer-events:none}.bTit{font-size:46px;font-weight:800;letter-spacing:.18em;color:#e9f3e3;text-shadow:0 0 18px rgba(111,207,106,.35)}.bSub{font-size:13px;letter-spacing:.35em;color:#8fbf86;margin-top:-10px}.bBar{width:min(420px,70vw);height:8px;border:1px solid #2f5534;background:rgba(0,0,0,.4);border-radius:2px;overflow:hidden}.bBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d8b3a,#6fcf6a);box-shadow:0 0 10px #6fcf6a;transition:width .3s}.bSt{font-size:12px;color:#9fb79a;letter-spacing:.08em;min-height:15px}.bTip{max-width:min(560px,80vw);text-align:center;font-size:14px;line-height:1.45;color:#cfdcc9;min-height:42px;border-top:1px solid #2f5534;padding-top:12px;margin-top:6px}.bTip b{color:#ffca28}.bRad{position:relative;width:84px;height:84px}.bRad::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(rgba(111,207,106,.45),transparent 25%);animation:bSpin 2s linear infinite;mask:radial-gradient(circle,transparent 46%,#000 47%)}@keyframes bSpin{to{transform:rotate(1turn)}}.bVer{position:absolute;bottom:12px;right:16px;font-size:11px;color:#5f7f5a;letter-spacing:.1em}</style>
@@ -350,7 +375,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.94.0';
+const GAMEVER='4.95.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4380,6 +4405,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.95.0',a:['HUD con aspecto más militar y menos cuadrado: esquinas cortadas en paneles, pestañas, contadores, tarjetas y botones de órdenes; pestañas en forma de carpeta','Nombres cortos en las pestañas (Tropas, Drones, Ingeniería, Logística, Mejoras, Avisos, Aprende) y en los contadores, para que se lean completos','Cada tarjeta de compra muestra una imagen de la unidad: la escuadra con sus soldados o el vehículo, junto a su símbolo militar OTAN'],q:['Nombres largos que no cabían en las pestañas']},
  {v:'4.94.0',a:['Botones ⏮ y ⏭ junto al minimapa para cambiar la canción que ya suena en tu PC (Spotify, YouTube u otro reproductor), sin iniciar sesión. Necesita el programa 2.15.0 o posterior'],q:['Inicio de sesión de Spotify, búsqueda, listas y reproductor dentro del juego']},
  {v:'4.93.0',a:['Más iniciativa propia: una escuadra quieta y sin órdenes sale sola a patrullar lo que no se ha explorado (hasta 130 m) y vuelve a su puesto; si hace contacto en la patrulla, se cubre y pelea','Una escuadra con poca munición va por su cuenta a reabastecerse al punto o polvorín más cercano y luego vuelve','Tus escuadras revisan más seguido dónde vieron al enemigo y pueden alejarse más de su puesto para asaltar','Tus tropas recuerdan entre partidas qué maniobras les dieron mejor resultado (como ya hacían los bots enemigos)','Iniciativa de los soldados en Pausa: desactivada, normal o alta (alta por defecto)'],q:[]},
  {v:'4.92.0',a:['Disparos más realistas: onda de presión seca de la boca, golpe grave del gas, rebote en el suelo, ruido del cerrojo y de la vaina, y cola que rueda con ecos de árboles y casas; de lejos se oyen como un estampido sordo con eco','Más variantes de cada arma para que una ráfaga no suene repetida'],q:[]},
@@ -4683,13 +4709,13 @@ var NHMAP=false,NHB=160;
 <div class="nhP" id="nhR"><span class="nhLbl" style="color:#9fc0ff">Órdenes</span><div class="nhE">Selecciona tropas o vehículos para darles órdenes.</div></div>
 <div class="nhP" id="nhDock"><div id="nhChips">
 <span class="nhC" style="--cc:#9ccc3c"><small>Tropas</small><span id="nhTr">0</span></span>
-<span class="nhC" style="--cc:#a874d6"><small>Suministros</small><span id="nhSup">0</span><em id="nhRate"></em></span>
+<span class="nhC" style="--cc:#a874d6" title="Suministros"><small>Sumin.</small><span id="nhSup">0</span><em id="nhRate"></em></span>
 <span class="nhC" style="--cc:#6fcf6a" title="Dinero que tus soldados recuperan de los caídos"><small>Dinero</small><span id="nhCash">$0</span></span>
 <button class="nhC" id="nhMapB" title="Abrir la tableta táctica con el minimapa">▤ Minimapa</button>
 <button class="nhC" id="nhBase" title="Llevar la cámara a tu base principal">⌂ Base</button>
 <span class="nhC" id="nhMus"><button data-c="prev" title="Canción anterior">⏮</button><b>♪</b><button data-c="next" title="Canción siguiente">⏭</button></span>
-<span class="nhC" style="--cc:#a874d6"><small>Construcción</small><span id="nhCs">0</span></span>
-<span class="nhC" style="--cc:#e48fb4"><small>Vehículos</small><span id="nhVh">0</span></span>
+<span class="nhC" style="--cc:#a874d6" title="Suministros de construcción"><small>Constr.</small><span id="nhCs">0</span></span>
+<span class="nhC" style="--cc:#e48fb4" title="Vehículos"><small>Vehíc.</small><span id="nhVh">0</span></span>
 </div><div id="nhBox"><div id="nhTabs"></div><div id="nhTray"></div></div></div>`;
  body.appendChild(nh);
  // mover lo que ya existe del juego a su nueva zona
@@ -4725,4 +4751,25 @@ var NHMAP=false,NHB=160;
   const r=dock.getBoundingClientRect();NHB=Math.max(0,innerHeight-r.top);const cw=$('nhClk').offsetWidth;if(cw!==NHCW){NHCW=cw;$('nhTools').style.right=(cw+16)+'px'}},200);
 })();
 try{baseLay()}catch(e){console.warn(e)}
+// ===== 4.95.0: HUD más militar: imagen de cada unidad en sus tarjetas =====
+(function(){
+ const PC={},VK={tec:'tec0',trk:'trk0',ifv:'ifv0',hmv:'hmv0',moto:'moto0',amb:'amb',heli:'heli',h2:'h2',ha:'ha',hvy:'hvy',sar:'tecg'};
+ const VI={};function vImg(k){const key=VK[k]||(S3D[k+'0']?k+'0':k);if(!S3D[key])return null;if(!VI[key]){const im=new Image();im.src=S3D[key].u;VI[key]=im}return VI[key].complete&&VI[key].naturalWidth?VI[key]:null}
+ function bg(x,w,h){const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#26301f');gr.addColorStop(1,'#151b12');x.fillStyle=gr;x.fillRect(0,0,w,h);x.strokeStyle='rgba(200,220,170,.07)';x.lineWidth=1;for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,h);x.stroke()}for(let j=0;j<h;j+=16){x.beginPath();x.moveTo(0,j+.5);x.lineTo(w,j+.5);x.stroke()}}
+ // devuelve la imagen (dataURL) o null si los dibujos aún no cargan
+ function pic(id,ms,veh){if(PC[id])return PC[id];const W=400,H=80,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');bg(x,W,H);x.imageSmoothingQuality='high';
+  if(veh){const im=vImg(veh);if(!im)return null;const iw=im.naturalWidth,ih=im.naturalHeight,r=iw>=ih,s=Math.min((W-150)/(r?iw:ih),(H-6)/(r?ih:iw));x.save();x.translate(W/2+20,H/2);if(!r)x.rotate(-Math.PI/2);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=6;x.shadowOffsetY=3;x.drawImage(im,-iw*s/2,-ih*s/2,iw*s,ih*s);x.restore()}
+  else{if(!SOLR)return null;const fw=SOLD.fw,n=ms.length,sz=118,step=Math.min(38,(W-110)/Math.max(1,n));const x0=W/2+20-step*(n-1)/2;
+   ms.forEach((k,i)=>{const im=SOLI.a[SOLV(k)]||SOLI.a.rif;if(!im)return;x.save();x.translate(x0+i*step,H/2+(i%2?5:-5));x.rotate(-Math.PI/2);x.drawImage(im,0,0,fw,fw,-sz/2,-sz/2,sz,sz);x.restore()})}
+  return PC[id]=c.toDataURL('image/png')}
+ const SYM={uav:'uav',fpv:'fpv',fp6:'fpv',aa:'sam',tel:'tel',ci:'ing',con:'ce',mor:'mor',inf:'inf',at:'coh',mgt:'mg',fra:'fra',med:'med',ing:'ing'};
+ function deco(){let todo=0;for(const b of document.querySelectorAll('#nhTray>div>button[data-q],#nhTray>div>button[data-v]')){if(b.querySelector('.nhPic'))continue;
+   const q=b.dataset.q,v=b.dataset.v;let src=null,kind='inf';
+   if(v){src=pic('v'+v,null,v);kind=v}else if(SQ[q]){const ms=SQ[q].m;src=pic('q'+q,ms);kind=SYM[q]||(typeof mmKind=='function'?mmKind(ms.map(k=>({k}))):ms[0])}
+   if(!src){todo++;continue}
+   const sp=document.createElement('span');sp.className='nhPic';sp.innerHTML=`<img src="${src}" alt="" draggable="false">`+(typeof natoSym=='function'?natoSym(kind):'');const tx=document.createElement('span');tx.className='nhTx';while(b.firstChild)tx.appendChild(b.firstChild);b.appendChild(sp);b.appendChild(tx)}
+  return todo}
+ let tries=0;const iv=setInterval(()=>{if(!deco()||++tries>120)clearInterval(iv)},500);
+ try{new MutationObserver(()=>{if(!deco())return}).observe($('nhTray'),{childList:true,subtree:true})}catch(e){}
+})();
 </script></body></html>
