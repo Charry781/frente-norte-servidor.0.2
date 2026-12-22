@@ -17,6 +17,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest }));
   }
+  // identificador público de la app de Spotify (no es una contraseña); se configura con la variable SPOTIFY_CLIENT_ID
+  if (url === '/spotify') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+    return res.end(JSON.stringify({ id: /^[a-f0-9]{32}$/i.test(process.env.SPOTIFY_CLIENT_ID || '') ? process.env.SPOTIFY_CLIENT_ID : null }));
+  }
   if (url === '/version') {
     return fs.readFile(path.join(GAMEDIR(), 'index.html'), 'utf8', (err, txt) => {
       const m = !err && /GAMEVER\s*=\s*'([\d.]+)'/.exec(txt || '');
