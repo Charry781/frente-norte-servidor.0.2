@@ -378,7 +378,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.1.0';
+const GAMEVER='5.2.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1736,7 +1736,7 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
      const mate=E.length<2||U.some(m=>m!==u&&m.s==u.s&&m.hs===H.i&&D(m,u)<6);
      if(qd>1.9||u._dpt&&CLK>u._dpt){if(u._dpt&&qd<.6)u._dpt=0;if(!uScan(u.x,u.y,1.4,m=>m!==u&&m.hs===u.hs&&m.s==u.s&&m.id<u.id&&Math.hypot(m.x-u.x,m.y-u.y)<1.3))go(q,sp*.85)}
      else if(!u._dpt){u._dpt=CLK+R(.35,.7)+(mate?0:R(.5,1));if(rt.length&&(u.gn??0)>0&&!(H._hg>CLK)&&!U.some(m=>m.s==u.s&&m.hs===H.i&&hsRoom(H,m)==hsRoom(H,o))&&Math.random()<.6){H._hg=CLK+6;u.gn--;throwGren(u,o.x+R(-.8,.8),o.y+R(-.8,.8),{sp:4,dmg:[40,85]});u._dpt=CLK+2.3}}
-     u.ang=Math.atan2(q.y-u.y,q.x-u.x)}else u.ang=Math.atan2(q.y-u.y,q.x-u.x)}
+     u.ang=Math.atan2(q.y-u.y,q.x-u.x)}else{u.ang=Math.atan2(q.y-u.y,q.x-u.x);if(CLK-u._cqIn>3&&!hsHurt(u)&&(!(AMX(u)>0)||u.am>0)&&U.filter(m=>m.s==u.s&&m.hs===H.i&&m.sl===-1&&m.hp>0).length<2){const s0=H.slots[u.sl];if(s0&&s0.id==u.id)s0.id=null;u.sl=-1;u._dpt=0;if(u.s==ME&&!(HSN['r'+H.i]>CLK)){HSN['r'+H.i]=CLK+15;note(u.s,'🚪 Queda un enemigo en otra habitación: una pareja sale de su puesto y la despeja.')}}}}
    else{u._dpt=0;u.eng=2.5;u.ang=Math.atan2(o.y-u.y,o.x-u.x);if(u.sl===-1&&dd>3&&u.cd>.25&&!(u.rl>0)){const a=u.ang+(u.id%2?1:-1)*.7,q={x:u.x+Math.cos(a),y:u.y+Math.sin(a)};if(hsRoom(H,q)==hsRoom(H,u)&&hsIn(H,q,-1))go(q,sp*.5)}const ww=w&&w.sp&&WP.pis?WP.pis:w;if(ww&&u.am>0&&u.cd<=0){fire(u,o,ww);u.rev=CLK+2.5}} // dentro no se usan cohetes: pistola
    u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.cov=null;u.duck=0;return true}
   if(u.sl===-1){const j=H.slots.findIndex(q=>slotFree(H,q));if(j<0){leaveHouse(u);return false}H.slots[j].id=u.id;u.sl=j;if(u.s==ME&&!(HSN['c'+H.i]>CLK)){HSN['c'+H.i]=CLK+10;note(u.s,'🏠 Casa despejada: tus tropas la ocupan.')}}}
@@ -4446,6 +4446,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.2.0',a:['CQB: si queda un enemigo en otra habitación, una pareja de los que ya están dentro sale de su puesto y la despeja (antes se quedaban en las ventanas y el enemigo seguía vivo)'],q:[]},
  {v:'5.1.0',a:['Red neuronal en las escuadras (bots y tus tropas): entrenada con 10.000 combates simulados, decide si flanquear, asaltar, concentrar el fuego o replegarse según la situación (fuerzas, munición, moral, supresión, distancia, cobertura, terreno, armas). En 2.000 combates de prueba sufrió un 39 % menos de daño que la IA anterior causando casi el mismo daño','Las escuadras siguen ajustando esa decisión con lo que les funciona en cada partida'],q:[]},
  {v:'5.0.2',a:['HUD: la rueda del ratón y el trackpad sobre las tarjetas de compra avanzan una tarjeta entera por gesto, hacia los dos lados, también deslizando de lado en el trackpad'],q:['Tarjetas que no se movían o rebotaban al usar la rueda o el trackpad']},
  {v:'5.0.1',a:['Visión nocturna más realista: el visor ve en un cono de 60° hacia donde mira el soldado y alcanza 60 m más que a simple vista de noche (antes veía casi como de día)'],q:[]},
