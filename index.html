@@ -468,7 +468,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.26.0';
+const GAMEVER='5.27.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1499,7 +1499,7 @@ function sqCallAir(m,id,at){const s=m[0].s;if(!HUM(s)||TUT)return;const cn=MNC[i
  const u=L.find(u=>u.k=='ha'||!T.o||T.o.k!='ifv');if(!u){no('el helicóptero pesado no puede con un blindado');return}
  if(!caGo(u,T,{sq:id,n:0,t0:CLK}))return;cn.caT=CLK+90;
  note(s,`🚨 ${qn} pide apoyo aéreo ${z}: el ${VC_[u.k].toLowerCase()} despega contra ${T.o?'un '+(VC_[T.o.k]||'vehículo').toLowerCase().replace(/ \(.*/,'')+' enemigo':T.n>1?T.n+' enemigos':'el enemigo'}.`,ping);return true}
-let EVT=0;function evTick(dt){for(const u of U)if(!u.inside){if(u.ev&&isH(u))evStep(u,dt);else if(u.xv)xvStep(u,dt)}if((EVT-=dt)>0)return;EVT=2;try{h2Tick()}catch(e){console.warn(e)}for(const s of[0,1])if(HUM(s))askEvac(s)}
+let EVT=0;function evTick(dt){for(const u of U)if(!u.inside){if(u.ev&&isH(u))evStep(u,dt);else if(u.xv)xvStep(u,dt)}if((EVT-=dt)>0)return;EVT=2;try{h2Tick()}catch(e){console.warn(e)}try{sqMerge()}catch(e){console.warn(e)}for(const s of[0,1])if(HUM(s))askEvac(s)}
 // ===== 4.77.0: helicóptero pequeño autónomo: junta a los soldados que quedaron solos con su escuadra =====
 // el helicóptero solo reagrupa a más de 600 m; más cerca, el soldado vuelve a pie
 const HRG=600/(5000/2400),h2On=s=>U.some(h=>h.s==s&&h.k=='h2'&&h.hp>0&&!h.auOff&&!h.emg);
@@ -1514,6 +1514,17 @@ function straggs(s){const G=new Map(),out=[];for(const o of U){if(o.s!=s||!o.sq|
   const M=m.filter(q=>q!==o&&!q.inside&&!q.veh);if(!M.length)continue;let b=null,bn=-1;for(const q of M){const n=M.filter(w=>D(w,q)<70).length;if(n>bn){bn=n;b=q}}if(bn==1&&M.length==1&&o.id<b.id)continue;const L=M.filter(w=>D(w,b)<70),c=cen(L);if(D(o,c)<100)continue;
   if((o.mOrd||0)>Math.max(...L.map(q=>q.mOrd||0))+1&&!o.rejoin)continue;if(o.guard&&!L.some(q=>q.guard&&D(q.guard,o.guard)<60))continue;out.push({o,t:'sq',dst:c})}
  return out}
+// ===== escuadras incompletas: cuando hay calma, sus soldados se suman a la escuadra propia más cercana (a menos de 600 m) =====
+// los constructores y los ingenieros de combate quedan fuera; se une la más pequeña a la más grande y ninguna pasa de SQJM soldados
+const SQJM=12,SQJE=new Set(['ce','ing']),SQJC=new Map();
+function sqMerge(){if(TUT)return;for(const s of[0,1]){if(!HUM(s))continue;const G=new Map(),dn=new Map();for(const d of DOWN)if(d.u&&d.u.s==s&&d.u.sq)dn.set(d.u.sq,(dn.get(d.u.sq)||0)+1);
+ for(const o of U){if(o.s!=s||!o.sq||!o.k||isV(o)||o.k=='drn'||o.ambC||o.hp<=0)continue;(G.get(o.sq)||G.set(o.sq,[]).get(o.sq)).push(o)}
+ const L=[];for(const[id,m]of G){const st=m[0].st;if(st=='ing'||st=='ci'||st=='con'||m.some(o=>SQJE.has(o.k)))continue;const a=m.filter(o=>!o.healed&&!o.inside&&!o.veh);if(!a.length)continue;const n=m.length+(dn.get(id)||0),full=st=='mix'?4:SQ[st]?SQ[st].m.length:0;L.push({id,m,a,n,st,inc:n<full,c:cen(a)})}
+ for(const q of L){const id=q.id,ok=q.inc&&!q.m.some(o=>o.veh||o.board||o.eng>0||o.inc||o.supd>0||o.alert>0||o.force>0||o.guard||o.route||o.atk||o.sup||o.hs!=null||o.hgo!=null||o.bld||o.man||o.mm||o.mt||o.carry||o.cas||o.rescue||o.resup||o.rejoin||o.esc||o.itg||o.antL||o.demo||o.ams||o.mg||CLK-(o.mOrd||-99)<15)&&!q.a.some(o=>Math.hypot(o.tx-o.x,o.ty-o.y)>12);
+  if(!ok){SQJC.delete(id);continue}if(!SQJC.has(id)){SQJC.set(id,CLK);continue}if(CLK-SQJC.get(id)<8)continue;
+  let b=null,bd=HRG;for(const t of L){if(t===q||t.gone||t.n+q.n>SQJM||(t.inc&&(t.n<q.n||t.n==q.n&&t.id>id))||(!t.inc&&t.n<Math.min(q.n,4))||t.m.some(o=>o.mm||o.man))continue;const d=D(t.c,q.c);if(d<bd){bd=d;b=t}}
+  if(!b)continue;const g=b.a[0].grp||null;for(const o of q.m){o.sq=b.id;o.st=b.st;o.grp=g;if(q.a.includes(o)){o.rejoin=b.id;o.rjT=0;o.fm=null}}for(const d of DOWN)if(d.u&&d.u.s==s&&d.u.sq==id){d.u.sq=b.id;d.u.st=b.st}
+  b.n+=q.n;b.m=b.m.concat(q.m);q.gone=1;q.inc=false;SQJC.delete(id);note(s,`↺ ${q.a.length>1?q.a.length+' soldados':'Un soldado'} de una escuadra incompleta se ${q.a.length>1?'suman':'suma'} a ${(SQ[b.st]||{n:'la escuadra más cercana'}).n.toLowerCase()}.`,{x:q.c.x,y:q.c.y,t:6,T:6,c:'sup',l:'SE UNEN'})}}}
 function h2Tick(){for(const s of[0,1])if(HUM(s)&&h2On(s))for(const e of straggs(s))if(e.t=='sq'&&!e.heal&&!e.o.rejoin&&D(e.o,e.dst)<HRG&&calmAt(e.o,120))e.o.rejoin=e.o.sq;
  for(const u of U){if(u.k!='h2'||u.inside||u.auOff||u.ev||u.route||u.deploy||u.lowF||u.dry||(u.pax||[]).length||!(u.alt===0||u.lo)||CLK-(u.mOrd??-99)<25||!HUM(u.s))continue;if(u.alt===0&&(u.fu??1)<.85&&padAt(u.s,u,15))continue;
   const s=u.s,vm=K.h2.sp*SPD,pd=pads(s)[0]||HQ[s],L=straggs(s).filter(e=>!U.some(h=>h.ev&&h.ev.ids.includes(e.o.id))).sort((a,b)=>(b.heal||0)-(a.heal||0)||D(a.o,u)-D(b.o,u));let go=0;
@@ -4863,7 +4874,8 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'5.26.0',a:['Enfermería pequeña en cada base, junto a la losa donde bajan los helicópteros: no hay que construirla. Las tropas extraídas que llegan heridas caminan solas hasta ella y se curan','Los compañeros cargan a sus heridos hasta el helicóptero: al pedir extracción, o cuando aterrizas uno cerca. El helicóptero lleva 2 camillas (pequeño y de ataque), 4 (transporte) o 6 (pesado), aparte de los asientos','Los heridos que llegan en camilla se curan en la enfermería en 1 minuto y vuelven con su escuadra'],q:['El enfermero de los helicópteros: ya no se curan durante el vuelo']},
+ {v:'5.27.0',a:['Enfermería pequeña en cada base, junto a la losa donde bajan los helicópteros: no hay que construirla. Las tropas extraídas que llegan heridas caminan solas hasta ella y se curan','Los compañeros cargan a sus heridos hasta el helicóptero: al pedir extracción, o cuando aterrizas uno cerca. El helicóptero lleva 2 camillas (pequeño y de ataque), 4 (transporte) o 6 (pesado), aparte de los asientos','Los heridos que llegan en camilla se curan en la enfermería en 1 minuto y vuelven con su escuadra'],q:['El enfermero de los helicópteros: ya no se curan durante el vuelo']},
+ {v:'5.26.0',a:['Los soldados de una escuadra incompleta se suman solos a la escuadra más cercana, a menos de 600 metros y cuando hay calma. Los constructores y los ingenieros de combate no cambian de unidad'],q:['Soldados sueltos que quedaban repartidos en escuadras de uno o dos']},
  {v:'5.25.1',a:['Los drones FPV ya no atacan ni dañan a los helicópteros, en vuelo o en tierra, de ningún bando'],q:[]},
  {v:'5.25.0',a:['Las ciudades se capturan por cantidad de tropas: avanza el bando que tenga más infantería dentro, y más rápido cuanta más ventaja lleve','El área de captura es toda la ciudad, hasta su última casa','Los rebeldes de las misiones se esconden dentro de la casa marcada: elimínalos y ocúpala para cobrar ($35 a $55)'],q:['Los círculos de captura y de búsqueda dibujados sobre el mapa']},
  {v:'5.24.2',a:['En el celular, la barra de abajo ocupa todo el ancho con cualquier tamaño de interfaz'],q:['El cuadro de selección y las órdenes tapaban los contadores al cambiar el tamaño de la interfaz en el celular']},
