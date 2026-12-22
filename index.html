@@ -375,7 +375,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.95.0';
+const GAMEVER='4.96.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1571,10 +1571,15 @@ const smokeBlock=(a,b)=>{for(const k of SMK){if(k.r<6)continue;const d=segDist(k
 function polvTick(m,dt){if(m.am==null)m.am=MAMX;if(m.am>=MAMX){m.rs=0;return}const src=POLV.find(p=>p.s==m.s&&!p.sm&&D(p,m)<POLR)||POLV.find(p=>p.s==m.s&&p.sm&&!p.drop&&p.st>0&&D(p,m)<PPR);if(!src)return;m.rs=(m.rs||0)+dt;if(m.rs>=6){m.rs=0;m.am++;if(src.sm)src.st--;if(m.am==MAMX&&HUM(m.s)&&!(m.fullN>CLK)){m.fullN=CLK+120;note(m.s,'🧨 El polvorín recargó por completo un mortero ('+MAMX+' proyectiles).')}}}
 // 4.54.0: reabastecer en puntos de abastecimiento y polvorín pequeño
 const RSTOP=70,rsAt=p=>SUPP.find(o=>o.s==ME&&Math.abs(o.x-p.x)<SW/2+2&&Math.abs(o.y-p.y)<SH/2+2)||POLV.find(a=>a.s==ME&&a.sm&&a.st>0&&D(a,p)<6);
-function rsPick(u){const L=[HQ[u.s],...SUPP.filter(a=>a.s==u.s&&a.hp>0&&(!HUM(u.s)||(a.st??0)>=SPC)),...POLV.filter(a=>a.s==u.s&&a.sm&&a.st>0&&a.hp>0)];if(u.resup&&u.rsTo){const t=L.find(a=>a.id===u.rsTo);if(t)return t;u.rsTo=null}return L.reduce((a,b)=>D(u,a)<=D(u,b)?a:b)}
-function rsDoor(a,s){if(!POLV.includes(a))return doorOf(a,s);const q={x:a.x,y:a.y+5};return okPt(q)?q:{x:a.x,y:a.y-5}}
-function ppsFill(u,a){const k=K[u.k];u.am=AMX(u);u.pis=0;u.pa=45;u.mag=MAG[u.k]||0;u.gn=Math.max(u.gn??10,10);if(a&&a.sm&&a.st>0)a.st--;if(a&&a.drop){u.hp=k.hp;u.kit=1}if(u.resup){u.resup=null;u.rsTo=null;u.p=null;if(u.rt){u.tx=u.rt.x;u.ty=u.rt.y;u.rt=null}else{u.tx=u.x;u.ty=u.y}if(u.rg){u.guard=u.rg;u.rg=null;u.gT=R(25,45)}}}
+function rsPick(u){const L=[HQ[u.s],...SUPP.filter(a=>a.s==u.s&&a.hp>0&&(!HUM(u.s)||(a.st??0)>=SPC)),...POLV.filter(a=>a.s==u.s&&a.sm&&a.st>0&&a.hp>0),...hmvRs(u.s)];if(u.resup&&u.rsTo){const t=L.find(a=>a.id===u.rsTo);if(t)return t;u.rsTo=null}return L.reduce((a,b)=>D(u,a)<=D(u,b)?a:b)}
+const hmvOK=v=>v.k=='hmv'&&v.hp>0&&!v.inside&&(v.rsA??HMVRS)>0&&Math.hypot(v.tx-v.x,v.ty-v.y)<5,HMVRS=10;let HMVL=[];function hmvRs(s){const L=[];for(const v of HMVL)if(v.s==s&&hmvOK(v))L.push(v);return L}
+function rsDoor(a,s){if(isV(a)){const an=a.ang||0,q={x:a.x-Math.cos(an)*5.5,y:a.y-Math.sin(an)*5.5};return okPt(q)?q:{x:a.x+Math.sin(an)*4.5,y:a.y-Math.cos(an)*4.5}}if(!POLV.includes(a))return doorOf(a,s);const q={x:a.x,y:a.y+5};return okPt(q)?q:{x:a.x,y:a.y-5}}
+function ppsFill(u,a){const k=K[u.k];u.am=AMX(u);u.pis=0;u.pa=45;u.mag=MAG[u.k]||0;u.gn=Math.max(u.gn??10,10);if(a&&a.sm&&a.st>0)a.st--;if(a&&isV(a))a.rsA=Math.max(0,(a.rsA??HMVRS)-1);if(a&&a.drop){u.hp=k.hp;u.kit=1}if(u.resup){u.resup=null;u.rsTo=null;u.p=null;if(u.rt){u.tx=u.rt.x;u.ty=u.rt.y;u.rt=null}else{u.tx=u.x;u.ty=u.y}if(u.rg){u.guard=u.rg;u.rg=null;u.gT=R(25,45)}}}
 var PPT=0;function ppsTick(dt){if((PPT-=dt)>0)return;PPT=1;for(const a of POLV){if(!a.sm||a.st<=0||a.drop)continue;for(const u of uNear(a.x,a.y,PPIR)){if(a.st<=0)break;if(u.s!=a.s||isV(u)||u.inside||u.veh||u.k=='drn'||D(u,a)>PPIR)continue;const k=K[u.k];if(!WP[u.k]||!(k.am>0)||(!u.pis&&u.am>k.am*.5))continue;ppsFill(u,a)}}
+ HMVL=U.filter(v=>v.k=='hmv'&&v.hp>0);for(const v of HMVL){if(v.inside)continue;if(v.rsA==null)v.rsA=HMVRS;
+  if(v.rsA<HMVRS&&(D(v,HQ[v.s])<90||SUPP.some(a=>a.s==v.s&&a.hp>0&&D(a,v)<35))){v.rsR=(v.rsR||0)+1;if(v.rsR>=5){v.rsR=0;v.rsA++}}
+  if(v.rsA<=0||!hmvOK(v))continue;for(const u of uNear(v.x,v.y,14)){if(v.rsA<=0)break;if(u.s!=v.s||isV(u)||u.inside||u.veh||u.k=='drn'||D(u,v)>12)continue;const k=K[u.k];if(!WP[u.k]||!(k.am>0)||(!u.pis&&u.am>k.am*.5))continue;ppsFill(u,v)}
+  if(v.rsA<=0&&!v.rsN&&HUM(v.s)){v.rsN=1;note(v.s,'📦 Un Humvee repartió todas sus cajas de munición: llévalo al cuartel o a una carpa de abastecimiento para reponerlas.')}if(v.rsA>0)v.rsN=0}
  for(const a of POLV)if(a.sm&&a.st<=0&&!a.gone){a.gone=1;if(HUM(a.s))note(a.s,a.drop?'📦 Se agotó una caja de suministros lanzada.':'📦 El polvorín pequeño se quedó sin cajas de munición y desapareció.')}POLV=POLV.filter(a=>!a.gone)}
 function drawBoxes(x,y,n,al,en){g.save();g.globalAlpha=al;g.translate(x,y);g.scale(1.5,1.5);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(.6,.8,4.2,3.2,0,0,7);g.fill();
  {const BS=S3R&&S3[(en?'ppsE':'pps')+Math.max(1,Math.min(8,n))];if(BS&&BS.im.naturalWidth){g.drawImage(BS.im,-BS.ex,-BS.ez,BS.ex*2,BS.ez*2);g.restore();return}}const L=[[-1.3,-.9,0],[1.3,-.9,0],[-1.3,.9,0],[1.3,.9,0],[0,-.9,1],[-1.3,.9,1],[1.3,.9,1],[0,0,2]];const bw=2.5,bh=1.7,hz=1.05;
@@ -2248,10 +2253,14 @@ function f6Pri(op,d,o){let v=F6P[o.k]||25;if(isV(o))v+=(o.pax||[]).length*6;for(
  v-=D(o,d)*.08;if(ter(o)==1)v-=20;if(o.hs!=null)v-=45;if(inTr(o))v-=15;if(!isV(o)&&o.hp<30)v-=10;return v}
 // lo que conoce: lo que ve su bando más lo que descubre el propio dron
 function f6Tgt(op,d){let b=null,bs=-1e9;for(const o of U){if(o.s==op.s||!o.k||o.inside||o.k=='drn'||o.k=='amb'||!(o.hp>0)||AMBP(o)||D(o,op)>F6R)continue;if(!(D(o,d)<F6V&&(!hid(o)||D(o,d)<30)&&(o.hs==null||o.rev>CLK))&&!vis(op.s,o))continue;if(o.k!='ifv'&&FPV.some(q=>q!==d&&!q.dead&&q.s==op.s&&q.tgt===o&&q.st=='dive'))continue;const v=f6Pri(op,d,o);if(v>bs){bs=v;b=o}}return b&&{o:b,v:bs}}
-function f6Tick(u,dt){const f=u.fp||(u.fp={cd:4});f.area={x:u.x,y:u.y};f.cd=Math.max(0,f.cd-dt);
+function f6Tick(u,dt){const f=u.fp||(u.fp={cd:4});f.cd=Math.max(0,f.cd-dt);const dr=f.dr&&!f.dr.dead?f.dr:null;
+ if(dr&&!u.inside&&!u.veh&&(Math.hypot(u.tx-u.x,u.ty-u.y)>4||u.fm||u.route||u.board)){f.pend={tx:u.tx,ty:u.ty,fm:u.fm,route:u.route,board:u.board};u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.route=null;u.board=null;u.mv=0;if(dr.st!='dive'){dr.st='back';dr.t=Math.min(dr.t,-20)}if(HUM(u.s)&&!(f.pN>CLK)){f.pN=CLK+20;note(u.s,'📡 El operador FPV hace volver su dron antes de moverse.')}}
+ if(dr&&f.pend&&dr.st!='dive'&&dr.st!='back'){dr.st='back';dr.t=Math.min(dr.t,-20)}
+ if(!dr&&f.pend){const P=f.pend;f.pend=null;u.tx=P.tx;u.ty=P.ty;u.fm=P.fm||null;u.route=P.route||null;u.board=P.board||null;u.p=null;u.stl=0}
+ if(!f.pend&&!dr)f.area={x:u.x,y:u.y};else if(!f.area)f.area={x:u.x,y:u.y};
  // repone un dron cada 8 s junto al cuartel, una carpa con suministros o una caja lanzada
  if(u.am<6&&!u.inside&&!u.veh){let src=D(u,HQ[u.s])<60?HQ[u.s]:SUPP.find(a=>a.s==u.s&&a.hp>0&&D(a,u)<40&&(!HUM(u.s)||(a.st??0)>=10))||POLV.find(a=>a.s==u.s&&a.drop&&a.st>0&&D(a,u)<40);if(src){f.rl=(f.rl||0)+dt;if(f.rl>=8){f.rl=0;u.am++;if(src.drop)src.st--;else if(src!==HQ[u.s]&&HUM(u.s))src.st=Math.max(0,src.st-10);if(u.am==6)note(u.s,'⚑ El operador FPV autónomo repuso sus 6 drones.')}}else f.rl=0}
- if(f.dr||f.cd>0||f.hold||u.am<=0||u.inside||u.veh||u.board||u.supd>0||!(u.stl>=3))return;
+ if(f.dr||f.pend||f.cd>0||f.hold||u.am<=0||u.inside||u.veh||u.board||u.supd>0||!(u.stl>=3))return;
  const d={s:u.s,op:u,x:u.x,y:u.y,st:'hunt',t:140,hp:1,a:Math.random()*6.28,alt:0,v:0,jx:0,jy:0,jt:0,f6:1};FPV.push(d);f.dr=d;u.am--;f.cd=12;if(u.am==0)note(u.s,'⚠ El operador FPV autónomo lanzó su último dron: llévalo junto al cuartel, una carpa o una caja de suministros para reponer.')}
 const aWrap=a=>((a%6.2832)+9.4248)%6.2832-3.1416;
 function dSteer(d,x,y,vmax,tr,acc,dt){const dx=x-d.x,dy=y-d.y,L=Math.hypot(dx,dy);if(d.ang==null)d.ang=Math.atan2(dy,dx);const da=aWrap(Math.atan2(dy,dx)-d.ang),t=Math.max(-tr*dt,Math.min(tr*dt,da));d.ang+=t;const want=vmax*(1-.55*Math.min(1,Math.abs(da)/2.2));d.v=(d.v??vmax*.5);d.v+=Math.max(-acc*1.5*dt,Math.min(acc*dt,want-d.v));const tb=Math.max(-1,Math.min(1,t/(tr*dt||1)))*.6;d.bank=(d.bank||0)+(tb-(d.bank||0))*Math.min(1,dt*5);const m=d.v*dt;if(L<=m){d.x=x;d.y=y;return 0}d.x+=Math.cos(d.ang)*m;d.y+=Math.sin(d.ang)*m;return L}
@@ -2324,10 +2333,10 @@ function lrnDeath(u){if(u.k=='drn'||isV(u)||u.s==null)return;const L=LRN[u.s];le
 // cuando el soldado no tiene una orden en curso, y nunca lo aleja más de ~55 m del puesto donde lo dejaste (luego vuelve solo).
 let MNT=0,MNN=0,MNON=true,MNLV=2;const MNC={};try{MNON=localStorage.getItem('fnMente')!=='off';MNLV=MNON?+(localStorage.getItem('fnIni')||2):0}catch(e){}const MNSQ={};
 const MNK=new Set(['inf','mg','gra','coh','fra','med','rad','obs','ing','ce','tel']),MNF=new Set(['inf','mg','gra','coh','fra']);
-const MTXT={tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],patrulla:['⌕','patrulla y explora por su cuenta','patrulla'],abast:['▣','va a reabastecerse con su escuadra','munición'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
+const MTXT={auxilia:['✚','da primeros auxilios a un compañero','auxilia'],tiro:['⌖','busca un ángulo de tiro','ángulo'],apoyo:['»','cubre a un compañero','cubre'],caza:['?','va a revisar dónde vio al enemigo','revisa'],patrulla:['⌕','patrulla y explora por su cuenta','patrulla'],abast:['▣','va a reabastecerse con su escuadra','munición'],panico:['!','entra en pánico y corre a cubrirse','pánico'],aguanta:['♦','se sobrepone al miedo','aguanta'],reag:['↺','vuelve con su escuadra','reagrupa'],vuelve:['↩','vuelve a su puesto','vuelve'],salto:['↗','avanza a saltos bajo el fuego','salto'],recarga:['↻','recarga aprovechando la pausa','recarga'],cubre:['◎','cubre al compañero que recarga','cubre'],asalto:['⚔','asalta: un equipo avanza mientras el resto suprime','asalto'],consol:['▣','consolida tras el combate','consolida'],cava:['⛏','cava un pozo de tirador','cava']};
 const mR=()=>(Math.random()+Math.random())/2;
 function mPers(u){return u.mP||(u.mP={v:.65+mR()*.75,a:.55+mR()*.9,d:.65+mR()*.7})}
-function mBusy(u){return u.force>0||u.run>0||!!(u.route||u.fm||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL||u.rescue||u.ams||u.loot||u.itg||u.ambC||u.fl||u.demo||u.atk||u.guard||u.mm||u.cqbm||u.veh||u.inside||u.pmed||u.deploy||u.dodge)}
+function mBusy(u){return u.force>0||u.run>0||!!(u.bdy||u.bdW||u.route||u.fm||u.hgo!=null||u.hs!=null||u.bld||u.resup||u.man||u.board||u.esc||u.carry||u.cas||u.mt||u.rejoin||u.antL||u.rescue||u.ams||u.loot||u.itg||u.ambC||u.fl||u.demo||u.atk||u.guard||u.mm||u.cqbm||u.veh||u.inside||u.pmed||u.deploy||u.dodge)}
 function mDrop(u){u.mA=null;u.mAnc=null;u.mTx=null;u.mTy=null}
 function mAnc(u){return u.mAnc||{x:u.tx,y:u.ty}}
 function mLeash(u,p,r){const a=mAnc(u);return Math.hypot(p.x-a.x,p.y-a.y)<=r}
@@ -2387,7 +2396,7 @@ function mDo(u,a,Kn,w,P){
 // escuadras: si la escuadra perdió de vista al enemigo y está tranquila, va junta a revisar el último lugar donde lo vio y luego vuelve
 function mSquads(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
  for(const id in MNSQ)if(!G[id]&&id[0]!='k')delete MNSQ[id];for(const id in MNC)if(!G[id])delete MNC[id];
- for(const id in G){const m=G[id];if(m.length<2)continue;const s=m[0].s,c=cen(m);let st=MNSQ[id];
+ for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}const s=m[0].s,c=cen(m);let st=MNSQ[id];
   const ext=m.some(u=>(st&&u.fm&&u.fm!==st.F)||u.route||u.guard||u.bld||u.hs!=null||u.hgo!=null||u.board||u.esc||u.atk||u.deploy);
   const avgT={x:m.reduce((a,u)=>a+u.tx,0)/m.length,y:m.reduce((a,u)=>a+u.ty,0)/m.length},avgA={x:m.reduce((a,u)=>a+mAnc(u).x,0)/m.length,y:m.reduce((a,u)=>a+mAnc(u).y,0)/m.length};
   const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99}),ctc=m.some(u=>u._tgC||u.inc||u.supd>0);
@@ -2443,6 +2452,17 @@ function mDig(u,Kn,age,P){if(!FXK.has(u.k)||u.hs!=null||u.veh||u.inside||u.carry
  if(u.fxP<1)return;u.fxP=0;const th=Kn||HQ[1-u.s],a=Math.atan2(th.y-u.y,th.x-u.x)+Math.PI/2,L=2.6,pts=[{x:u.x-Math.cos(a)*L,y:u.y-Math.sin(a)*L},{x:u.x+Math.cos(a)*L,y:u.y+Math.sin(a)*L}];
  if(pts.some(q=>!okPt(q)))return;TRN.push({s:u.s,x:u.x,y:u.y,id:++UID,pts,len:trLen(pts),fx:1});stampTr(pts);u.tx=u.x;u.ty=u.y;
  if(u.s===ME&&!(FXN>CLK)){FXN=CLK+60;note(u.s,`⛏ Tus soldados cavan pozos de tirador por su cuenta ${zona(u.s,u.x,u.y)} para cubrirse.`)}}
+// primeros auxilios entre compañeros: si no hay un médico cerca, el compañero más cercano y libre venda al herido (torniquete/vendaje, 6 s)
+function mBuddy(m){for(const u of m)if(u.hp>K[u.k].hp*.9)u.bnd=0;
+ for(const u of m){const b=u.bdy;if(!b)continue;const w=b.o;if(!U.includes(w)||w.hp<=0||w.inside||u.inc&&u.inc.t>2||u.supd>0||u.eng>0||D(u,w)>35){u.bdy=null;w&&(w.bdW=null);continue}
+  const d=D(u,w);if(d>2.4){u.tx=w.x+R(-1,1);u.ty=w.y+R(-1,1);u.p=null;b.t0=CLK;continue}
+  u.tx=u.x;u.ty=u.y;w.tx=w.x;w.ty=w.y;u.ang=Math.atan2(w.y-u.y,w.x-u.x);mShow(u,'auxilia');
+  if(CLK-b.t0>=6){const k=K[w.k];w.hp=Math.min(k.hp*.8,w.hp+k.hp*.3);w.bnd=1;w.bdW=null;u.bdy=null;if(w.s===ME&&!(MBN>CLK)){MBN=CLK+40;note(w.s,`✚ Un soldado venda a un compañero herido ${zona(w.s,w.x,w.y)} (primeros auxilios, sin médico cerca).`)}}}
+ for(const w of m){if(w.bnd||w.bdW||w.hp<=0||w.hp>K[w.k].hp*.55||w.inside||w.veh||w.cas||w.carry)continue;
+  if(U.some(o=>o.k=='med'&&o.s==w.s&&o.hp>0&&!o.inside&&D(o,w)<70))continue;
+  let h=null,hd=30;for(const o of m){if(o===w||o.bdy||o.bdW||o.k=='med'||o.hp<K[o.k].hp*.5||mBusy(o)||o.inc&&o.inc.t>2||o.supd>0||o.eng>0||o.inside)continue;const d=D(o,w);if(d<hd){hd=d;h=o}}
+  if(!h)continue;h.bdy={o:w,t0:CLK};w.bdW=h;mDrop(h)}}
+let MBN=0;
 // 4.93.0: iniciativa propia sin enemigo a la vista: la escuadra quieta y sin órdenes recientes sale a patrullar lo que no se ha explorado
 // (y vuelve a su puesto), o va a reabastecerse con toda la escuadra cuando le queda poca munición
 function mAuto(m,id,s,c,avgA,cn){if(!HUM(s)||!MNLV)return;if(CLK-(cn.lc??-99)<20)return;
@@ -2821,7 +2841,7 @@ function step_(dt){
     if(ok){u.resup=1;u.rsTo=null;u.rt={x:u.tx,y:u.ty};u.rg=u.guard;u.cov=null;u.sup=null;u.guard=null;u.fm=null;u.route=null;u.p=null;u.prone=0;u.fl=null;if(rsLow&&u.s==ME&&u.sq&&!(RSN[u.sq]>CLK)){RSN[u.sq]=CLK+20;note(u.s,`↩ Un soldado de ${(SQ[u.st]||{n:'la escuadra'}).n.toLowerCase()} va a buscar munición ${POLV.includes(spt)?(spt.drop?'a la caja de suministros':'al polvorín pequeño'):'(camino despejado)'} y luego vuelve a su puesto.`)}}
     else if(rsLow&&!u.rsw){u.rsw=1;if(u.s==ME&&u.sq&&!(RSN[u.sq]>CLK)){RSN[u.sq]=CLK+20;note(u.s,`❗ Un soldado de ${(SQ[u.st]||{n:'la escuadra'}).n.toLowerCase()} se quedó sin munición ${zona(u.s,u.x,u.y)} y no es seguro retirarse: espera a cubierto${u.pis?' con su pistola':''}.`,{x:u.x,y:u.y,t:10,T:10,c:'sup',l:'MUNICIÓN'})}}}}
   if(u.resup)u.rsw=0;
-  if(u.resup){if(!u.wpl&&Math.hypot(u.tx-door.x,u.ty-door.y)>2){u.tx=door.x;u.ty=door.y;u.p=null}if(POLV.includes(spt)){if(D(u,spt)<7){ppsFill(u,spt);continue}}else if(D(u,door)<4){u.inside=1;u.x=door.x;u.y=door.y;if(spt!==HQ[u.s]&&HUM(u.s))spt.st=Math.max(0,(spt.st??0)-SPC);continue}}
+  if(u.resup){if(!u.wpl&&Math.hypot(u.tx-door.x,u.ty-door.y)>2){u.tx=door.x;u.ty=door.y;u.p=null}if(POLV.includes(spt)||isV(spt)){if(D(u,isV(spt)?door:spt)<(isV(spt)?3.5:7)){ppsFill(u,spt);continue}}else if(D(u,door)<4){u.inside=1;u.x=door.x;u.y=door.y;if(spt!==HQ[u.s]&&HUM(u.s))spt.st=Math.max(0,(spt.st??0)-SPC);continue}}
   if(u.k=='ing'||u.k=='ce'){const a=ANT.find(a=>a.s!=u.s&&D(u,a)<9);if(a){a.hp-=12*dt;u.ang=Math.atan2(a.y-u.y,a.x-u.x);if(a.hp<=0&&!a.boom){a.boom=1;F.push({x0:a.x,y0:a.y,x1:a.x,y1:a.y,s:u.s,kind:'rk',age:0,dur:.01});note(u.s,'✔ Los ingenieros destruyeron una antena enemiga.');note(a.s,'⚠ Ingenieros enemigos destruyeron una de tus antenas.')}}if(u.demo&&!ANT.includes(u.demo))u.demo=null}
   if(u.man){if(!AAS.includes(u.man))u.man=null;else{const q=manPos(u.man);if(Math.hypot(u.tx-q.x,u.ty-q.y)>1){u.tx=q.x;u.ty=q.y;u.p=null;u.fm=null}}}
   if(u.bld&&u.bld.kind=='wall'&&!u.bld.done){const b=u.bld,h=trAt(b.pts,b.p),L=trLen(b.pts),w=WALLS.find(x=>x.id==b.wid);if(w)for(const c of w.ch)if(!c.on&&!c.dead&&c.f<=b.p+.001)wlOn(c);b.x=h.x;b.y=h.y;const h2=trAt(b.pts,Math.min(1,b.p+2/L)),a=Math.atan2(h2.y-h.y,h2.x-h.x),side=(u.s?1:-1)*(Math.cos(a)>=0?1:-1),off=4.5,back=trAt(b.pts,Math.max(0,b.p-((u.id%4)*3)/L)),q={x:back.x-Math.sin(a)*off*side,y:back.y+Math.cos(a)*off*side};if(D(u,h)<18&&okPt(q)&&Math.hypot(u.tx-q.x,u.ty-q.y)>3){u.tx=q.x;u.ty=q.y;u.p=null}}
@@ -4405,6 +4425,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.96.0',a:['Los Humvees llevan 10 cajas de munición: los soldados con poca munición recargan junto a uno detenido (también van por su cuenta), y el Humvee repone las cajas en el cuartel o en una carpa','Las cajas de suministros lanzadas y los polvorines pequeños siguen sirviendo para reabastecerse solos','El operador FPV autónomo solo lanza drones estando quieto; si le ordenas moverse, primero hace volver el dron y después camina','Primeros auxilios entre compañeros: si no hay un médico cerca, el compañero más cercano venda al herido (6 s, recupera vida)'],q:[]},
  {v:'4.95.0',a:['HUD con aspecto más militar y menos cuadrado: esquinas cortadas en paneles, pestañas, contadores, tarjetas y botones de órdenes; pestañas en forma de carpeta','Nombres cortos en las pestañas (Tropas, Drones, Ingeniería, Logística, Mejoras, Avisos, Aprende) y en los contadores, para que se lean completos','Cada tarjeta de compra muestra una imagen de la unidad: la escuadra con sus soldados o el vehículo, junto a su símbolo militar OTAN'],q:['Nombres largos que no cabían en las pestañas']},
  {v:'4.94.0',a:['Botones ⏮ y ⏭ junto al minimapa para cambiar la canción que ya suena en tu PC (Spotify, YouTube u otro reproductor), sin iniciar sesión. Necesita el programa 2.15.0 o posterior'],q:['Inicio de sesión de Spotify, búsqueda, listas y reproductor dentro del juego']},
  {v:'4.93.0',a:['Más iniciativa propia: una escuadra quieta y sin órdenes sale sola a patrullar lo que no se ha explorado (hasta 130 m) y vuelve a su puesto; si hace contacto en la patrulla, se cubre y pelea','Una escuadra con poca munición va por su cuenta a reabastecerse al punto o polvorín más cercano y luego vuelve','Tus escuadras revisan más seguido dónde vieron al enemigo y pueden alejarse más de su puesto para asaltar','Tus tropas recuerdan entre partidas qué maniobras les dieron mejor resultado (como ya hacían los bots enemigos)','Iniciativa de los soldados en Pausa: desactivada, normal o alta (alta por defecto)'],q:[]},
