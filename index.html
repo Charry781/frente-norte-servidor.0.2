@@ -317,6 +317,9 @@ img{-webkit-user-drag:none}
 #nhChips>*{flex-shrink:1;min-width:0;overflow:hidden}#nhChips .nhC{padding:0 7px!important;gap:5px!important}
 @media(max-width:1500px){#nhRate{display:none!important}}
 @media(max-width:1100px){#nhTray{height:118px!important}#nhTray>div>button{flex-basis:150px!important;width:150px!important}.nhPic{height:30px}}
+/* 4.98.0: tarjetas sin cortes: caben enteras y el desplazamiento avanza de tarjeta en tarjeta */
+#nh,#mem,#ord{--nhw:clamp(240px,21vw,320px)!important}
+#nhTray>div{scroll-snap-type:x mandatory;scroll-padding-left:6px}#nhTray>div>button{scroll-snap-align:start}
 </style>
 </head><body>
 <style>#boot,#mload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 40%,#1c2b1d 0%,#0d140f 60%,#070b08 100%);color:#dfe8d8;font-family:Barlow,system-ui,sans-serif;transition:opacity .6s}#boot.x,#mload.x{opacity:0;pointer-events:none}#boot::before,#mload::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(111,207,106,.035) 0 1px,transparent 1px 4px);pointer-events:none}.bTit{font-size:46px;font-weight:800;letter-spacing:.18em;color:#e9f3e3;text-shadow:0 0 18px rgba(111,207,106,.35)}.bSub{font-size:13px;letter-spacing:.35em;color:#8fbf86;margin-top:-10px}.bBar{width:min(420px,70vw);height:8px;border:1px solid #2f5534;background:rgba(0,0,0,.4);border-radius:2px;overflow:hidden}.bBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d8b3a,#6fcf6a);box-shadow:0 0 10px #6fcf6a;transition:width .3s}.bSt{font-size:12px;color:#9fb79a;letter-spacing:.08em;min-height:15px}.bTip{max-width:min(560px,80vw);text-align:center;font-size:14px;line-height:1.45;color:#cfdcc9;min-height:42px;border-top:1px solid #2f5534;padding-top:12px;margin-top:6px}.bTip b{color:#ffca28}.bRad{position:relative;width:84px;height:84px}.bRad::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(rgba(111,207,106,.45),transparent 25%);animation:bSpin 2s linear infinite;mask:radial-gradient(circle,transparent 46%,#000 47%)}@keyframes bSpin{to{transform:rotate(1turn)}}.bVer{position:absolute;bottom:12px;right:16px;font-size:11px;color:#5f7f5a;letter-spacing:.1em}</style>
@@ -375,7 +378,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.97.0';
+const GAMEVER='4.98.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4429,6 +4432,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.98.0',a:['HUD: las tarjetas de compra se ven siempre enteras, sin ninguna cortada en el borde; el panel de abajo es más ancho y la rueda o el arrastre avanzan de tarjeta en tarjeta'],q:['Tarjetas cortadas en el borde del panel']},
  {v:'4.97.0',a:['Los Humvees llevan 10 cajas de munición: los soldados con poca munición recargan junto a uno detenido (también van por su cuenta), y el Humvee repone las cajas en el cuartel o en una carpa','Las cajas de suministros lanzadas y los polvorines pequeños siguen sirviendo para reabastecerse solos','El operador FPV autónomo solo lanza drones estando quieto; si le ordenas moverse, primero hace volver el dron y después camina','Primeros auxilios entre compañeros: si no hay un médico cerca, el compañero más cercano venda al herido (6 s, recupera vida)'],q:[]},
  {v:'4.96.0',a:['Niebla: tus tropas, el cuartel, las estructuras, torres y drones descubren un área bastante más grande','Puntos de suministros más grandes y con modelo 3D nuevo visto desde arriba: carpa con tensores, toldo en la entrada, cajas de munición sobre pallets, barriles, sacos terreros y red de camuflaje','Losa de desembarco de la base: ahora queda bajo los dos estacionamientos, simétrica, y no solo bajo el de la izquierda'],q:[]},
  {v:'4.95.0',a:['HUD con aspecto más militar y menos cuadrado: esquinas cortadas en paneles, pestañas, contadores, tarjetas y botones de órdenes; pestañas en forma de carpeta','Nombres cortos en las pestañas (Tropas, Drones, Ingeniería, Logística, Mejoras, Avisos, Aprende) y en los contadores, para que se lean completos','Cada tarjeta de compra muestra una imagen de la unidad: la escuadra con sus soldados o el vehículo, junto a su símbolo militar OTAN'],q:['Nombres largos que no cabían en las pestañas']},
@@ -4798,4 +4802,8 @@ try{baseLay()}catch(e){console.warn(e)}
  let tries=0;const iv=setInterval(()=>{if(!deco()||++tries>120)clearInterval(iv)},500);
  try{new MutationObserver(()=>{if(!deco())return}).observe($('nhTray'),{childList:true,subtree:true})}catch(e){}
 })();
+// 4.98.0: ancho de tarjetas para que siempre se vean enteras (sin tarjetas cortadas en el borde)
+(function(){const K={};setInterval(()=>{const tr=$('nhTray');if(!tr||$('nh').hidden)return;const d=tr.querySelector('.act');if(!d||d.id=='tm6')return;const bs=[...d.children].filter(b=>b.tagName=='BUTTON'&&getComputedStyle(b).display!='none');const n=bs.length;if(!n)return;
+ const cs=getComputedStyle(d),W=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gp=parseFloat(cs.columnGap)||6,mn=innerWidth<=1100?140:180,key=W+'|'+n;if(K[d.id]===key)return;K[d.id]=key;
+ const k=Math.max(1,Math.min(n,Math.floor((W+gp)/(mn+gp)))),w=Math.floor((W-(k-1)*gp)/k);for(const b of bs){b.style.setProperty('width',w+'px','important');b.style.setProperty('flex-basis',w+'px','important')}},300)})();
 </script></body></html>
