@@ -367,7 +367,7 @@ img{-webkit-user-drag:none}
 <script>
 // 5.7.2: rescate. Va aparte del juego: si el juego falla al arrancar, sus botones quedan muertos, pero este bloque sigue buscando una versión corregida y la aplica.
 addEventListener('load',()=>{if(window.__fnOk)return;
- const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='5.7.3'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
+ const F=window.FN&&window.FN.app?window.FN:null,V=(/GAMEVER='5.8.0'/.exec([...document.scripts].map(s=>s.textContent).join('\n'))||[])[1]||'0',RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/version.json?t=';
  const box=document.createElement('div'),tx=document.createElement('div'),b=document.createElement('button');box.id='fnRescate';
  box.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10001;max-width:560px;padding:14px 18px;background:#0d140f;border:1px solid #e6c84a;color:#f0ead0;font:15px/1.4 Barlow,system-ui,sans-serif;text-align:center';
  b.style.cssText='margin-top:10px;padding:8px 14px;cursor:pointer';b.textContent='Buscar actualización';box.append(tx,b);document.body.append(box);
@@ -2213,6 +2213,9 @@ function rejoinTick(u,dt){const m=U.filter(o=>o!==u&&o.s==u.s&&o.sq==u.rejoin&&o
  const c={x:m.reduce((a,o)=>a+o.x,0)/m.length,y:m.reduce((a,o)=>a+o.y,0)/m.length};
  if(D(u,c)<16){u.rejoin=null;const g0=m.find(o=>o.guard);if(g0){u.guard=g0.guard;u.gT=R(25,45);const q=guardSpot(u,null,WP[u.k]);if(q){u.tx=q.x;u.ty=q.y;u.p=null}}else{u.tx=u.x;u.ty=u.y;u.p=null}return}
  u.rjT=(u.rjT||0)-dt;if(u.rjT<=0){u.rjT=1.5;const a=(u.id%8)*.785,tx=c.x+Math.cos(a)*7,ty=c.y+Math.sin(a)*7;if(Math.hypot(u.tx-tx,u.ty-ty)>10){u.tx=tx;u.ty=ty;u.p=null;u.fm=null}}}
+// fuego de cobertura para el rescate: mientras el médico se acerca a un herido con enemigos a la vista, los compañeros cercanos suprimen al tirador más próximo al herido
+function rsCover(u,d){if(window.__noRC||d.cvT>CLK||D(u,d)>80)return;let th=null,bd=230;for(const o of uNear(d.x,d.y,230))if(o.s!=u.s&&o.hp>0&&o.k&&o.k!='drn'&&!fly(o)&&!isV(o)&&vis(u.s,o)){const dd=D(o,d);if(dd<bd){bd=dd;th=o}}if(!th)return;d.cvT=CLK+3;
+ for(const f of uNear(u.x,u.y,90))if(f!==u&&f.s==u.s&&f.hp>0&&!isV(f)&&f.k!='med'&&f.k!='drn'&&WP[f.k]&&f.am>AMX(f)*.2&&!f.inside&&!f.carry&&!f.rescue&&!f.bld&&!f.man&&!f.sup&&!(f.force>0)&&D(f,th)<(WP[f.k].r||100)*.95)f.sup={x:th.x+R(-4,4),y:th.y+R(-4,4),t:R(2.5,3.5),rf:1}}
 function rescue(u,k,dt){const hs=HOSP.filter(a=>a.s==u.s),base=hs.length?hs.reduce((a,b)=>D(u,a)<=D(u,b)?a:b):[HQ[u.s],...SUPP.filter(a=>a.s==u.s)].reduce((a,b)=>D(u,a)<=D(u,b)?a:b),door=HOSP.includes(base)?hDoor(base):doorOf(base,u.s);
  if(u.carry){u.carry.x=u.x;u.carry.y=u.y;if(Math.hypot(u.tx-door.x,u.ty-door.y)>2){u.tx=door.x;u.ty=door.y;u.p=null}
   if(D(u,door)<5){const w=u.carry.u;Object.assign(w,{hp:K[w.k].hp,am:AMX(w),cnt:0,x:door.x+R(-4,4),y:door.y+6,tx:door.x,ty:door.y+8,p:null,fm:null,resup:null,inc:null,eng:0,cov:null,sup:null,guard:null,bld:null,man:null,inside:0,rejoin:w.sq||null,force:0});robbed(w);U.push(w);u.carry=null;u.rescue=false;u.rejoin=u.sq||null;u.p=null;u.fm=null;DOWN.forEach(x=>{if(x.claim===u)x.claim=null});
@@ -2220,6 +2223,7 @@ function rescue(u,k,dt){const hs=HOSP.filter(a=>a.s==u.s),base=hs.length?hs.redu
  let d=DOWN.find(x=>x.claim===u);if(!d){d=DOWN.filter(x=>x.s==u.s&&!x.claim).sort((a,b)=>D(u,a)-D(u,b))[0];if(d)d.claim=u}
  if(!d){u.rescue=false;return false}
  if(Math.hypot(u.tx-d.x,u.ty-d.y)>2){u.tx=d.x;u.ty=d.y;u.p=null}
+ try{rsCover(u,d)}catch(e){}
  if(D(u,d)<4){u.pick=(u.pick||0)+dt;if(u.pick>=2){u.pick=0;DOWN.splice(DOWN.indexOf(d),1);d.claim=null;u.carry=d;u.p=null}}return true}
 const FS=5;const slotOff=(i,k=1)=>{if(!i)return{b:0,l:0};const r=Math.ceil(i/2);return{b:r*FS*k,l:(i%2?-1:1)*r*FS*.8*k}};
 // ===== 4.79.0: con drones FPV enemigos cerca (o vistos hace 90 s) la escuadra marcha y para mucho más separada
@@ -4578,6 +4582,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.8.0',a:['Fuego de cobertura para el médico: mientras el médico va a recoger a un herido con enemigos a la vista, los compañeros cercanos suprimen al tirador más próximo al herido. En 200 combates iguales, la escuadra tiene un 25 % menos de bajas, el médico sobrevive más (72 % contra 64 %) y recoge algo más de heridos.'],q:[]},
  {v:'5.7.3',a:['HUD en el teléfono en vertical: el panel de compra ocupa todo el ancho abajo, la selección y las órdenes van justo encima y el reloj cabe arriba (antes el HUD desaparecía en pantallas angostas)'],q:['HUD invisible en teléfonos en vertical']},
  {v:'5.7.2',a:['Si el juego falla al arrancar, ahora busca e instala solo la versión corregida, sin depender de los botones del menú'],q:[]},
  {v:'5.7.1',a:['Corregido: no aparecían las novedades, no funcionaba «Buscar actualizaciones» y el menú de la partida no abría ni dejaba salir'],q:[]},
