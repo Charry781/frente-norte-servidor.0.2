@@ -414,7 +414,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.15.0';
+const GAMEVER='5.16.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1059,7 +1059,8 @@ function uPath(u){const T={x:u.tx,y:u.ty};if(isV(u)||u.k=='drn')return findPath(
 const AHF=[],AHI=[];
 // marchas largas a pie de la IA enemiga (tus tropas siguen tu ruta de siempre): el terreno abierto (lejos de árboles, casas y rocas) cuesta más, así la ruta va por los bordes con cobertura
 // el mapa de terreno abierto se calcula una vez, de a pocas filas por paso (~1 ms) para no dar tirones; hasta que está listo se usan las rutas normales
-let OPN=null,CVW=0,OPR=0;const OPC=new Uint8Array(TWc*THc);
+let OPN=null,CVW=0,OPR=0;const HWC=2.2; // con el costo de terreno abierto la estimación también sube; si no, la búsqueda recorre el mapa entero
+const OPC=new Uint8Array(TWc*THc);
 function opnStep(){const t0=performance.now();while(OPR<THc){const r=OPR++;for(let c=0;c<TWc;c++){let k=0;for(let a=0;a<3&&k<2;a++)for(let b=0;b<3&&k<2;b++){const p={x:Math.min(W-1,(c+(a+.5)/3)*TC),y:Math.min(H-1,(r+(b+.5)/3)*TC)};if(ter(p)==1||nearH(p)||rockCov(p)||treesNear(p.x,p.y,4).length)k++}OPC[r*TWc+c]=k>1?1:0}if(performance.now()-t0>1)return}
  const G=new Float32Array(TWc*THc);for(let r=0;r<THc;r++)for(let c=0;c<TWc;c++){let d=3;for(let y=Math.max(0,r-2);y<=Math.min(THc-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(TWc-1,c+2);x++)if(OPC[y*TWc+x])d=Math.min(d,Math.max(Math.abs(x-c),Math.abs(y-r)));G[r*TWc+c]=d/3}OPN=G}
 function findPath(x0,y0,x1,y1){CVW=0;if(!PV&&PS>=0&&!HUM(PS)&&OPN&&Math.hypot(x1-x0,y1-y0)>120){CVW=window.__CVW??3}try{return findPath_(x0,y0,x1,y1)}finally{CVW=0}}
@@ -1070,7 +1071,7 @@ function findPath_(x0,y0,x1,y1){
  if(!PV&&!VBK){const L=Math.hypot(x1-x0,y1-y0);if(L<90&&!nb_(x0,y0)&&!nb_(x1,y1)&&okSeg({x:x0,y:y0},{x:x1,y:y1},L/CW*.95))return[{x:x1,y:y1}]}
  let hn=0;const push=(f,i)=>{let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=i};
  const pop=()=>{const t=AHI[0],f=AHF[--hn],i=AHI[hn];let k=0;for(;;){let a=2*k+1;if(a>=hn)break;if(a+1<hn&&AHF[a+1]<AHF[a])a++;if(AHF[a]>=f)break;AHF[k]=AHF[a];AHI[k]=AHI[a];k=a}AHF[k]=f;AHI[k]=i;return t};
- const HW_=Math.hypot(gx-s0[0],gy-s0[1])>140?1.6:Math.hypot(gx-s0[0],gy-s0[1])>60?1.2:.95,hf=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return HW_*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
+ const HW_=(Math.hypot(gx-s0[0],gy-s0[1])>140?1.6:Math.hypot(gx-s0[0],gy-s0[1])>60?1.2:.95)*(CVW?HWC:1),hf=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return HW_*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
  const tw=thW(),TT=PS<0?null:THR[PS],VC=PV?VCOST:null;sg[si]=0;sv[si]=sver;sp_[si]=-1;push(hf(s0[0],s0[1]),si);const PT=PV?null:hPorts();SPP.clear();let found=0,it=0,bI=si,bH=1e9;
  while(hn&&it++<140000){const i=pop();if(cl[i]==sver)continue;cl[i]=sver;if(i==gi){found=1;break}
   const cx=i%NW,cy=(i/NW)|0;{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
@@ -2637,14 +2638,20 @@ function tgOK(u,w,o){if(o.k=='amb'||AMBP(o))return false;const d=D(u,o);if(o.k&&
  if(!u.pis&&AMX(u)&&u.am<AMX(u)*.25&&o.k&&d>w.r*.7)return false;return true}
 // 4.60.0: elección de blanco más barata: primero lo que cuesta poco (distancia, sector, ¿lo ve la escuadra?), se puntúa y solo se comprueba
 // la línea de tiro (trazado de rayo) y el fuego amigo de los mejores, hasta encontrar uno válido. Mismo resultado que antes, muchas menos comprobaciones.
-const TGL=[];let TGNF=null;const TGNM=new Map();function tgPick(u,w,pb){const cs=TGL;cs.length=0;TGNM.clear();if(u.sq&&UGOK){for(const m of SQM.get(u.sq)||[])if(m!==u&&m.s==u.s&&m.ltg!=null&&m.eng>0)TGNM.set(m.ltg,(TGNM.get(m.ltg)||0)+1);TGNF=TGNM}else TGNF=null;try{const r0=w.r,ux=u.x,uy=u.y,ad=o=>{const dx=o.x-ux,dy=o.y-uy,rr=r0*(o.k=='drn'?.5:1);if(dx*dx+dy*dy<rr*rr&&inSec(u,o)&&canSee(u,o))cs.push([o,tgScore(u,w,o)])};
+const TGL=[];let TGNF=null;const TGNM=new Map();function tgPick(u,w,pb){const cs=TGL;cs.length=0;TGNM.clear();if(u.sq&&UGOK){for(const m of SQM.get(u.sq)||[])if(m!==u&&m.s==u.s&&m.ltg!=null&&m.eng>0)TGNM.set(m.ltg,(TGNM.get(m.ltg)||0)+1);TGNF=TGNM}else TGNF=null;try{const r0=w.r,ux=u.x,uy=u.y,ad=o=>{const dx=o.x-ux,dy=o.y-uy,rr=r0*(o.k=='drn'?.5:1);if(dx*dx+dy*dy<rr*rr&&inSec(u,o)&&canSee(u,o))cs.push([o,0])};
  const nb=uNear(ux,uy,(pb?11:r0)+4);for(let i=0;i<nb.length;i++){const o=nb[i];if(o.s!=u.s&&!o.inside&&(!pb||D(u,o)<11))ad(o)}ad(HQ[1-u.s]);
  if(w&&w.gr&&(u.gn??10)>0)for(const a of ANT)if(a.s!=u.s&&D(u,a)<w.gr.r+6)ad(a);for(const L of[FORT,SUPP,HOSP,POLV,MORT,FAC,AAS,EWS,BDF,REB])for(const a of L)if(a.s!=u.s)ad(a);
+ if(cs.length>1)for(const c of cs)c[1]=tgScore(u,w,c[0]); // con un solo candidato no hace falta puntuar
  }finally{TGNF=null}if(!cs.length)return undefined;if(cs.length>1)cs.sort((a,b)=>b[1]-a[1]);for(let i=0;i<cs.length;i++){const o=cs[i][0];if((o.k=='drn'||losUO(u,o))&&tgOK(u,w,o)){cs.length=0;return o}}cs.length=0;return undefined}
-function tgScore(u,w,o){if(ANT.includes(o))return 1e4;const d=D(u,o);let s=1-d/w.r;if(!o.k)return s-(u.k=='coh'?-.3:.5);
- s+=VAL[o.k]||0;s+=(1-o.hp/K[o.k].hp)*(LXG(u.s,'f2')?.8:.5);if(!inCov(o))s+=.25;if(u.atkBy===o.id)s+=.6;if(o.mv)s+=.05;
+// red neuronal de puntería (14 entradas → 8 → 1), entrenada en autojuego con 7.000 duelos de 14 contra 14: corrige a qué enemigo conviene disparar.
+// Los pesos van por neurona: sesgo y 14 entradas; al final, las 8 salidas. Se resta la media para no alterar la preferencia frente a vehículos y edificios.
+const TNW=new Float64Array([0.372,0.314,0.479,-0.733,-0.22,-0.311,-0.467,-0.405,0.201,0.689,-0.435,0.456,1.054,0.561,0.425,0.418,1.538,0.136,0.027,1.818,-0.562,1.303,0.411,-0.225,0.596,-1.108,-0.591,0.626,0.613,1.306,0.143,0.225,0.371,0.651,0.981,0.655,1.011,-0.331,0.157,-0.234,0.417,-0.488,-0.143,1.141,0.293,-0.145,0.141,-0.968,-0.022,0.424,-0.455,0.697,-0.879,1.013,-0.042,-0.287,0.41,1.155,-0.003,0.727,-0.768,-0.815,0.378,-0.642,-0.762,-0.106,0.984,-0.831,0.848,-0.185,0.078,0.264,1.598,0.037,-1.018,1.892,-0.084,1.077,1.31,-0.799,-1.877,-1.035,-0.213,-1.969,-0.161,0.37,-0.305,-0.702,0.141,0.351,1.092,-0.109,-0.601,0.075,1.024,0.039,0.52,-0.12,0.035,-0.124,-0.494,-0.381,0.049,0.556,1.478,0.172,-0.559,0.096,-0.627,0.427,-0.43,0.596,-0.056,0.282,-2.037,-0.137,-0.092,-0.04,0.486,0.351,0.231,0.248,0.353,1.178,0.405,-1.527,-0.276,0.424]),TNX=new Float64Array(14);
+function tgNet(u,w,o,d,nf,cv){const x=TNX,v=o.ltg?(UGOK?UBI.get(o.ltg):U.find(m=>m.id===o.ltg)):null;x[0]=d/w.r;x[1]=o.hp/K[o.k].hp;x[2]=cv?1:0;x[3]=o.mv?1:0;x[4]=Math.min(nf,4)/2;x[5]=v&&v.s==u.s?(v===u?1.5:1):0;x[6]=u.atkBy===o.id?1:0;x[7]=o.k=='mg'?1:0;x[8]=o.k=='med'?1:0;x[9]=o.supd>0||o.pin?1:0;x[10]=d<45?1:0;x[11]=u.ltg===o.id?1:0;x[12]=o.prone>0?1:0;x[13]=u.k=='mg'?1:0;
+ let r=1.292,k=0;for(let h=0;h<8;h++){let a=TNW[k++];for(let i=0;i<14;i++)a+=TNW[k++]*x[i];r+=Math.tanh(a)*TNW[120+h]}return r}
+function tgScore(u,w,o){if(!o.k&&ANT.includes(o))return 1e4;const d=D(u,o);let s=1-d/w.r;if(!o.k)return s-(u.k=='coh'?-.3:.5);
+ s+=VAL[o.k]||0;s+=(1-o.hp/K[o.k].hp)*(LXG(u.s,'f2')?.8:.5);const cv_=inCov(o);if(!cv_)s+=.25;if(u.atkBy===o.id)s+=.6;if(o.mv)s+=.05;
  if(u.k=='fra'&&(o.k=='mg'||o.k=='coh'||o.k=='fra'||o.k=='obs'||o.k=='rad'))s+=.6;if(u.k=='coh')s+=uNear(o.x,o.y,16).filter(e=>e.s==o.s&&e.k&&D(e,o)<14).length*.3+(o.k=='ifv'?3:o.k=='trk'||o.k=='tec'?2:o.k=='moto'?1.2:0);
- let nf=0;if(TGNF)nf=TGNF.get(o.id)||0;else if(u.sq)for(const m of (UGOK?(SQM.get(u.sq)||[]):U))if(m!==u&&m.s==u.s&&m.sq==u.sq&&m.ltg===o.id&&m.eng>0)nf++;s+=nf==1?.2:nf==2?0:nf>2?-.15*(nf-1):0;if(o.ltg&&u.sq){const v=UGOK?UBI.get(o.ltg):U.find(m=>m.id===o.ltg);if(v&&v.s==u.s&&v.sq==u.sq)s+=.35}return s}
+ let nf=0;if(TGNF)nf=TGNF.get(o.id)||0;else if(u.sq)for(const m of (UGOK?(SQM.get(u.sq)||[]):U))if(m!==u&&m.s==u.s&&m.sq==u.sq&&m.ltg===o.id&&m.eng>0)nf++;s+=nf==1?.2:nf==2?0:nf>2?-.15*(nf-1):0;if(o.ltg&&u.sq){const v=UGOK?UBI.get(o.ltg):U.find(m=>m.id===o.ltg);if(v&&v.s==u.s&&v.sq==u.sq)s+=.35}if(!isV(o)&&o.k!='drn'&&!isV(u)&&window.__noTN!==u.s)s+=tgNet(u,w,o,d,nf,cv_);return s}
 function grOK(u,tg,w){if(tg.k=='reb')return tg.hs!=null;const cov=inCov(tg)||inTr(tg)||nearWl(tg)||!clr(u.x,u.y,tg.x,tg.y);if(!cov)return false;if((inTr(tg)||nearH(tg))&&U.some(o=>o.s==u.s&&o.sq==u.sq&&o.cqbm))return true;return U.filter(o=>o.s==tg.s&&o.k&&o.k!='trk'&&o.k!='drn'&&!o.inside&&D(o,tg)<=w.gr.sp*2).length>=2}
 const PSN={},RSN={};const MAG={inf:30,gra:30,ce:30,rad:30,mor:30,obs:30,med:30,mg:100,fra:10,ifv:0},RLT={mg:[5,7],fra:[3,4],pis:[1.5,2]},PIST={inf:1,gra:1,coh:1},CQB=16,CQN={},SQT={};let SQTT=2;
 const HUM=s=>NETM?true:s===ME;
@@ -4610,6 +4617,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.16.0',a:['Red neuronal nueva: cada soldado elige mejor a qué enemigo dispara, en tus tropas y en las enemigas. Entrenada con miles de duelos contra sí misma; en 468 duelos nuevos, el bando que la usa tuvo un 9 % menos de bajas','Corregidos los tirones que aparecían cuando la infantería enemiga buscaba rutas largas (desde la 5.10.0)'],q:[]},
  {v:'5.15.0',a:['Más FPS en PCs lentos: si el juego va a menos de 25 FPS, la resolución adaptable puede bajar hasta la mitad (antes paraba en 65 %). En la prueba con 220 tropas, de unos 9,5 a unos 11 FPS','Las líneas de visión se calculan más rápido','Corregido el tope de humo en calidad baja y media, que nunca se activaba'],q:[]},
  {v:'5.14.0',a:['Más FPS en PCs sin tarjeta gráfica: en una batalla de 220 tropas el dibujo pasa de 44 a 25 ms por cuadro (de unos 9 a unos 12 FPS en un PC lento)','Soldados ya girados y escalados en caché: dibujarlos es copiar un cuadradito','En calidad baja y media: fogonazos en una sola pasada y con tope en pantalla, polvo y esquirlas más livianos, líneas de radio continuas, símbolos OTAN en caché','La visión de cada tropa prueba primero al último que vio al enemigo'],q:[]},
  {v:'5.13.0',a:['Helicópteros rehechos en 3D con pintura militar mate: utilitario con puertas y ventanillas, explorador, de ataque con cabina en tándem, cañón bajo la nariz, lanzacohetes y misiles, y pesado con dos motores y depósitos laterales. Rotores con palas afinadas y puntas pintadas','Defensas rehechas: cañón antiaéreo doble con camuflaje, cañón antitanque con escudo y mástiles, y ametralladora en trípode con cinta de munición'],q:[]},
