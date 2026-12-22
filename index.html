@@ -378,7 +378,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.0.1';
+const GAMEVER='5.0.2';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4438,6 +4438,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.0.2',a:['HUD: la rueda del ratón y el trackpad sobre las tarjetas de compra avanzan una tarjeta entera por gesto, hacia los dos lados, también deslizando de lado en el trackpad'],q:['Tarjetas que no se movían o rebotaban al usar la rueda o el trackpad']},
  {v:'5.0.1',a:['Visión nocturna más realista: el visor ve en un cono de 60° hacia donde mira el soldado y alcanza 60 m más que a simple vista de noche (antes veía casi como de día)'],q:[]},
  {v:'5.0.0',a:['Conducción táctica: un vehículo que cae en una emboscada acelera y atraviesa la zona de fuego sin frenar ni ceder el paso','Un camión o ambulancia vacío que recibe disparos detenido se aparta solo a un lugar cubierto','Pilotos: con el radar antiaéreo enganchado, el helicóptero vuela en zigzag para romper el enganche','Los Humvees reparten sus 30 cajas también a quien camina hasta ellos (antes solo al que estaba al lado)'],q:[]},
  {v:'4.99.0',a:['Pedido de fuego: si un observador o un radio ve al enemigo, el mortero automático dispara sobre esa posición aunque no haya dron','Los morteros corrigen el tiro como en la realidad: el primer disparo cae lejos, los siguientes se acercan (largo, corto) hasta caer encima (de ~20 m a 1–2 m del blanco). Solo corrigen si alguien observa el blanco','El mortero mantiene el mismo blanco mientras siga ahí, en vez de saltar de un grupo a otro'],q:[]},
@@ -4815,4 +4816,10 @@ try{baseLay()}catch(e){console.warn(e)}
 (function(){const K={};setInterval(()=>{const tr=$('nhTray');if(!tr||$('nh').hidden)return;const d=tr.querySelector('.act');if(!d||d.id=='tm6')return;const bs=[...d.children].filter(b=>b.tagName=='BUTTON'&&getComputedStyle(b).display!='none');const n=bs.length;if(!n)return;
  const cs=getComputedStyle(d),W=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gp=parseFloat(cs.columnGap)||6,mn=innerWidth<=1100?140:180,key=W+'|'+n;if(K[d.id]===key)return;K[d.id]=key;
  const k=Math.max(1,Math.min(n,Math.floor((W+gp)/(mn+gp)))),w=Math.floor((W-(k-1)*gp)/k);for(const b of bs){b.style.setProperty('width',w+'px','important');b.style.setProperty('flex-basis',w+'px','important')}},300)})();
+// 5.0.2: rueda y trackpad sobre las tarjetas: cada gesto avanza una tarjeta entera (antes los toques cortos rebotaban)
+(function(){const tr=$('nhTray');if(!tr)return;let acc=0,lt=0,busy=0;
+ tr.addEventListener('wheel',e=>{const d=tr.querySelector('.act');e.stopPropagation();if(!d||d.scrollWidth<=d.clientWidth+2)return;e.preventDefault();
+  const now=performance.now();if(now-lt>220)acc=0;lt=now;let v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(e.deltaMode==1)v*=33;else if(e.deltaMode==2)v*=d.clientWidth;acc+=v;
+  if(Math.abs(acc)<40||now<busy)return;const b=[...d.children].find(x=>x.tagName=='BUTTON'&&x.offsetWidth),gp=parseFloat(getComputedStyle(d).columnGap)||6,st=b?b.offsetWidth+gp:d.clientWidth*.8;
+  const to=Math.max(0,Math.min(d.scrollWidth-d.clientWidth,Math.round((d.scrollLeft+Math.sign(acc)*st)/st)*st));acc=0;busy=now+170;d.scrollTo({left:to,behavior:'smooth'})},{passive:false,capture:true})})();
 </script></body></html>
