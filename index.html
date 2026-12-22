@@ -380,7 +380,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.7.0';
+const GAMEVER='5.7.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4544,6 +4544,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.7.1',a:['Corregido: no aparecían las novedades, no funcionaba «Buscar actualizaciones» y el menú de la partida no abría ni dejaba salir'],q:[]},
  {v:'5.7.0',a:['Con iniciativa alta, tus escuadras superadas o inmovilizadas también pueden pedir fuego a un mortero tuyo que esté libre (sin blanco y sin órdenes tuyas en los últimos 40 s), aunque no esté en modo automático. El mortero dispara unos 25 s y queda libre otra vez. En 40 combates iguales, la escuadra causa más del doble de daño (300 contra 130).']},
  {v:'5.6.0',a:['Apoyo de vehículos en la IA enemiga: cuando una escuadra enemiga está superada o inmovilizada, llama al vehículo armado libre más cercano (IFV, Humvee o técnica), que se coloca detrás de ella para darle fuego. En 90 combates iguales, la escuadra apoyada causa unas tres veces más daño (427 contra 144) y sufre menos (299 contra 333).']},
  {v:'5.5.0',a:['Pedir apoyo de fuego: cuando una escuadra está superada en número o inmovilizada por el fuego, pide al mortero libre más cercano (en modo automático) que dispare sobre el grupo enemigo, siempre que no haya tropas propias cerca del blanco. En pruebas con los mismos combates, la escuadra causa casi el triple de daño (316 contra 116).']},
@@ -4658,7 +4659,7 @@ const NEWS=[
  {v:'3.7.0',a:['Botón «Buscar actualizaciones» en el menú principal','Las escuadras enemigas deciden por su cuenta según lo que ven'],q:[]},
  {v:'3.6.0',a:['Orden «Abastecer un punto»: un camión trabaja solo para una carpa','Los médicos de la ambulancia no son blanco del enemigo','Los compañeros rescatan heridos también durante el combate si hay oportunidad'],q:[]},
  {v:'3.5.1',a:[],q:['Barra superior del estado de los cuarteles']}];
-{const el=$('lobNewsL');if(el){const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));el.innerHTML=NEWS.map(n=>`<b>Versión ${n.v}</b>`+n.a.map(t=>`<div class="a">${esc(t)}</div>`).join('')+n.q.map(t=>`<div class="q">${esc(t)}</div>`).join('')).join('')}}
+try{const el=$('lobNewsL');if(el){const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));el.innerHTML=NEWS.map(n=>`<b>Versión ${n.v}</b>`+(n.a||[]).map(t=>`<div class="a">${esc(t)}</div>`).join('')+(n.q||[]).map(t=>`<div class="q">${esc(t)}</div>`).join('')).join('')}}catch(e){console.warn('novedades',e)}
 // botón «Buscar actualizaciones» del menú principal
 const UPD_RAW='https://raw.githubusercontent.com/Charry781/frente-norte-servidor.0.2/main/';
 function cmpVer(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
@@ -4796,7 +4797,7 @@ let gmPrev=null;
 function gmShow(v){const m=$('gm');if(v===m.hidden){}if(v){if(!started)return;m.hidden=false;try{gmFill()}catch(e){}$('gmConf').hidden=true;$('gmQuit').hidden=!APP;$('gmSur').hidden=!!over;gmSet();$('gmSnd').textContent=SND.on?'♪ Sonido: activado':'♪ Sonido: silenciado';if(!NETM&&!over){gmPrev=paused;paused=1;$('p').textContent='Reanudar'}}
  else{m.hidden=true;if(!NETM&&gmPrev!==null){paused=gmPrev;$('p').textContent=paused?'Reanudar':'Pausa';gmPrev=null}}}
 function gmToggle(){gmShow($('gm').hidden)}
-let gmAct=null;function gmAsk(q,f){gmAct=f;$('gmQ').textContent=q;$('gmConf').hidden=false}
+let gmAct=null;function gmAsk(q,f){gmAct=f;$('gmQ').textContent=q;$('gmConf').hidden=false;try{$('gmConf').scrollIntoView({block:'end'})}catch(e){}}
 function surrender(){if(over)return;SURR=1;if(NETM=='guest'){netSend({t:'c',a:'surr'});note(ME,'⚑ Te rendiste.');return}HQ[ME].hp=0;if(NETM=='host')note(1,'⚑ Tu rival se rindió.')}
 function backToMenu(){onReset();const u=APP&&window.FN.home?window.FN.home:location.pathname+'';setTimeout(()=>{location.href=u},NETM?400:0)}
 $('mnu').onclick=gmToggle;$('gmRes').onclick=()=>gmShow(false);$('gmSnd').onclick=()=>{sndToggle()};$('gmFs').onclick=()=>{toggleFS()};$('gmHud').oninput=e=>{hudZoom(+e.target.value/100);gmSet()};$('gmRes2').onchange=e=>resSet(+e.target.value);$('gmQual').onclick=()=>qualNext();{const b=$('gmMente'),ui=()=>{b.textContent='🧠 Iniciativa de los soldados: '+['desactivada','normal','alta (actúan solos)'][MNLV]};ui();b.onclick=()=>{MNLV=(MNLV+2)%3;MNON=MNLV>0;try{localStorage.setItem('fnMente',MNON?'on':'off');if(MNON)localStorage.setItem('fnIni',MNLV)}catch(e){}if(!MNON)for(const u of U){u.mShow=0;if(u.mA)mDrop(u)}ui()}}{const lb=document.getElementById('lbQual');if(lb)lb.onclick=()=>qualNext()}qualUI();
