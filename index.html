@@ -353,7 +353,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.91.0';
+const GAMEVER='4.92.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -3079,14 +3079,32 @@ function sbBuild(){if(SBQ||!SND.ctx)return;const sr=SBSR,rnd=Math.random;
  // ---- disparos: P = {crk: brillo del estampido, body: cuerpo, th: golpe grave, bd: caída del cuerpo, tl: cola, k: saturación}
  const SP={pis:{crk:3800,body:1300,th:170,bd:.045,tl:.16,k:1.4,len:.45},rif:{crk:3300,body:820,th:92,bd:.085,tl:.42,k:2.1,len:.95},smg:{crk:3900,body:1500,th:165,bd:.034,tl:.12,k:1.7,len:.4},mg:{crk:2300,body:560,th:66,bd:.125,tl:.55,k:2.7,len:1.05},
   fra:{crk:2300,body:600,th:78,bd:.13,tl:.7,k:2.1,len:1.6},can:{crk:1700,body:420,th:62,bd:.2,tl:.9,k:2.4,len:1.6}};
- const shotN=(P)=>mk(P.len,(d,n)=>{const v=.9+rnd()*.2,hp=BQ('hp',P.crk*v,.7),bp=BQ('bp',P.body*v,.9),tl=BQ('lp',1100*v,.7),ck=BQ('bp',4200,2);let ph=0;
-   for(let i=0;i<n;i++){const t=i/sr,e1=Math.exp(-t/.0022),e2=Math.exp(-t/P.bd),e3=t<.006?t/.006:Math.exp(-(t-.006)/P.tl);const f=P.th*v*(.45+.55*Math.exp(-t/.03));ph+=2*Math.PI*f/sr;
-    let x=hp(N())*e1*1.3+bp(N())*e2*1.1+Math.sin(ph)*Math.exp(-t/(P.bd*.9))*1.2+tl(BR())*e3*.35;if(t<.0008)x+=1.4*(1-t/.0008);d[i]=sat(x,P.k)}
-   refl(d,n,[[.011+rnd()*.008,.32,2600],[.027+rnd()*.015,.22,1800],[.055+rnd()*.03,.14,1200],[.11+rnd()*.05,.08,900]]);
-   if(P===SP.fra){for(const t0 of[.95,1.12]){const o=Math.round(t0*sr);for(let i=0;i<sr*.012&&o+i<n;i++)d[o+i]+=ck(N())*Math.exp(-i/sr/.003)*.25}}});
- const shotF=(P)=>mk(P.len+1.2,(d,n)=>{const v=.9+rnd()*.2,lp=BQ('lp',Math.min(900,P.body*1.2)*v,.8),lp2=BQ('lp',260,.7);let ph=0;
-   for(let i=0;i<n;i++){const t=i/sr,e=t<.004?t/.004:Math.exp(-(t-.004)/(P.bd*1.6+.05));ph+=2*Math.PI*P.th*.8*v/sr;d[i]=sat(lp(N())*e*1.2+Math.sin(ph)*Math.exp(-t/.09)*.7+lp2(BR())*Math.exp(-t/(P.tl+.3))*.25,1.3)}
-   refl(d,n,[[.18+rnd()*.15,.45,500],[.42+rnd()*.25,.3,380],[.75+rnd()*.35,.18,300]])});
+ // 4.92.0: disparos más realistas. Modelo físico: onda de presión de la boca (forma de Friedlander: subida instantánea,
+ // fase positiva y luego negativa), golpe grave del gas, ráfaga turbulenta, rebote en el suelo, ruido del mecanismo
+ // (cerrojo que va y vuelve) y cola exterior que "rueda" con ecos de árboles y casas. De lejos se pierden los agudos.
+ const FRD=(t,T,b)=>t<0||t>T*4?0:(1-t/T)*Math.exp(-b*t/T);
+ const SX={pis:{T1:.0007,T2:.005,gas:.003,mech:[.028,.05,.07],tl:.35},smg:{T1:.0008,T2:.006,gas:.0035,mech:[.022,.04,.06],tl:.4},rif:{T1:.0011,T2:.009,gas:.005,mech:[.035,.065,.08],tl:.75},
+  mg:{T1:.0014,T2:.012,gas:.006,mech:[.03,.055,.07],tl:.9},fra:{T1:.0019,T2:.015,gas:.008,mech:null,tl:1.3},can:{T1:.003,T2:.022,gas:.012,mech:null,tl:1.4}};
+ const shotN=(P)=>{const X=SX[Object.keys(SP).find(k=>SP[k]===P)]||SX.rif;return mk(P.len+X.tl*.6,(d,n)=>{const v=.9+rnd()*.2,T1=X.T1*v,T2=X.T2*v,g1=BQ('bp',P.body*v,.8),g2=BQ('hp',P.crk*v,.7),lpT=BQ('lp',2200,.7),rl=BQ('lp',1400*v,.6),rl2=BQ('lp',420,.7),gr=3.2+rnd()*2.5;let ph=0,am=1,amT=0;
+   for(let i=0;i<n;i++){const t=i/sr;
+    // onda de presión principal (aguda, seca) + onda larga (el "golpe" que se siente en el pecho)
+    let x=FRD(t,T1,1.6)*1.6+FRD(t,T2,1.1)*1.1;
+    // gas turbulento que sale tras la bala
+    const ge=t<.0004?t/.0004:Math.exp(-(t-.0004)/X.gas);x+=g1(N())*ge*.9+g2(N())*Math.exp(-t/.0018)*.8;
+    // cuerpo grave que baja de tono
+    ph+=2*Math.PI*P.th*v*(.55+.45*Math.exp(-t/.02))/sr;x+=Math.sin(ph)*Math.exp(-t/(P.bd*.45))*.6;
+    // cola exterior que rueda (amplitud que cambia lenta y al azar)
+    if(t>amT){amT=t+.03+rnd()*.05;am=.55+rnd()*.6}const te=t<.012?t/.012:Math.exp(-(t-.012)/X.tl);x+=(rl(N())*.7+rl2(BR())*.6)*te*.19*am;
+    d[i]=sat(x,1.25)}
+   // rebote en el suelo (a 1,5 m de altura llega ~4 ms después) y primeras reflexiones
+   refl(d,n,[[gr/1000,.55,3200],[.018+rnd()*.012,.18,2200],[.06+rnd()*.05,.12,1300],[.16+rnd()*.12,.09,900],[.35+rnd()*.2,.06,600]]);
+   // mecanismo: cerrojo atrás, vaina expulsada, cerrojo adelante (metálico, corto y bajito)
+   if(X.mech){const rs=[BQ('bp',2700+rnd()*500,9),BQ('bp',4300+rnd()*700,10),BQ('bp',1900+rnd()*300,7)];X.mech.forEach((tm,k)=>{const o=Math.round((tm*(.9+rnd()*.2))*sr);for(let i=0;i<sr*.02&&o+i<n;i++){const e=Math.exp(-i/sr/.0035);d[o+i]+=rs[k](N()*e)*(k==1?.05:.08)}})}
+   if(P===SP.fra){const ck=BQ('bp',3600,6);for(const t0 of[.95,1.12]){const o=Math.round(t0*sr);for(let i=0;i<sr*.012&&o+i<n;i++)d[o+i]+=ck(N())*Math.exp(-i/sr/.003)*.3}}})};
+ const shotF=(P)=>{const X=SX[Object.keys(SP).find(k=>SP[k]===P)]||SX.rif;return mk(P.len+1.6,(d,n)=>{const v=.9+rnd()*.2,lp=BQ('lp',650*v,.7),lp2=BQ('lp',300,.7),rl=BQ('lp',520*v,.6);let am=1,amT=0;
+   for(let i=0;i<n;i++){const t=i/sr;let x=lp(FRD(t,X.T2*1.6*v,1.1)*2.2+N()*Math.exp(-t/(X.gas*2.5))*.5);x+=lp2(BR())*(t<.01?t/.01:Math.exp(-(t-.01)/.12))*.5;
+    if(t>amT){amT=t+.04+rnd()*.08;am=.4+rnd()*.8}x+=rl(N())*(t<.05?t/.05:Math.exp(-(t-.05)/(X.tl+.4)))*.35*am;d[i]=sat(x,1.2)}
+   refl(d,n,[[.12+rnd()*.15,.5,480],[.38+rnd()*.25,.34,360],[.7+rnd()*.4,.22,280],[1.1+rnd()*.4,.12,220]])})};
  // ---- explosiones (k: tamaño)
  const boomN=(k)=>mk(2.2+k,(d,n)=>{const fl=BQ('lp',5200,.7),v=.9+rnd()*.2,hp=BQ('hp',1000,.7),bp=BQ('bp',420*v,.8),lp=BQ('lp',220,.7),db=BQ('bp',3200,1.5);let ph=0,deb=0,dg=0;
    for(let i=0;i<n;i++){const t=i/sr;const f=(26+46*Math.exp(-t/.09))*v;ph+=2*Math.PI*f/sr;
@@ -3126,7 +3144,7 @@ function sbBuild(){if(SBQ||!SND.ctx)return;const sr=SBSR,rnd=Math.random;
  // 4.89.0: sin gritos ni quejidos (richi no los quiere; ya no se generan)
  const clk=(f1,f2,len,th)=>mk(len,(d,n)=>{const h=BQ('bp',f1,2.2),h2=BQ('bp',f2,3);for(let i=0;i<n;i++){const t=i/sr,u=t-.034;d[i]=sat(h(N())*Math.exp(-t/.0035)*1.3+(u>0?h2(N())*Math.exp(-u/.005)*.8:0)+Math.sin(2*Math.PI*th*t)*Math.exp(-t/.016)*.7,1.5)}});
  for(let i=0;i<3;i++){add('uiclk',()=>clk(2600,3600,.09,190));add('uitab',()=>clk(1500,2300,.13,120))}
- for(const T in SP){add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]))}for(const T in SP){add(T+'N',()=>shotN(SP[T]));add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]))}
+ for(const T in SP){add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]))}for(const T in SP){for(let i=0;i<4;i++)add(T+'N',()=>shotN(SP[T]));add(T+'F',()=>shotF(SP[T]));add(T+'F',()=>shotF(SP[T]))}
  for(let i=0;i<3;i++){add('bsN',()=>boomN(.7));add('blN',()=>boomN(1.25))}for(let i=0;i<2;i++){add('bsF',()=>boomF(.8));add('blF',()=>boomF(1.3))}
  for(let i=0;i<4;i++)add('snap',snap);for(let i=0;i<3;i++){add('ric',ric);add('cas',casing)}for(let i=0;i<2;i++){add('mort',mortL);add('rpg',rpgL)}add('smk',smoke);
  SBQ=J;const run=()=>{const t0=performance.now();while(SBQ.length&&performance.now()-t0<8){try{SBQ.shift()()}catch(e){}}if(SBQ.length)setTimeout(run,30);else SBR=true};setTimeout(run,50)}
@@ -4372,6 +4390,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'4.92.0',a:['Disparos más realistas: onda de presión seca de la boca, golpe grave del gas, rebote en el suelo, ruido del cerrojo y de la vaina, y cola que rueda con ecos de árboles y casas; de lejos se oyen como un estampido sordo con eco','Más variantes de cada arma para que una ráfaga no suene repetida'],q:[]},
  {v:'4.91.0',a:['Los textos del juego ya no se seleccionan ni se resaltan en azul mientras juegas'],q:[]},
  {v:'4.89.0',a:[],q:['Gritos y quejidos de los soldados heridos (tuyos y enemigos)']},
  {v:'4.88.0',a:['Soldados con modelo nuevo: casco con funda, chaleco con portacargadores, mochila, brazos y piernas con volumen y el arma bien sujeta; cada rol se distingue (radio con antena, médico con mochila blanca y cruz, lanzacohetes con cohetes a la espalda)','Animaciones nuevas de heridos: boca arriba se retuercen apretándose la herida y levantan el brazo pidiendo ayuda, boca abajo estiran el brazo, sentados se sujetan la pierna y al arrastrarse tiran con los codos con una pierna herida','El herido arrastrado va inerte con los brazos sobre la cabeza y la cabeza hacia quien lo arrastra','Transición suave entre cuadros de los heridos y cuerpos caídos con el arma al lado'],q:['Quitados el brazo y la cabeza dibujados aparte sobre los heridos (ahora vienen en el modelo)']},
