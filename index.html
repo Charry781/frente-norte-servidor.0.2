@@ -482,7 +482,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.35.0';
+const GAMEVER='5.36.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -5202,7 +5202,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'0.0.0',a:['Rescate de heridos bajo fuego: el soldado que arrastra a un compañero encara su arma hacia el enemigo y dispara mientras retrocede, en vez de ir indefenso'],q:[]},
+ {v:'5.36.0',a:['Rescate de heridos bajo fuego: el soldado que arrastra a un compañero encara su arma hacia el enemigo y dispara mientras retrocede, en vez de ir indefenso'],q:[]},
  {v:'5.35.0',a:['Los vehículos ya no se quedan detenidos lejos de su destino: el que cede el paso deja de esperar cuando el otro ya llegó, y el que va y viene sin poder entrar a su lugar se queda donde está si ya está cerca o busca otro sitio libre si está lejos'],q:['Vehículos esperándose entre sí sin moverse','Camiones yendo y viniendo sin llegar a su lugar']},
  {v:'5.34.0',a:['Orden nueva «Limpiar área urbana»: selecciona infantería, dibuja la zona alrededor de las casas y las revisan una por una','Medio equipo rodea la casa y la cubre; la otra mitad se pega a la puerta, entra y revisa las 4 habitaciones. Luego sostienen la casa desde las ventanas mientras la cobertura salta a la siguiente','Si hay enemigos dentro, la asaltan con granada y fuego de cobertura. Con varias escuadras, cada una toma casas distintas','En el mapa ves cada casa: pendiente (?), en revisión (›) o limpia (✓). Al terminar se quedan protegiendo la zona; si pierden a más de la mitad, se detienen y te avisan'],q:[]},
  {v:'5.33.0',a:['Ángulos de disparo en ventanas, entrenados con miles de asaltos simulados: los soldados dentro de una casa eligen la ventana que cubre a más enemigos, se reparten entre las paredes y dejan las ventanas donde solo reciben fuego','Dentro de la ventana se colocan en el lado contrario al enemigo para tirar en ángulo y exponerse menos. En las pruebas causan un 34 % más de bajas','En la trinchera los soldados se separan unos 7 m entre sí en vez de 3: una granada o una ráfaga ya no alcanza a varios. En las pruebas, casi la mitad de bajas propias'],q:[]},
