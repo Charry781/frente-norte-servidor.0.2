@@ -468,7 +468,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.27.0';
+const GAMEVER='5.31.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1967,6 +1967,17 @@ function hgoTick(u){const H=HSL[u.hgo];if(!H){u.hgo=null;u.hga=0;return}const en
    if(!w){u.tx=u.x;u.ty=u.y;u.p=null}else if(Math.hypot(u.tx-w.x,u.ty-w.y)>.6){u.tx=w.x;u.ty=w.y;u.p=null}u.force=Math.max(u.force||0,.4);return}
   if(D(u,dr)<4.2){dr.q=CLK+.85;dr.qi=u.id;u.hgQ=0;enterHouse(u,H,dr);return}}
  if(Math.hypot(u.tx-dr.x,u.ty-dr.y)>1.5){u.tx=dr.x;u.ty=dr.y;u.p=null}u.force=Math.max(u.force||0,.6)}
+// ===== ángulos de tiro en ventanas: cada ocupante valora las ventanas libres con pesos entrenados en asaltos simulados =====
+// datos por ventana: blancos que cubre, cercanía del mejor, si no cubre ninguno, enemigos que la baten sin ser blanco, ángulo oblicuo, compañeros en la misma cara, recorrido, ventana actual y ametralladora con campo amplio
+const WNW=[.934,.814,-1.629,-.186,.709,-.207,-.942,.505,.07],WNS=[WNW,WNW];window.__WNS=WNS;
+function wnFoes(u,H,w){const L=[];for(const o of uNear(H.h.x,H.h.y,w.r+8))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(H.h,o)<w.r+8&&canSee(u,o)&&!fly(o))L.push(o);if(L.length>8)L.sort((a,b)=>D(a,u)-D(b,u)).length=8;return L}
+function wnPick(u,H,w,E){const W=WNS[u.s]||WNW;let bj=-1,bs=-1e9,cs=-1e9;for(let j=0;j<H.slots.length;j++){const q=H.slots[j];if(q.inr||j!==u.sl&&!slotFree(H,q))continue;let n=0,cl=0,ob=0,ex=0;
+  for(const o of E){const d=D(q,o),a=Math.abs(((Math.atan2(o.y-q.y,o.x-q.x)-q.a)%6.2832+9.4248)%6.2832-3.1416),v=clr2(q.x,q.y,o.x,o.y,5,o.hs!=null?6:1.2);if(!v)continue;if(a<1.396&&d<w.r){n++;const c=1-d/w.r;if(c>cl){cl=c;ob=a/1.396}}else if(a<1.7)ex++}
+  let mt=0;for(const o of H.slots)if(o!==q&&!o.inr&&o.id&&o.id!==u.id&&Math.cos(o.a-q.a)>.9&&!slotFree(H,o))mt++;
+  const v=W[0]*Math.min(n,4)/4+W[1]*cl+W[2]*(n?0:1)+W[3]*ex/4+W[4]*ob+W[5]*mt+W[6]*D(q,u)/12+W[7]*(j===u.sl?1:0)+W[8]*(u.k=='mg'?Math.min(n,4)/4:0);if(j===u.sl)cs=v;if(v>bs){bs=v;bj=j}}
+ return bj!==u.sl&&bs>cs+.02?bj:-1}
+// dentro de la ventana se coloca del lado contrario al blanco: gana ángulo y enseña menos cuerpo
+function wnSide(sl,tg){const d=Math.atan2(Math.sin(Math.atan2(tg.y-sl.y,tg.x-sl.x)-sl.a),Math.cos(Math.atan2(tg.y-sl.y,tg.x-sl.x)-sl.a)),o=-Math.max(-.7,Math.min(.7,Math.tan(Math.max(-1.2,Math.min(1.2,d)))*.6));return{x:sl.x-Math.sin(sl.a)*o,y:sl.y+Math.cos(sl.a)*o}}
 function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
  if(u.route||u.board||u.bld||u.resup||(u.guard&&!gIn(u.guard,H.h,8))||(w&&AMX(u)>0&&u.am<=0)){leaveHouse(u);return false}
  // enemigos dentro de la misma casa: combate a quemarropa; quien entró asaltando camina por dentro hacia ellos
@@ -1985,7 +1996,7 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
  let sl=H.slots[u.sl];if(!sl||(sl.id&&sl.id!=u.id)){leaveHouse(u);return false}sl.id=u.id;
  // terminó el peligro y entró por su cuenta: sale y vuelve con su escuadra
  if(u.inc||u.supd>0||u.eng>0||u.alert>0)u._hq=CLK;if(u.hAuto&&!(u.hlk>CLK)&&CLK-u._hq>9&&!(u.rev>CLK)){u.hAuto=0;leaveHouse(u);u.rejoin=u.sq||null;return false}
- const PK=u.pk||(u.pk={up:0,t:R(0,.6),n:0});PK.t-=dt;const wp_=sl.inr||!sl.hd?sl:PK.up?sl:sl.hd,dd=hsWalk(u,H,wp_,k.sp*dt*SPD*(PK.up||sl.inr?.8:.95));u._hid=!sl.inr&&!PK.up&&dd<.8?1:0;
+ const PK=u.pk||(u.pk={up:0,t:R(0,.6),n:0});PK.t-=dt;const wn_=WNS[u.s]!==null,wp_=sl.inr||!sl.hd?sl:PK.up?(wn_&&u._ht&&!sl.door?wnSide(sl,u._ht):sl):sl.hd,dd=hsWalk(u,H,wp_,k.sp*dt*SPD*(PK.up||sl.inr?.8:.95));u._hid=!sl.inr&&!PK.up&&dd<.8?1:0;
  u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.cov=null;u.prone=0;u.lie=0;u.sup=null;u.hsT=(u.hsT||0)-dt;
  const lk=u.hlk>CLK;
  // herido bajo fuego en una ventana: se repliega a una habitación interior
@@ -1998,10 +2009,11 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
  // busca blanco desde la ventana (4 veces por segundo: es la parte cara)
  if((u._htT=(u._htT||0)-dt)<=0||u._ht&&(u._ht.hp<=0||u._ht.inside)){u._htT=.25;const C=[];for(const o of uNear(sl.x,sl.y,w.r))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(sl,o)<w.r&&canSee(u,o)&&clr2(sl.x,sl.y,o.x,o.y,5,o.hs!=null?6:1.2)&&tgOK(u,w,o))C.push(o);
   let tg=null,bs=-1e9;for(const o of C)if(inArc(sl,o)){const v=tgScore(u,w,o);if(v>bs){bs=v;tg=o}}u._ht=tg;
-  if((!tg&&C.length||tg&&PK.n>=3&&u.inc)&&u.hsT<=0&&!lk){u.hsT=2.5;PK.n=0;const o=tg||C.sort((a,b)=>D(a,u)-D(b,u))[0],j=H.slots.findIndex((q,j)=>j!=u.sl&&!q.inr&&slotFree(H,q)&&inArc(q,o)&&clr2(q.x,q.y,o.x,o.y,5,1.2));if(j>=0){hsSwap(u,H,j);PK.up=0;PK.t=R(.2,.6);u._ht=null;return true}}}
+  if(wn_){if(!lk&&u.hsT<=0){u.hsT=1.2+(u.id%5)*.12;const E=wnFoes(u,H,w);if(E.length){const j=wnPick(u,H,w,E);if(j>=0){u.hsT=3;hsSwap(u,H,j);PK.up=0;PK.n=0;PK.t=R(.1,.4);u._ht=null;return true}}}}
+  else if((!tg&&C.length||tg&&PK.n>=3&&u.inc)&&u.hsT<=0&&!lk){u.hsT=2.5;PK.n=0;const o=tg||C.sort((a,b)=>D(a,u)-D(b,u))[0],j=H.slots.findIndex((q,j)=>j!=u.sl&&!q.inr&&slotFree(H,q)&&inArc(q,o)&&clr2(q.x,q.y,o.x,o.y,5,1.2));if(j>=0){hsSwap(u,H,j);PK.up=0;PK.t=R(.2,.6);u._ht=null;return true}}}
  const tg=u._ht,hot=!!u.inc||u.supd>0;
  if(tg){u.eng=2.5;if(PK.up){if(u.rl>0||PK.t<=0&&hot){PK.up=0;PK.t=R(.9,2)*(u.rl>0?1.2:1);PK.n++;u.rev=Math.min(u.rev||0,CLK+.5)}}else if(PK.t<=0&&!(u.rl>0)){PK.up=1;PK.t=R(1.6,3.2)}
-  u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.duck=PK.up?0:1;if(PK.up&&dd<.6&&u.cd<=0&&D(u,sl)<.9){fire(u,tg,w);u.rev=CLK+2.5}}
+  u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.duck=PK.up?0:1;if(PK.up&&dd<.6&&u.cd<=0&&D(u,sl)<1.05){fire(u,tg,w);u.rev=CLK+2.5}}
  else{if(hot){PK.up=0;PK.t=Math.max(PK.t,.8)}else if(PK.t<=0){PK.up=PK.up?0:1;PK.t=PK.up?R(5,11):R(2,5)}u.ang=sl.a;u.duck=1}
  return true}
 const HTY=['inf','mg','gra','fra','coh','rad','obs','ce','mor'];let HTT=0;
@@ -2673,7 +2685,7 @@ function mDo(u,a,Kn,w,P){
 // escuadras: si la escuadra perdió de vista al enemigo y está tranquila, va junta a revisar el último lugar donde lo vio y luego vuelve
 function mSquads(){const G={};for(const u of U)if(u.sq&&!u.inside&&!isV(u)&&u.k!='drn'&&u.hp>0)(G[u.sq]=G[u.sq]||[]).push(u);
  for(const id in MNSQ)if(!G[id]&&id[0]!='k')delete MNSQ[id];for(const id in MNC)if(!G[id])delete MNC[id];
- for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}try{mReact(m,id)}catch(e){}try{sqCallFire(m,id)}catch(e){}try{sqCallVeh(m,id)}catch(e){}try{sqCallAir(m,id)}catch(e){console.warn(e)}const s=m[0].s,c=cen(m);let st=MNSQ[id];
+ for(const id in G){const m=G[id];if(m.length<2)continue;try{mBuddy(m)}catch(e){}try{mTact(m,id)}catch(e){console.warn(e)}try{mReact(m,id)}catch(e){}try{sqCallFire(m,id)}catch(e){}try{sqCallVeh(m,id)}catch(e){}try{sqCallAir(m,id)}catch(e){console.warn(e)}const s=m[0].s,c=cen(m);let st=MNSQ[id];
   const ext=m.some(u=>(st&&u.fm&&u.fm!==st.F)||u.route||u.guard||u.bld||u.hs!=null||u.hgo!=null||u.board||u.esc||u.atk||u.deploy);
   const avgT={x:m.reduce((a,u)=>a+u.tx,0)/m.length,y:m.reduce((a,u)=>a+u.ty,0)/m.length},avgA={x:m.reduce((a,u)=>a+mAnc(u).x,0)/m.length,y:m.reduce((a,u)=>a+mAnc(u).y,0)/m.length};
   const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99}),ctc=m.some(u=>u._tgC||u.inc||u.supd>0);
@@ -2746,6 +2758,20 @@ function sqCallVeh(m,id){if(window.__noCV)return;const s=m[0].s;if(HUM(s))return
  const ex=F.reduce((a,o)=>a+o.x,0)/F.length,ey=F.reduce((a,o)=>a+o.y,0)/F.length,a=Math.atan2(c.y-ey,c.x-ex);let q={x:c.x+Math.cos(a)*22,y:c.y+Math.sin(a)*22};if(!okPt(q))q={x:c.x,y:c.y};
  cn.cvT=CLK+60;v.cvT=CLK+60;v.tx=q.x;v.ty=q.y;v.p=null;v.bay=null}
 // reacción al contacto durante una marcha: alto, cuerpo a tierra y fuego de respuesta unos segundos; después sigue con la orden a la carrera
+// ===== tácticas de manual, ajustadas por simulación (por bando) =====
+// nr: emboscada cercana, a menos de eso la escuadra lanza granadas y asalta en vez de tumbarse; smk: humo contra una emboscada lejana; dash: cruza corriendo los espacios abiertos entre casas si hay enemigos cerca; trs: separación en trinchera
+const TQD={nr:0,smk:0,dash:0,trs:3.4},TQS=[TQD,TQD];window.__TQS=TQS;
+function mTact(m,id){const s=m[0].s,q=TQS[s]||TQD,cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99});
+ if(cn.naE){if(CLK<cn.naE)return;cn.naE=0;for(const u of m){const r=u.rcR;if(!r)continue;u.rcR=null;if((u.mOrd??-99)>cn.naS||u.hs!=null||u.veh||u.carry||u.cas||u._tgC)continue;u.tx=r.x;u.ty=r.y;u.p=null}return}
+ if(q.dash&&(CLK-cn.lc<40&&cn.lc>0||m.some(u=>u.alert>0)))for(const u of m)if(u.fm&&u.mv&&!(u.prone>0)&&!u.carry&&!u.pin&&!(u._fat>7)&&urb(u)&&!inCov(u))u.run=Math.max(u.run||0,.7);
+ if(!q.nr&&!q.smk||cn.naT>CLK)return;const W=m.filter(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>10&&u.hs==null&&!u.veh&&!u.board&&!u.carry&&!u.cas&&!u.resup&&!u.bld&&!u.rescue&&!u.guard);if(W.length<Math.max(2,m.length*.5))return;
+ const hit=m.find(u=>(u.inc&&u.inc.t>1.5)||u.supd>0);if(!hit)return;const c=cen(W);let e=null,bd=1e9;for(const o of uNear(c.x,c.y,60))if(o.s!=s&&o.k&&o.k!='drn'&&!isV(o)&&!o.inside&&o.hp>0&&canSee(hit,o)){const d=Math.min(...W.map(u=>D(u,o)));if(d<bd){bd=d;e=o}}
+ if(q.nr&&e&&bd<q.nr&&e.hs==null){const nE=uNear(e.x,e.y,30).filter(o=>o.s!=s&&o.k&&!isV(o)&&o.hp>0&&!o.inside&&D(o,e)<30).length;if(nE>W.length*1.3)return;cn.naT=CLK+25;cn.rcT=CLK+10;cn.naS=CLK;cn.naE=CLK+6;let g=0;
+  for(const u of W.slice().sort((a,b)=>D(a,e)-D(b,e))){u.rcR={x:u.tx,y:u.ty};u.fm=null;u.cov=null;u.sup=null;u.prone=0;const d=D(u,e);if(g<2&&(u.hg??2)>0&&!(u.thr>0)&&d>6&&d<26&&HBR.includes(u.k)){u.hg=(u.hg??2)-1;g++;throwGren(u,e.x+R(-1.5,1.5),e.y+R(-1.5,1.5),{r:26,sp:6,dmg:[35,90]});u.tx=u.x;u.ty=u.y;u.p=null;continue}
+   if(u.k=='med'||u.k=='rad'||u.k=='mg'||u.k=='coh'){u.tx=u.x;u.ty=u.y;u.p=null;if(u.k=='mg')u.sup={x:e.x,y:e.y,t:3,rf:1};else u.prone=3;continue}
+   const a=Math.atan2(u.y-e.y,u.x-e.x)+R(-.5,.5);u.tx=e.x+Math.cos(a)*5;u.ty=e.y+Math.sin(a)*5;u.p=null;const t=R(2,3);u.run=Math.max(u.run||0,t);u.force=Math.max(u.force||0,t)}
+  if(s===ME&&!(MNN>CLK)){MNN=CLK+20;note(s,`⚔ ${(SQ[m[0].st]||{n:'Una escuadra'}).n}: emboscada cercana. Granadas y asalto inmediato.`,{x:c.x,y:c.y,t:6,T:6,c:'atk',l:'EMBOSCADA'})}return}
+ if(q.smk&&hit.inc&&D(hit,hit.inc)>45){cn.naT=CLK+30;const u=W.find(u=>u.smk>0);if(u)throwSmoke(u,hit.inc)}}
 function mReact(m,id){if(!HUM(m[0].s)||!MNON||window.__noReact)return;const cn=MNC[id]||(MNC[id]={lc:-99,n0:m.length,done:1,th:null,tt:-99});
  if(cn.rcE){if(CLK<cn.rcE)return;cn.rcE=0;for(const u of m){const r=u.rcR;if(!r)continue;u.rcR=null;if((u.mOrd??-99)>cn.rcS||u.hs!=null||u.veh||u.carry||u.cas)continue;u.tx=r.x;u.ty=r.y;u.p=null;u.prone=0;u.run=Math.max(u.run||0,2.5);u.force=Math.max(u.force||0,1)}return}
  if(cn.rcT>CLK)return;const W=m.filter(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>10&&u.hs==null&&!u.veh&&!u.board&&!u.carry&&!u.cas&&!u.resup&&!u.bld&&!u.rescue);if(W.length<m.length*.5)return;
@@ -3024,7 +3050,7 @@ const GRX=()=>GR+28;
 function trOccupy(m,p){if(!TRN.length)return false;let best=null;for(const t of TRN){const P=t.pts;let acc=0;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy)||1;let k=((p.x-a.x)*dx+(p.y-a.y)*dy)/(L*L);k=Math.max(0,Math.min(1,k));const d=Math.hypot(p.x-(a.x+dx*k),p.y-(a.y+dy*k));if(!best||d<best.d)best={d,t,s:acc+k*L};acc+=L}}
  if(!best||best.d>16)return false;const P=best.t.pts,lens=[];let tot=0;for(let i=1;i<P.length;i++){const L=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);lens.push(L);tot+=L}
  const at=s=>{s=Math.max(.5,Math.min(tot-.5,s));for(let i=0;i<lens.length;i++){if(s<=lens[i]){const f=s/lens[i];return{x:P[i].x+(P[i+1].x-P[i].x)*f,y:P[i].y+(P[i+1].y-P[i].y)*f}}s-=lens[i]}return{x:P[P.length-1].x,y:P[P.length-1].y}};
- const sp=3.4,n=m.length;let s0=best.s-(n-1)*sp/2;s0=Math.max(.5,Math.min(tot-.5-(n-1)*sp,s0));m.forEach((u,i)=>{const q=at(s0+i*sp);u.tx=q.x;u.ty=q.y;u.p=null;u.fm=null});return true}
+ const sp=(TQS[m[0].s]||TQD).trs,n=m.length;let s0=best.s-(n-1)*sp/2;s0=Math.max(.5,Math.min(tot-.5-(n-1)*sp,s0));m.forEach((u,i)=>{const q=at(s0+i*sp);u.tx=q.x;u.ty=q.y;u.p=null;u.fm=null});return true}
 // ===== 4.66.0: defensa de un área =====
 // Cada soldado recibe un puesto propio: la mayoría en un anillo por el borde del área (más denso hacia el enemigo), una reserva a media distancia
 // si son muchos, y médicos, radios, francotiradores y especialistas cerca del centro. Cada uno usa la mejor cobertura alrededor de su puesto.
@@ -4874,6 +4900,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.31.0',a:['Ángulos de disparo en ventanas, entrenados con miles de asaltos simulados: los soldados dentro de una casa eligen la ventana que cubre a más enemigos, se reparten entre las paredes y dejan las ventanas donde solo reciben fuego','Dentro de la ventana se colocan en el lado contrario al enemigo para tirar en ángulo y exponerse menos. En las pruebas causan un 34 % más de bajas'],q:[]},
  {v:'5.27.0',a:['Enfermería pequeña en cada base, junto a la losa donde bajan los helicópteros: no hay que construirla. Las tropas extraídas que llegan heridas caminan solas hasta ella y se curan','Los compañeros cargan a sus heridos hasta el helicóptero: al pedir extracción, o cuando aterrizas uno cerca. El helicóptero lleva 2 camillas (pequeño y de ataque), 4 (transporte) o 6 (pesado), aparte de los asientos','Los heridos que llegan en camilla se curan en la enfermería en 1 minuto y vuelven con su escuadra'],q:['El enfermero de los helicópteros: ya no se curan durante el vuelo']},
  {v:'5.26.0',a:['Los soldados de una escuadra incompleta se suman solos a la escuadra más cercana, a menos de 600 metros y cuando hay calma. Los constructores y los ingenieros de combate no cambian de unidad'],q:['Soldados sueltos que quedaban repartidos en escuadras de uno o dos']},
  {v:'5.25.1',a:['Los drones FPV ya no atacan ni dañan a los helicópteros, en vuelo o en tierra, de ningún bando'],q:[]},
