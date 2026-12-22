@@ -378,7 +378,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='4.99.0';
+const GAMEVER='5.0.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -1185,7 +1185,10 @@ function vAvoid(u){const vm=K[u.k].sp*SPD*vsm(u),dxu=Math.cos(u.ang||0),dyu=Math
  // cruce: cede el paso quien tiene al otro a su derecha (la ambulancia tiene prioridad)
  const pu=VPRI[u.k]??1,pv=VPRI[v.k]??1;const yu=pu==4&&pv!=4?false:pv==4&&pu!=4?true:side>0;
  if(!yu&&v._avM=='yield'&&v._avV===u)return;if(yu)vSet(u,'yield',v,u._avT||0,{x:best.x,y:best.y},best.k);else if(!(v._avM&&v._avV!==u&&v._avK<best.k))vSet(v,'yield',u,v._avT||0,{x:best.x,y:best.y},best.k)}
-function truckMove(u,dt){const fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(fin<3){u.p=null;u.vs=0;return}if(!u.p){if(VPB<=0&&(u._pwv=(u._pwv||0)+dt)<.5){u.vs=(u.vs||0)*.9;return}VPB--;u._pwv=0;u.p=vehPath(u,u.tx,u.ty);u.pi=0;if(!u.p||!u.p.length){u.p=[{x:u.tx,y:u.ty}]}}
+function truckMove(u,dt){if(u._hpL!=null&&u.hp<u._hpL-.3)u._uf=CLK;u._hpL=u.hp;const UF_=CLK-(u._uf??-99)<6&&u.k!='ifv'&&u.k!='tec';let fin=Math.hypot(u.tx-u.x,u.ty-u.y);
+ if(UF_&&fin<3&&(u.k=='trk'||u.k=='amb')&&!u.log&&!(u.pax||[]).length&&!U.some(o=>o.board==u.id)&&!(u._ufm>CLK)){u._ufm=CLK+20;const q=rearSpot(u);if(q){truckGo(u,q.x,q.y);fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(HUM(u.s)&&!(VUFN>CLK)){VUFN=CLK+30;note(u.s,`🚚 Un ${VC_[u.k]?VC_[u.k].toLowerCase():'vehículo'} recibe disparos detenido y se aparta por su cuenta a un lugar cubierto.`,{x:u.x,y:u.y,t:6,T:6,c:'atk',l:'VEHÍCULO'})}}}
+ if(UF_&&fin>=3&&HUM(u.s)&&!(u._ufN>CLK)&&!(VUFN>CLK)){u._ufN=CLK+40;VUFN=CLK+30;note(u.s,`🚚 Un vehículo cae en una emboscada ${zona(u.s,u.x,u.y)}: acelera y atraviesa la zona de fuego sin detenerse.`,{x:u.x,y:u.y,t:6,T:6,c:'atk',l:'EMBOSCADA'})}
+ if(fin<3){u.p=null;u.vs=0;return}if(!u.p){if(VPB<=0&&(u._pwv=(u._pwv||0)+dt)<.5){u.vs=(u.vs||0)*.9;return}VPB--;u._pwv=0;u.p=vehPath(u,u.tx,u.ty);u.pi=0;if(!u.p||!u.p.length){u.p=[{x:u.tx,y:u.ty}]}}
  if(u._avM=='yield'||u._avM=='fol')u._pw=null;
  {const q0=u.p[u.pi]||{x:u.tx,y:u.ty},dq=Math.hypot(q0.x-u.x,q0.y-u.y);if(!u._pw||u._pw.p!==u.p){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:u._pw&&u._pw.n||0}}
   else if(CLK-u._pw.t>5){const prog=u.pi>u._pw.pi||u._pw.d-dq>5;if(prog){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:0}}else{const n=(u._pw.n||0)+1;
@@ -1204,10 +1207,10 @@ function truckMove(u,dt){const fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(fin<3){u.p=n
   while(i<u.p.length){const w=u.p[i],ex=w.x-px,ey=w.y-py,L=Math.hypot(ex,ey);if(L>1e-3){dx=ex/L;dy=ey/L}if(L>=rem){px+=dx*rem;py+=dy*rem;rem=0;break}px=w.x;py=w.y;rem-=L;i++}
   if(rem<=0||i<u.p.length-1)car={x:px-dy*OFS,y:py+dx*OFS}}
  const q=car||QP(u.pi)||{x:u.tx,y:u.ty},dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy),want=Math.atan2(dy,dx);u.ang=u.ang||0;let da=want-u.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
- let vm=K[u.k].sp*SPD*vsm(u);if(u._escN&&u._escSp)vm=Math.min(vm,Math.max(vm*.35,u._escSp));
+ let vm=K[u.k].sp*SPD*vsm(u)*(UF_?1.2:1);if(u._escN&&u._escSp)vm=Math.min(vm,Math.max(vm*.35,u._escSp));
  const sgn=da>0?1:-1,cx=u.x+Math.cos(u.ang+sgn*1.5708)*Rt,cy=u.y+Math.sin(u.ang+sgn*1.5708)*Rt,inCirc=Math.hypot(q.x-cx,q.y-cy)<Rt*.95&&Math.abs(da)>.5;
  let tv=vm*(Math.abs(da)>.35?Math.max(.3,1-Math.abs(da)*.5):1);if(u.pi>=u.p.length-1&&fin<20)tv=Math.min(tv,Math.max(vm*.25,fin*1.2));
- if(u._yv>0){u._yv-=dt;tv=Math.min(tv,vm*.05)}
+ if(u._yv>0){u._yv-=dt;if(!UF_)tv=Math.min(tv,vm*.05)}
  if(u._avM=='yield'&&u._avP){const dP=Math.hypot(u._avP.x-u.x,u._avP.y-u.y),[hu_]=VDIM[u.k]||[6.5,3];tv=Math.min(tv,Math.max(0,(dP-hu_*2-10)*1.1))}
  else if(u._avM=='fol'&&u._avV){const v=u._avV,[hu_]=VDIM[u.k]||[6.5,3],[hv_]=VDIM[v.k]||[6.5,3],g=D(u,v)-hu_-hv_-8;tv=Math.min(tv,Math.max(0,Math.abs(v.vs||0)+g*.6))}
  if(u.rvT>0){u.rvT-=dt;tv=-vm*.35;if(u.rvT<=0)u._rs=0}else if(inCirc&&u.k!='ifv'&&u.k!='moto'){u.rvT=.9+Math.random()*.4;tv=-vm*.35}
@@ -1256,7 +1259,7 @@ function heliTick(u,dt){if((u.k!='h2')&&(u.pax||[]).length)hMedic(u,dt);if(u.gd=
  const d=D(u,u.lz),go=thru||d>2.5,vm=K[u.k].sp*SPD*(Rt&&Rt.pat&&u.gN>0?.35:u.lo?.55:1);
  if(go){u.alt=u.alt>1?Math.max(1,u.alt-dt/4):Math.min(1,u.alt+dt/(u.alt<.25?4.5:2.6));u.lzR=null}
  if(u.vx==null||u._vk!==1){u.vx=Math.cos(u.ang)*(u.vs||0);u.vy=Math.sin(u.ang)*(u.vs||0);u._vk=1}
- if(go&&u.alt>.35||(u.vs||0)>.3){const a=Math.atan2(u.lz.y-u.y,u.lz.x-u.x),da=aWrap(a-u.ang),A=K[u.k].sp*SPD*(d<150&&!(thru&&!hov)?.62:.5);
+ if(go&&u.alt>.35||(u.vs||0)>.3){const jk=u._mk>CLK&&d>80&&!u.orb?((Math.floor(CLK/2.2+u.id)%2)?.8:-.8):0;if(jk&&u.s==ME&&!(u._jkN>CLK)){u._jkN=CLK+30;note(u.s,'🚁 El piloto vuela en zigzag para romper el enganche del radar antiaéreo.')}const a=Math.atan2(u.lz.y-u.y,u.lz.x-u.x)+jk,da=aWrap(a-u.ang),A=K[u.k].sp*SPD*(d<150&&!(thru&&!hov)?.62:.5);
   // busca la dirección girando de a poco: arranca lento, acelera cuando ya apunta bien y frena con anticipación
   let tv=vm*Math.max(d>20?.22:1,Math.min(1,Math.cos(da)*1.15))*Math.min(1,Math.max(.12,(u.alt-.3)/.5));if(!thru||hov)tv=Math.min(tv,Math.sqrt(2*A*.5*d),d*.75+.4);const sw=d>60?Math.sin(CLK*.55+u.id)*.05+Math.sin(CLK*.23+u.id*2.1)*.05:0,wx=Math.cos(a+sw)*tv-u.vx,wy=Math.sin(a+sw)*tv-u.vy,wl=Math.hypot(wx,wy),m=Math.min(1,A*dt/(wl||1));u.vx+=wx*m;u.vy+=wy*m;u.vs=Math.hypot(u.vx,u.vy);
   const ha=u.vs>5&&d>12?Math.atan2(u.vy,u.vx)+aWrap(a-Math.atan2(u.vy,u.vx))*.45:d>12?a:u.ang,tw=Math.max(-1.15,Math.min(1.15,aWrap(ha-u.ang)*1.7));u.av=(u.av||0)+(tw-(u.av||0))*Math.min(1,dt*2.6);u.ang+=u.av*dt;u.bk=(u.bk||0)+(u.av*Math.min(1,u.vs/40)*.95-(u.bk||0))*Math.min(1,dt*2.2);
@@ -1578,14 +1581,11 @@ function polvTick(m,dt){if(m.am==null)m.am=MAMX;if(m.am>=MAMX){m.rs=0;return}con
 // 4.54.0: reabastecer en puntos de abastecimiento y polvorín pequeño
 const RSTOP=70,rsAt=p=>SUPP.find(o=>o.s==ME&&Math.abs(o.x-p.x)<SW/2+2&&Math.abs(o.y-p.y)<SH/2+2)||POLV.find(a=>a.s==ME&&a.sm&&a.st>0&&D(a,p)<6);
 function rsPick(u){const L=[HQ[u.s],...SUPP.filter(a=>a.s==u.s&&a.hp>0&&(!HUM(u.s)||(a.st??0)>=SPC)),...POLV.filter(a=>a.s==u.s&&a.sm&&a.st>0&&a.hp>0),...hmvRs(u.s)];if(u.resup&&u.rsTo){const t=L.find(a=>a.id===u.rsTo);if(t)return t;u.rsTo=null}return L.reduce((a,b)=>D(u,a)<=D(u,b)?a:b)}
-const hmvOK=v=>v.k=='hmv'&&v.hp>0&&!v.inside&&(v.rsA??HMVRS)>0&&Math.hypot(v.tx-v.x,v.ty-v.y)<5,HMVRS=10;let HMVL=[];function hmvRs(s){const L=[];for(const v of HMVL)if(v.s==s&&hmvOK(v))L.push(v);return L}
+const hmvOK=v=>v.k=='hmv'&&v.hp>0&&!v.inside&&(v.box??30)>0&&Math.hypot(v.tx-v.x,v.ty-v.y)<5,HMVRS=10;let HMVL=[];function hmvRs(s){const L=[];for(const v of HMVL)if(v.s==s&&hmvOK(v))L.push(v);return L}
 function rsDoor(a,s){if(isV(a)){const an=a.ang||0,q={x:a.x-Math.cos(an)*5.5,y:a.y-Math.sin(an)*5.5};return okPt(q)?q:{x:a.x+Math.sin(an)*4.5,y:a.y-Math.cos(an)*4.5}}if(!POLV.includes(a))return doorOf(a,s);const q={x:a.x,y:a.y+5};return okPt(q)?q:{x:a.x,y:a.y-5}}
-function ppsFill(u,a){const k=K[u.k];u.am=AMX(u);u.pis=0;u.pa=45;u.mag=MAG[u.k]||0;u.gn=Math.max(u.gn??10,10);if(a&&a.sm&&a.st>0)a.st--;if(a&&isV(a))a.rsA=Math.max(0,(a.rsA??HMVRS)-1);if(a&&a.drop){u.hp=k.hp;u.kit=1}if(u.resup){u.resup=null;u.rsTo=null;u.p=null;if(u.rt){u.tx=u.rt.x;u.ty=u.rt.y;u.rt=null}else{u.tx=u.x;u.ty=u.y}if(u.rg){u.guard=u.rg;u.rg=null;u.gT=R(25,45)}}}
+function ppsFill(u,a){const k=K[u.k];u.am=AMX(u);u.pis=0;u.pa=45;u.mag=MAG[u.k]||0;u.gn=Math.max(u.gn??10,10);if(a&&a.sm&&a.st>0)a.st--;if(a&&isV(a))a.box=Math.max(0,(a.box??30)-1);if(a&&a.drop){u.hp=k.hp;u.kit=1}if(u.resup){u.resup=null;u.rsTo=null;u.p=null;if(u.rt){u.tx=u.rt.x;u.ty=u.rt.y;u.rt=null}else{u.tx=u.x;u.ty=u.y}if(u.rg){u.guard=u.rg;u.rg=null;u.gT=R(25,45)}}}
 var PPT=0;function ppsTick(dt){if((PPT-=dt)>0)return;PPT=1;for(const a of POLV){if(!a.sm||a.st<=0||a.drop)continue;for(const u of uNear(a.x,a.y,PPIR)){if(a.st<=0)break;if(u.s!=a.s||isV(u)||u.inside||u.veh||u.k=='drn'||D(u,a)>PPIR)continue;const k=K[u.k];if(!WP[u.k]||!(k.am>0)||(!u.pis&&u.am>k.am*.5))continue;ppsFill(u,a)}}
- HMVL=U.filter(v=>v.k=='hmv'&&v.hp>0);for(const v of HMVL){if(v.inside)continue;if(v.rsA==null)v.rsA=HMVRS;
-  if(v.rsA<HMVRS&&(D(v,HQ[v.s])<90||SUPP.some(a=>a.s==v.s&&a.hp>0&&D(a,v)<35))){v.rsR=(v.rsR||0)+1;if(v.rsR>=5){v.rsR=0;v.rsA++}}
-  if(v.rsA<=0||!hmvOK(v))continue;for(const u of uNear(v.x,v.y,14)){if(v.rsA<=0)break;if(u.s!=v.s||isV(u)||u.inside||u.veh||u.k=='drn'||D(u,v)>12)continue;const k=K[u.k];if(!WP[u.k]||!(k.am>0)||(!u.pis&&u.am>k.am*.5))continue;ppsFill(u,v)}
-  if(v.rsA<=0&&!v.rsN&&HUM(v.s)){v.rsN=1;note(v.s,'📦 Un Humvee repartió todas sus cajas de munición: llévalo al cuartel o a una carpa de abastecimiento para reponerlas.')}if(v.rsA>0)v.rsN=0}
+ HMVL=U.filter(v=>v.k=='hmv'&&v.hp>0);
  for(const a of POLV)if(a.sm&&a.st<=0&&!a.gone){a.gone=1;if(HUM(a.s))note(a.s,a.drop?'📦 Se agotó una caja de suministros lanzada.':'📦 El polvorín pequeño se quedó sin cajas de munición y desapareció.')}POLV=POLV.filter(a=>!a.gone)}
 function drawBoxes(x,y,n,al,en){g.save();g.globalAlpha=al;g.translate(x,y);g.scale(1.5,1.5);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(.6,.8,4.2,3.2,0,0,7);g.fill();
  {const BS=S3R&&S3[(en?'ppsE':'pps')+Math.max(1,Math.min(8,n))];if(BS&&BS.im.naturalWidth){g.drawImage(BS.im,-BS.ex,-BS.ez,BS.ex*2,BS.ez*2);g.restore();return}}const L=[[-1.3,-.9,0],[1.3,-.9,0],[-1.3,.9,0],[1.3,.9,0],[0,-.9,1],[-1.3,.9,1],[1.3,.9,1],[0,0,2]];const bw=2.5,bh=1.7,hz=1.05;
@@ -1645,7 +1645,7 @@ function dedUnload(u,L){const sp=SUPP.find(a=>a.id===L.to&&a.s==u.s);if(!sp)retu
  if(u.cargo>0){L.t=3;if(!L.full){L.full=1;note(u.s,'⏳ La carpa asignada está llena: el camión espera junto a ella para descargar el resto.')}return}
  L.st='toDep';L.empty=0;L.t=0;L.full=0}
 function dedLine(u){const sp=SUPP.find(a=>a.id===u.log.to);if(!sp)return;g.save();g.strokeStyle='rgba(255,213,79,.85)';g.lineWidth=Math.max(.6,1.5/cam.z);g.setLineDash([5,4]);g.beginPath();g.moveTo(u.x,u.y);g.lineTo(sp.x,sp.y);g.stroke();g.setLineDash([]);g.beginPath();g.arc(sp.x,sp.y,9,0,7);g.stroke();g.restore()}
-const ASP=380,AMAX=10;
+let VUFN=0;const ASP=380,AMAX=10;
 function antSites(P,s){const out=[],mine=ANT.filter(a=>a.s==s);let acc=0,next=0;const push=q=>{if(mine.some(a=>D(a,q)<130)||out.some(o=>D(o,q)<130))return;const f=nearFree(nc(q.x),nr(q.y));out.push(f?{x:(f[0]+.5)*CW,y:(f[1]+.5)*CH}:{x:q.x,y:q.y})};
  for(let i=1;i<P.length&&out.length<AMAX;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y);while(next<=acc+L&&out.length<AMAX){const t=(next-acc)/(L||1);push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});next+=ASP}acc+=L}
  const z=P[P.length-1];if(out.length<AMAX&&(!out.length||D(out[out.length-1],z)>110))push(z);return out}
@@ -4437,6 +4437,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.0.0',a:['Conducción táctica: un vehículo que cae en una emboscada acelera y atraviesa la zona de fuego sin frenar ni ceder el paso','Un camión o ambulancia vacío que recibe disparos detenido se aparta solo a un lugar cubierto','Pilotos: con el radar antiaéreo enganchado, el helicóptero vuela en zigzag para romper el enganche','Los Humvees reparten sus 30 cajas también a quien camina hasta ellos (antes solo al que estaba al lado)'],q:[]},
  {v:'4.99.0',a:['Pedido de fuego: si un observador o un radio ve al enemigo, el mortero automático dispara sobre esa posición aunque no haya dron','Los morteros corrigen el tiro como en la realidad: el primer disparo cae lejos, los siguientes se acercan (largo, corto) hasta caer encima (de ~20 m a 1–2 m del blanco). Solo corrigen si alguien observa el blanco','El mortero mantiene el mismo blanco mientras siga ahí, en vez de saltar de un grupo a otro'],q:[]},
  {v:'4.98.0',a:['HUD: las tarjetas de compra se ven siempre enteras, sin ninguna cortada en el borde; el panel de abajo es más ancho y la rueda o el arrastre avanzan de tarjeta en tarjeta'],q:['Tarjetas cortadas en el borde del panel']},
  {v:'4.97.0',a:['Los Humvees llevan 10 cajas de munición: los soldados con poca munición recargan junto a uno detenido (también van por su cuenta), y el Humvee repone las cajas en el cuartel o en una carpa','Las cajas de suministros lanzadas y los polvorines pequeños siguen sirviendo para reabastecerse solos','El operador FPV autónomo solo lanza drones estando quieto; si le ordenas moverse, primero hace volver el dron y después camina','Primeros auxilios entre compañeros: si no hay un médico cerca, el compañero más cercano venda al herido (6 s, recupera vida)'],q:[]},
