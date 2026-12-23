@@ -497,7 +497,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.52.0';
+const GAMEVER='5.53.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -703,6 +703,8 @@ for(let i=0;i<14;i++){const x=BASEP.x+mrr(-170,170),y=BASEP.y+mrr(-105,105);if(!
 for(let i=0;i<2000;i++){const x=mrr(0,W0),y=mrr(0,H0);if(roadD(x,y,6)>0&&riverD(x,y)>4&&!nearHQ(x,y)&&!blocked(x,y,4)&&!nearBase(x,y,-30))MAPD.trees.push({x,y,r:mrr(2.6,4.6),v:Math.floor(mr()*6)})}
 MAPD.trees=MAPD.trees.filter(t=>!blocked(t.x,t.y,t.r*.6)&&!MAPD.yards.some(y=>inRect(t.x,t.y,y,t.r)));
 // ---------- escala del mapa (MS): todo lo generado se agranda para que casas y calles tengan proporción con tropas y vehículos
+// 5.53.0: sin cultivos debajo de las casas ni tocándolas (huertas y campos)
+{const H_=MAPD.houses,ok=g=>!H_.some(h=>Math.abs(h.x-g.x)<(h.w+h.h+g.w+g.h)/2+4&&Math.abs(h.y-g.y)<(h.w+h.h+g.w+g.h)/2+4&&gdOverlap(h,g,2));MAPD.gardens=MAPD.gardens.filter(ok);MAPD.fields=MAPD.fields.filter(ok)}
 {const seen=new Set(),SK=['w','h','r'],sc=o=>{if(!o||typeof o!='object'||seen.has(o))return;seen.add(o);if(Array.isArray(o)){if(o.length==4&&o.every(v=>typeof v=='number')&&o._bb){}o.forEach(sc);return}
   if(typeof o.x=='number'&&typeof o.y=='number'){o.x*=MS;o.y*=MS}for(const k of SK)if(typeof o[k]=='number')o[k]*=MS;if(Array.isArray(o.bb))o.bb=o.bb.map(v=>v*MS);for(const k in o){if(k=='bb'||k=='c')continue;const v=o[k];if(v&&typeof v=='object')sc(v)}};
  for(const k in MAPD)sc(MAPD[k]);VIL.forEach(sc);HQP.forEach(sc);sc(BASEP)}
@@ -5424,7 +5426,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.51.0',a:['Humvees entrenados: buscan por su cuenta una posición desde donde apoyar a la infantería, lejos de los lanzacohetes, y les disparan primero. Su bando tuvo un 17 % menos de bajas en 289 combates dobles de prueba','Francotiradores entrenados: se tumban al tirar y disparan primero al francotirador enemigo. Su bando tuvo un 18 % menos de bajas en 443 combates dobles de prueba'],q:[]},
+const NEWS=[{v:'5.53.0',a:['Ya no hay huertas debajo de las casas ni pegadas a sus paredes'],q:['Cultivos que se metían bajo las casas o chocaban con ellas']},
+ {v:'5.51.0',a:['Humvees entrenados: buscan por su cuenta una posición desde donde apoyar a la infantería, lejos de los lanzacohetes, y les disparan primero. Su bando tuvo un 17 % menos de bajas en 289 combates dobles de prueba','Francotiradores entrenados: se tumban al tirar y disparan primero al francotirador enemigo. Su bando tuvo un 18 % menos de bajas en 443 combates dobles de prueba'],q:[]},
  {v:'5.50.0',a:['Blindados entrenados: buscan por su cuenta una posición desde donde ver al enemigo y apoyar a la infantería, se quedan fuera del alcance de los lanzacohetes y se retiran cuando están muy dañados. En 218 combates dobles de prueba su bando tuvo un 20 % menos de bajas. Si les das una orden o los pones a proteger una zona, la respetan'],q:[]},
  {v:'5.49.0',a:['Un blindado solo ya no destruye el cuartel en segundos: necesita más de 2 minutos de fuego seguido, en los dos bandos','El cañón antitanque de cada base resiste el doble y destruye un blindado con 3 impactos; después recarga en 1 minuto','Si destruyen el cañón antitanque de la base, se repone a los 2 minutos cuando ya no hay enemigos cerca'],q:[]},
 {v:'5.48.0',a:['Los soldados atacan trincheras sin cargar de frente: esperan a cubierto, tapan con humo, la ametralladora suprime y los fusileros corren a los extremos, lanzan una granada dentro y entran. En más de 400 asaltos de prueba tuvieron un 14 % menos de bajas que los anteriores. Tus órdenes directas de avanzar se siguen respetando'],q:[]},
