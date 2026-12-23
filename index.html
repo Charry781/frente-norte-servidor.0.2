@@ -497,7 +497,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.58.0';
+const GAMEVER='5.58.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -879,28 +879,47 @@ function rdJn(r){if(r._jn)return r._jn;const J=[],P=r.pts;if(P.length<2)return r
   for(const o of MAPD.roads){if(o===r||q.x<o.bb[0]-30||q.y<o.bb[1]-30||q.x>o.bb[2]+30||q.y>o.bb[3]+30)continue;for(let k=1;k<o.pts.length;k++){const a=o.pts[k-1],b=o.pts[k],dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1;let t=((q.x-a.x)*dx+(q.y-a.y)*dy)/L;t=t<0?0:t>1?1:t;const px=a.x+dx*t,py=a.y+dy*t,d=Math.hypot(q.x-px,q.y-py);if(d<best){best=d;bo=o;bp={x:px,y:py};const l=Math.sqrt(L);bt={x:dx/l,y:dy/l}}}}
   if(!bo||best>bo.w/2+2)continue;let dx=q.x-q2.x,dy=q.y-q2.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
   let nx=-bt.y,ny=bt.x;if(nx*dx+ny*dy>0){nx=-nx;ny=-ny}
-  J.push({end,o:bo,q,p:bp,dx,dy,nx,ny,cut:bo.w/2+r.w*.9})}
+  const oP=bo.pts,nd=Math.min(Math.hypot(oP[0].x-bp.x,oP[0].y-bp.y),Math.hypot(oP[oP.length-1].x-bp.x,oP[oP.length-1].y-bp.y))<bo.w*.9;
+  J.push({end,o:bo,q,p:bp,dx,dy,nx,ny,cut:bo.w/2+r.w*.9,up:RRANK[bo.type]<RRANK[r.type],fl:!(nd&&bo.type==r.type)})}
  return r._jn=J}
-function rdTrim(r,J,m=0){let P=r.pts;for(const j of J){const L=j.cut+m;if(j.end){let acc=0,k=P.length-1;while(k>0&&acc<L){acc+=Math.hypot(P[k].x-P[k-1].x,P[k].y-P[k-1].y);k--}P=P.slice(0,k+1)}else{let acc=0,k=0;while(k<P.length-1&&acc<L){acc+=Math.hypot(P[k+1].x-P[k].x,P[k+1].y-P[k].y);k++}P=P.slice(k)}if(P.length<2)return null}return P}
-// abanico de la entrada: de ancho w a ~1,9w con lados cóncavos, apoyado en el borde del otro camino
+function rdTrim(r,J,m=0){let P=r.pts;
+ // corte exacto: se quita el largo L desde el extremo, interpolando el último punto
+ const cut=(P,L)=>{let acc=0;for(let k=P.length-1;k>0;k--){const a=P[k-1],b=P[k],d=Math.hypot(b.x-a.x,b.y-a.y);if(acc+d>=L){const t=(L-acc)/(d||1);return P.slice(0,k).concat([{x:b.x+(a.x-b.x)*t,y:b.y+(a.y-b.y)*t}])}acc+=d}return null};
+ for(const j of J){const L=j.cut+m;if(j.end)P=cut(P,L);else{const R=cut(P.slice().reverse(),L);P=R&&R.reverse()}if(!P||P.length<2)return null}return P}
 function rdFlare(x,r,j,ex,col){const hw=r.w/2+ex/2,L=Math.min(r.w*.8,9)+j.o.w/2,bx=j.p.x-j.dx*L,by=j.p.y-j.dy*L,px=-j.dy,py=j.dx,
  // el lado ancho sigue el borde del otro camino (tangente), aunque se crucen en ángulo
- tx=-j.ny,ty=j.nx,sg=px*tx+py*ty<0?-1:1,cs=Math.max(.45,Math.abs(j.dx*j.nx+j.dy*j.ny)),F=(r.w/2+Math.min(r.w*.4,5)+ex/2)/cs,ex_=j.p.x+j.nx*(j.o.w/2),ey_=j.p.y+j.ny*(j.o.w/2),ox=j.p.x-j.nx*2,oy=j.p.y-j.ny*2,k=r.w*.15,
+ tx=-j.ny,ty=j.nx,sg=px*tx+py*ty<0?-1:1,cs=Math.max(j.up?.75:.45,Math.abs(j.dx*j.nx+j.dy*j.ny)),F=(r.w/2+Math.min(r.w*.4,5)+ex/2)/cs,ex_=j.p.x+j.nx*(j.o.w/2),ey_=j.p.y+j.ny*(j.o.w/2),ox=j.p.x-j.nx*2,oy=j.p.y-j.ny*2,k=r.w*.15,
  ax=ex_+sg*tx*F,ay=ey_+sg*ty*F,cx=ex_-sg*tx*F,cy=ey_-sg*ty*F,hx=(hw)/cs;
- x.fillStyle=col;x.beginPath();x.moveTo(bx+px*hw,by+py*hw);x.quadraticCurveTo(ex_+j.nx*k+sg*tx*hx,ey_+j.ny*k+sg*ty*hx,ax,ay);x.lineTo(ax-j.nx*(j.o.w/2+2),ay-j.ny*(j.o.w/2+2));x.lineTo(cx-j.nx*(j.o.w/2+2),cy-j.ny*(j.o.w/2+2));x.lineTo(cx,cy);x.quadraticCurveTo(ex_+j.nx*k-sg*tx*hx,ey_+j.ny*k-sg*ty*hx,bx-px*hw,by-py*hw);x.closePath();x.fill()}
+ x.fillStyle=col;x.beginPath();x.moveTo(bx+px*hw,by+py*hw);x.quadraticCurveTo(ex_+j.nx*k+sg*tx*hx,ey_+j.ny*k+sg*ty*hx,ax,ay);{const dp=j.up?.3:j.o.w/2+2;x.lineTo(ax-j.nx*dp,ay-j.ny*dp);x.lineTo(cx-j.nx*dp,cy-j.ny*dp)}x.lineTo(cx,cy);x.quadraticCurveTo(ex_+j.nx*k-sg*tx*hx,ey_+j.ny*k-sg*ty*hx,bx-px*hw,by-py*hw);x.closePath();x.fill()}
+// 5.58.1: una calle que entra en un camino de menor rango (p. ej. calle del pueblo en un camino de tierra)
+// termina en el borde de ese camino, sin tapar el camino ni hacer una bola en la unión
+function rdBody(r){if(r._bd!==undefined)return r._bd;const U=rdJn(r).filter(j=>j.up);if(!U.length)return r._bd=null;let P=r.pts.slice();
+ // se recorta justo donde empieza el borde del camino menor (por distancia real a su eje)
+ for(const j of U){const o=j.o,lim=o.w/2-.3,od=q=>polyDist(q.x,q.y,o.pts);if(j.end)P.reverse();let k=0;while(k<P.length-1&&od(P[k+1])<lim)k++;if(k>=P.length-1){P=null;break}const a=P[k],b=P[k+1];let lo=0,hi=1;if(od(a)<lim){for(let it=0;it<14;it++){const m=(lo+hi)/2;od({x:a.x+(b.x-a.x)*m,y:a.y+(b.y-a.y)*m})<lim?lo=m:hi=m}P=[{x:a.x+(b.x-a.x)*hi,y:a.y+(b.y-a.y)*hi}].concat(P.slice(k+1))}else P=P.slice(k);if(j.end)P.reverse();if(P.length<2){P=null;break}}return r._bd=P?{P,s:!U.some(j=>!j.end),e:!U.some(j=>j.end)}:null}
+function rdStroke(x,r,w,col){const B=rdBody(r);if(!B){drawLine(x,r.pts,w,col);return}const P=B.P;x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.lineCap='butt';x.beginPath();P.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.lineCap='round';x.fillStyle=col;for(const[k,on]of[[0,B.s],[P.length-1,B.e]])if(on){x.beginPath();x.arc(P[k].x,P[k].y,w/2,0,7);x.fill()}}
 function rdButt(x,P,w,c){x.strokeStyle=c;x.lineWidth=w;x.lineJoin='round';x.lineCap='butt';x.beginPath();P.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.lineCap='round'}
 function drawRoads(x,view){const rs=MAPD.roads.filter(r=>!view||!(r.bb[2]<view.x0||r.bb[0]>view.x1||r.bb[3]<view.y0||r.bb[1]>view.y1)).sort((a,b)=>RRANK[a.type]-RRANK[b.type]);
- for(const r of rs){const st=ROADST[r.type],J=rdJn(r);for(const j of J)rdFlare(x,r,j,st.sh[1],st.sh[0]);drawLine(x,r.pts,r.w+st.sh[1],st.sh[0])}
- for(const r of rs){const st=ROADST[r.type],J=rdJn(r);for(const j of J)rdFlare(x,r,j,st.ed[1],st.ed[0]);drawLine(x,r.pts,r.w+st.ed[1],st.ed[0])}
- for(const r of rs){const st=ROADST[r.type],J=rdJn(r);{const tn=r.type=='asf'||r.type=='calle'?'asphalt':r.type=='grav'?'gravel':'dirt',pt=pat(x,tn,.1),ga=r.type=='calle'?.35:.55,tx=()=>{x.globalAlpha=ga;x.globalCompositeOperation='multiply'},tz=()=>{x.globalCompositeOperation='source-over';x.globalAlpha=1};
-   // primero el abanico (con su textura) y encima el camino, para que la textura no se duplique donde se pisan
-   for(const j of J){rdFlare(x,r,j,0,st.bd);tx();rdFlare(x,r,j,-.3,pt);tz()}drawLine(x,r.pts,r.w,st.bd);tx();drawLine(x,r.pts,r.w-.3,pt);tz()}
-  if(r.type=='asf'){drawLine(x,r.pts,r.w-1.3,'#e4e0d4');drawLine(x,r.pts,r.w-2.1,st.bd);x.setLineDash([2,3]);drawLine(x,r.pts,r.w*.55,'rgba(80,78,74,.35)');x.setLineDash([7,7]);drawLine(x,r.pts,.55,'#e9cf6a');x.setLineDash([]);continue}
-  // huellas y línea central: terminan rectas antes del cruce, sin remates redondos
-  const T=rdTrim(r,J);if(!T)continue;
-  if(r.type=='calle'){r.ru=r.ru||[offL(r.pts,-r.w*.26),offL(r.pts,r.w*.26)];for(const q of r.ru){const t=rdTrim({pts:q},J);if(t)rdButt(x,t,r.w*.2,'#7f6543')}rdButt(x,T,r.w*.18,'rgba(120,140,80,.75)')}
-  else if(r.type=='grav'){r.ru=r.ru||[offL(r.pts,-r.w*.24),offL(r.pts,r.w*.24)];for(const q of r.ru){const t=rdTrim({pts:q},J);if(t)rdButt(x,t,r.w*.16,'rgba(150,132,98,.7)')}rdButt(x,T,r.w*.22,'rgba(222,210,180,.7)')}
-  else{r.ru=r.ru||[offL(r.pts,-r.w*.26),offL(r.pts,r.w*.26)];for(const q of r.ru){const t=rdTrim({pts:q},J);if(t)rdButt(x,t,r.w*.2,'#7f6543')}rdButt(x,T,r.w*.18,'rgba(120,140,80,.75)')}}
+ // 5.58.1: en las esquinas donde se juntan varias calles del mismo tipo no se dibujan abanicos (se pisaban); y la
+ // textura de cada tipo se pinta de una vez para todos sus tramos, así no se oscurece donde se superponen
+ const FL=r=>rdJn(r).filter(j=>j.fl);
+ for(const r of rs){const st=ROADST[r.type];for(const j of FL(r))rdFlare(x,r,j,st.sh[1],st.sh[0]);rdStroke(x,r,r.w+st.sh[1],st.sh[0])}
+ for(const r of rs){const st=ROADST[r.type];for(const j of FL(r))rdFlare(x,r,j,st.ed[1],st.ed[0]);rdStroke(x,r,r.w+st.ed[1],st.ed[0])}
+ const tz=()=>{x.globalCompositeOperation='source-over';x.globalAlpha=1};
+ for(let g0=0;g0<rs.length;){let g1=g0;while(g1<rs.length&&rs[g1].type==rs[g0].type)g1++;const G=rs.slice(g0,g1),ty=G[0].type,st=ROADST[ty],tn=ty=='asf'||ty=='calle'?'asphalt':ty=='grav'?'gravel':'dirt',pt=pat(x,tn,.1),ga=ty=='calle'?.35:.55,tx=()=>{x.globalAlpha=ga;x.globalCompositeOperation='multiply'};
+  // abanicos (color y textura), encima los caminos opacos y su textura en un solo trazo
+  for(const r of G)for(const j of FL(r)){rdFlare(x,r,j,0,st.bd);tx();rdFlare(x,r,j,-.3,pt);tz()}
+  for(const r of G)rdStroke(x,r,r.w,st.bd);
+  x.save();{const U=[];for(const r of G)for(const j of rdJn(r))if(j.up)U.push([r,j]);if(U.length){x.beginPath();x.rect(-1e5,-1e5,2e5,2e5);for(const[r,j]of U){const ex_=j.p.x+j.nx*(j.o.w/2-.3),ey_=j.p.y+j.ny*(j.o.w/2-.3),tx_=-j.ny,ty_=j.nx,F=r.w*1.6,D=j.o.w+r.w;x.moveTo(ex_+tx_*F,ey_+ty_*F);x.lineTo(ex_+tx_*F-j.nx*D,ey_+ty_*F-j.ny*D);x.lineTo(ex_-tx_*F-j.nx*D,ey_-ty_*F-j.ny*D);x.lineTo(ex_-tx_*F,ey_-ty_*F);x.closePath()}x.clip('evenodd')}}
+  // textura: un solo trazo por ancho (sin oscurecer donde se pisan); lo que entra en un camino menor se recorta
+  tx();const lw=new Map();for(const r of G){const k=Math.round(r.w*10);if(!lw.has(k))lw.set(k,[]);lw.get(k).push(r)}
+  for(const[k,L]of lw){x.strokeStyle=pt;x.lineWidth=k/10-.3;x.lineJoin='round';x.lineCap='round';x.beginPath();for(const r of L){const B=rdBody(r);(B?B.P:r.pts).forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y))}x.stroke()}tz();x.restore();
+  for(const r of G){const J=rdJn(r);
+   if(r.type=='asf'){drawLine(x,r.pts,r.w-1.3,'#e4e0d4');drawLine(x,r.pts,r.w-2.1,st.bd);x.setLineDash([2,3]);drawLine(x,r.pts,r.w*.55,'rgba(80,78,74,.35)');x.setLineDash([7,7]);drawLine(x,r.pts,.55,'#e9cf6a');x.setLineDash([]);continue}
+   // huellas y línea central: terminan rectas antes del cruce, sin remates redondos
+   const T=rdTrim(r,J);if(!T)continue;
+   if(r.type=='grav'){r.ru=r.ru||[offL(r.pts,-r.w*.24),offL(r.pts,r.w*.24)];for(const q of r.ru){const t=rdTrim({pts:q},J);if(t)rdButt(x,t,r.w*.16,'rgba(150,132,98,.7)')}rdButt(x,T,r.w*.22,'rgba(222,210,180,.7)')}
+   else{r.ru=r.ru||[offL(r.pts,-r.w*.26),offL(r.pts,r.w*.26)];for(const q of r.ru){const t=rdTrim({pts:q},J);if(t)rdButt(x,t,r.w*.2,'#7f6543')}rdButt(x,T,r.w*.18,'rgba(120,140,80,.75)')}}
+  g0=g1}
  // entradas a un camino mayor: se corta la línea blanca del asfalto y la tierra o grava mancha el pavimento
  for(const r of rs)for(const j of rdJn(r)){const o=j.o;if(RRANK[o.type]<=RRANK[r.type])continue;const ex_=j.p.x+j.nx*(o.w/2),ey_=j.p.y+j.ny*(o.w/2),tx=-j.ny,ty=j.nx;
   if(o.type=='asf'){const F=r.w/2+Math.min(r.w*.4,5),cx=ex_-j.nx*.95,cy=ey_-j.ny*.95;x.strokeStyle=ROADST.asf.bd;x.lineWidth=1.7;x.lineCap='butt';x.beginPath();x.moveTo(cx+tx*F,cy+ty*F);x.lineTo(cx-tx*F,cy-ty*F);x.stroke();x.lineCap='round'}
@@ -5547,7 +5566,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.58.0',a:['Uniones de caminos más naturales: el camino que entra en otro se abre en curva, sus huellas y su línea central terminan antes del cruce, la línea blanca del asfalto se corta en la entrada y la tierra o la grava manchan un poco el pavimento'],q:['Remates redondos y cortes bruscos donde un camino terminaba en otro']},
+const NEWS=[{v:'5.58.1',a:['Cruces del pueblo más limpios: una calle que llega a un camino de tierra o grava termina en su borde, sin taparlo, y donde se juntan varias calles la esquina queda pareja, sin manchas oscuras ni bordes encimados'],q:['La bola gris que se formaba donde se unían tres calles']},
+{v:'5.58.0',a:['Uniones de caminos más naturales: el camino que entra en otro se abre en curva, sus huellas y su línea central terminan antes del cruce, la línea blanca del asfalto se corta en la entrada y la tierra o la grava manchan un poco el pavimento'],q:['Remates redondos y cortes bruscos donde un camino terminaba en otro']},
 
  {v:'5.57.1',a:['Reabastecimiento arreglado: los soldados reponen solos en el punto de abastecimiento, el polvorín grande, el polvorín pequeño y las cajas del cielo. En calma completan munición antes de quedarse cortos, y también recuperan granadas y humo.','Aviso cuando un punto de abastecimiento está vacío y necesita un camión.','Ventanas: caben dos tiradores por ventana y un compañero al lado ya no les impide disparar. Disparan a todo enemigo a la vista aunque su escuadra no haya recibido el aviso.','Médicos: los que están dentro de una casa curan a sus compañeros y salen a buscar a los caídos. También ayudan a escuadras vecinas más lejanas.'],q:[]},{v:'5.51.0',a:['Humvees entrenados: buscan por su cuenta una posición desde donde apoyar a la infantería, lejos de los lanzacohetes, y les disparan primero. Su bando tuvo un 17 % menos de bajas en 289 combates dobles de prueba','Francotiradores entrenados: se tumban al tirar y disparan primero al francotirador enemigo. Su bando tuvo un 18 % menos de bajas en 443 combates dobles de prueba'],q:[]},
  {v:'5.55.0',a:['Trincheras que mejoran solas: en la calma, quien está dentro cava más hondo, pone sacos de arena y refuerza con madera. Cuanto más honda, más protege de las balas de fuera y de las explosiones','Cada tramo se adapta a quien lo ocupa: nido para la ametralladora, tronera para el antitanque y el francotirador, puesto de socorro que cura poco a poco, nicho de munición (8 suministros) y refugio con techo','Si cae mortero, los soldados libres corren al refugio y vuelven a su puesto al terminar. Los impactos directos derrumban la trinchera y hay que volver a cavar','Los pozos de tirador vecinos se unen en una sola trinchera'],q:[]},
