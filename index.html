@@ -395,13 +395,6 @@ body.tch #lobWrap{padding:6px 0!important}body.tch #lobBox{max-height:98dvh;over
 #arU{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 28px}#arU h3{margin:0 0 4px;font-size:16px;color:#a6ec98}#arU [data-k]{display:flex;align-items:center;gap:8px;padding:5px 6px;border-bottom:1px solid #1e2f22}#arU .on{background:rgba(111,207,106,.1)}#arU .s,#arU .s svg{width:30px;height:auto;display:block}#arU .n{flex:1;font-size:15px;font-weight:600;line-height:1.2}#arU small{display:block;font-size:12.5px;font-weight:500;color:#a9b9ab}#arU output{width:20px;text-align:center;font-size:17px;font-weight:700}#arU button{width:36px;padding:0;font-size:18px}
 @media(max-width:700px){#arU{grid-template-columns:1fr}#arCard{padding:0 14px 14px}#arTop h2{font-size:19px;flex-basis:100%}#arTop>div:first-child{flex-wrap:wrap}#arT{flex:1;font-size:18px}#arCard button{min-height:42px}#arU button{width:42px}#arSn{flex:1}}
 /* 5.24.0: objetivos */
-#obP{position:fixed;left:10px;top:46px;z-index:6;width:250px;box-sizing:border-box;background:rgba(9,14,11,.84);border:1px solid rgba(150,190,160,.25);border-left:3px solid #e6c84a;font-family:'Barlow Semi Condensed',Barlow,sans-serif;color:#e4ece5}#obP[hidden]{display:none}
-#obP button{display:block;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;margin:0;border-radius:0}#obP button:hover{background:rgba(160,200,165,.13)}
-#obH{display:flex!important;justify-content:space-between;padding:6px 10px!important;font-size:13px!important;font-weight:700!important}#obH span{color:#e6c84a}
-#obP .obR{padding:6px 10px 7px;border-top:1px solid rgba(150,190,160,.18)}.obR>span{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600;line-height:1.25}.obR>span b{color:#8ee87c;font-weight:700}.obR small{display:block;font-size:12px;line-height:1.3;color:#b4c4b6}.obR i{display:block;height:3px;margin-top:4px;background:rgba(255,255,255,.14)}.obR i u{display:block;height:100%;background:#e6c84a}.obR.w small{color:#ffca28}
-#obP.min #obL{display:none}
-#tcO{display:none}body.tch #obP{background:rgb(11,17,13);z-index:7;top:106px;left:6px;width:min(250px,70vw)}body.tch #obP.min{display:none}body.tch #tcO{display:block}body.tch.tcMap #obP,body.tch.tcMode #obP,body.tch.tcPL #obP{display:none}body.tch #obP button{min-height:40px}
-@media(max-height:500px){body.tch #obP{top:88px;max-height:calc(100dvh - 88px - var(--nhDockH,90px));overflow-y:auto}}
 /* 5.23.0: grupos en la tableta */
 #gaP button{font:700 12.5px 'Barlow Semi Condensed',Barlow,sans-serif;color:#eef5ea;background:rgba(20,30,22,.94);border:1px solid rgba(170,205,170,.45);cursor:pointer}
 .gaK{position:fixed;z-index:7;width:29px;height:104px;padding:0;border-radius:5px;border:1px solid #37311f;background:linear-gradient(90deg,#94876a,#786c4e 45%,#5f553b);box-shadow:inset 0 1px 0 rgba(255,244,205,.35),0 2px 3px rgba(0,0,0,.5);color:#f6ecca;font:700 13px 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.05em;text-shadow:0 1px 1px #1f1b10;cursor:pointer}.gaK span{display:block;margin:auto;writing-mode:vertical-rl;transform:rotate(180deg)}#gaM span{transform:none}.gaK:hover{background:linear-gradient(90deg,#a39575,#877a59 45%,#6b6044)}.gaK.on{background:#453d29;color:#f0cf6a;box-shadow:inset 0 2px 5px rgba(0,0,0,.65)}.gaK::after{content:'';position:absolute;inset:-8px -5px}
@@ -656,7 +649,7 @@ for(const b of MAPD.bridges){const a=b.pts[0],z=b.pts[b.pts.length-1],ang=Math.a
  for(let i=0;i<6;i++){const p=P(mrr(-hw+20,hw-20),mrr(-hh+20,hh-20));const r={x:p.x,y:p.y,w:13,h:6,a:mr()*Math.PI,k:'chatarra',c:['#6b4a32','#4e3524']};if(!MAPD.blk.some(b=>Math.hypot(b.x-r.x,b.y-r.y)<(Math.max(b.w,b.h)/2+10)))MAPD.blk.push(r)}
  for(let i=0;i<30;i++){const p=P(mrr(-hw,hw),mrr(-hh,hh)),q={x:p.x+mrr(-30,30),y:p.y+mrr(-30,30)};MAPD.cracks.push([p,q])}
  for(let i=0;i<5;i++){const p=P(mrr(-hw+20,hw-20),mrr(hh-40,hh-10));MAPD.sandbags.push({x:p.x,y:p.y,r:7,a:mr()*6})}
- MAPD.labels.push({t:'Base abandonada',x:B.x,y:B.y-hh-26})}
+ MAPD.labels.push({t:'Base abandonada',x:B.x,y:B.y-hh-26,nv:1})}
 const blocked=(x,y,pad)=>MAPD.houses.some(h=>inRect(x,y,h,pad))||MAPD.blk.some(b=>inRect(x,y,b,pad));
 // ---------- estacionamientos con autos (en los pueblos)
 {const CARC=[['#b23a32','#7c2620'],['#2f5f9a','#22466f'],['#d8d6cf','#a9a7a0'],['#3d3f42','#27292b'],['#5f7d3a','#45592a'],['#c9a23a','#94771f'],['#8a8f96','#62666b'],['#1f6f5c','#164f42']];
@@ -1068,7 +1061,7 @@ function bgDraw(z,shx,shy){const M=96,cw=cv.width,ch=cv.height,w=cw+2*M,h=ch+2*M
  else if(!B.ok&&TMADE<2)B.ok=bgFill(B)
  g.imageSmoothingEnabled=true;const bx=Math.round(B.ox-cam.x*z+shx),by=Math.round(B.oy-cam.y*z+shy);bgPieces(B,(sx,sy,ww,hh,dx,dy)=>g.drawImage(B.c,sx,sy,ww,hh,bx+dx,by+dy,ww,hh))}
 function drawMapLabels(x){if(cam.z>2.2)return;x.save();x.textAlign='center';x.font=`600 ${(14/cam.z).toFixed(1)}px Barlow,system-ui`;x.lineWidth=3/cam.z;
- for(const l of MAPD.labels){if(l.small||!fogSee(l.x,l.y))continue;x.strokeStyle='rgba(20,25,20,.75)';x.strokeText(l.t,l.x,l.y);x.fillStyle='#f3efe2';x.fillText(l.t,l.x,l.y)}x.restore()}
+ for(const l of MAPD.labels){if(l.small||l.nv||!fogSee(l.x,l.y))continue;x.strokeStyle='rgba(20,25,20,.75)';x.strokeText(l.t,l.x,l.y);x.fillStyle='#f3efe2';x.fillText(l.t,l.x,l.y)}x.restore()}
 const TERV=[0,1,2,4],CFV=[1,.6,.4,1,1],SMV=[1,.7,1,1,.1];const ter=p=>{const c=Math.floor(p.x/CW),r=Math.floor(p.y/CH);return c<0||r<0||c>=NW||r>=NH?0:TERV[TG[r*NW+c]]};
 const cf=u=>u.k=='drn'?1:CFV[ter(u)];
 const onRoad=p=>RG[nr(p.y)*NW+nc(p.x)]==1;
@@ -1763,7 +1756,7 @@ let CPT=[],CPM=[[],[]],CPA=0,CPQ=null,CPN=0,CPC=0;
 const cpOn=()=>started&&!TUT;
 // radio que cubre toda la ciudad: hasta la casa o el edificio más alejado que le pertenece
 const cpRad=c=>{const near=h=>D(h,c)<420&&VIL.concat([BASEP]).every(v=>D(v,h)>=D(c,h)-1);return Math.min(420,Math.max(150,...MAPD.houses.filter(near).map(h=>D(h,c)+Math.max(h.w,h.h)/2+12)))};
-function cpInit(){CPT=[...VIL.map(v=>({n:v.n,x:v.x,y:v.y,v:CPV.v})),{n:'Base abandonada',x:BASEP.x,y:BASEP.y,v:CPV.b}].map(c=>Object.assign(c,{o:-1,by:-1,p:0,w:0,tr:[0,0],r:cpRad(c)}));CPM=[[],[]];CPN=0;CPC=0;CPA=1;CPQ=null;CPG=[[0,0],[0,0]]}
+function cpInit(){CPSEE.clear();CPT=[...VIL.map(v=>({n:v.n,x:v.x,y:v.y,v:CPV.v})),{n:'Base abandonada',x:BASEP.x,y:BASEP.y,v:CPV.b}].map(c=>Object.assign(c,{o:-1,by:-1,p:0,w:0,tr:[0,0],r:cpRad(c)}));CPM=[[],[]];CPN=0;CPC=0;CPA=1;CPQ=null;CPG=[[0,0],[0,0]]}
 let CPG=[[0,0],[0,0]];
 const cpMan=u=>!isV(u)&&u.k!='drn'&&!u.inside&&!u.veh&&!u.ambC&&u.hp>0;
 function cpPay(s,x,y,n){CASH[s]+=n;CFS=CFS.filter(e=>CLK-e[5]<5);CFS.push([++CFN,s,r1(x),r1(y),n,CLK]);if(s==ME)CFX.push({x,y,n,t:0})}
@@ -1783,23 +1776,25 @@ function cpTick(dt){if(!cpOn()||over||!CPT.length)return;if((CPA-=dt)>0)return;c
 function cpNew(s,i){const me=HQ[s],en=HQ[1-s],L=D(me,en),ok=(p,r0)=>{const d=D(p,me);return d>r0&&d<L*.42&&D(p,en)>Math.max(560,d*.8)&&!U.some(u=>u.hp>0&&D(u,p)<260)&&!CPM.some(M=>M.some(m=>D(m,p)<300))};
  const cpPick=C=>[0,1].map(()=>C[Math.floor(Math.random()*C.length)]).sort((a,b)=>D(a.h,me)-D(b.h,me))[0];
  const C=HSL.filter(H=>!H.h.tent&&H.doors.length&&ok(H.h,480)&&!hsEnemy(H,s)&&!U.some(u=>u.hs===H.i));if(!C.length)return;const H=cpPick(C),n0=REB.length;rebPut({x:H.h.x,y:H.h.y,H},1+Math.floor(Math.random()*3));const r=REB.slice(n0).map(o=>o.id);if(!r.length)return;
- const m={id:++CPN,i,h:H.i,x:H.h.x,y:H.h.y,r,n:r.length,p:0,w:0,v:25+10*r.length};CPM[s].push(m);note(s,`⚑ Nueva misión: hay rebeldes en la casa marcada ${cpZona(s,m)}. Elimínalos y ocúpala (+$${m.v}).`,cpPing(m,'CASA CON REBELDES'))}
+ const m={id:++CPN,i,h:H.i,x:H.h.x,y:H.h.y,r,n:r.length,p:0,w:0,v:25+10*r.length};CPM[s].push(m);}
 const cpSnap=sd=>({c:CPT.map(c=>[c.o,c.by,+c.p.toFixed(2),c.w,c.tr]),m:CPM[sd].map(m=>({id:m.id,i:m.i,h:m.h,x:m.x,y:m.y,n:m.n,p:+m.p.toFixed(2),w:m.w,v:m.v}))});
 function cpApply(o){if(!o)return;o.c.forEach((a,i)=>{const c=CPT[i];if(c){c.o=a[0];c.by=a[1];c.p=a[2];c.w=a[3];c.tr=a[4]}});CPM[ME]=o.m}
 // la IA manda una escuadra sana a tomar el punto libre o enemigo que le quede mejor; las demás siguen con el plan
 function cpAi(sqs,cl,phase){const sq=CPQ&&sqs.find(m=>m[0].sq===CPQ.sq);if(CPQ&&(!sq||sq[0]._ret||sq[0]._raid||CPQ.c.o===1||phase=='defend'||CLK>CPQ.t)){if(sq)sq.forEach(u=>{u._T=null;u.guard=null});CPQ=null}
  if(CPQ||!cpOn()||phase=='defend'||CPC<45||sqs.length<3)return;const e=c=>cl.filter(k=>D(k,c)<c.r+40).reduce((a,k)=>a+k.armed,0),c=CPT.filter(c=>c.o!==1&&e(c)<6).sort((a,b)=>D(a,HQ[1])+e(a)*120-D(b,HQ[1])-e(b)*120)[0];if(!c)return;
  const m=sqs.filter(m=>['inf','linf'].includes(m[0].st)&&m.length>=3&&!m[0]._ret&&!m[0]._raid&&m.reduce((a,u)=>a+u.hp/K[u.k].hp,0)/m.length>.7).sort((a,b)=>D(cen(a),c)-D(cen(b),c))[0];if(m)CPQ={sq:m[0].sq,c,t:CLK+420}}
+// misiones que el jugador abrió desde la tableta: solo esas se marcan en el mapa
+const CPSEE=new Set();
 const cpCol=o=>o<0?'#ece6cf':o==ME?CMB:CMR;
 function cpFlag(x,X,Y,h,col){x.lineWidth=h*.16;x.strokeStyle='rgba(0,0,0,.8)';x.beginPath();x.moveTo(X,Y);x.lineTo(X,Y-h);x.stroke();x.lineWidth=h*.08;x.strokeStyle='#f3efe2';x.stroke();x.beginPath();x.moveTo(X,Y-h);x.lineTo(X+h*.75,Y-h*.76);x.lineTo(X,Y-h*.5);x.closePath();x.fillStyle=col;x.fill();x.lineWidth=h*.05;x.strokeStyle='rgba(0,0,0,.8)';x.stroke()}
 function cpBar(X,Y,w,p,col){const z=1/cam.z;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(X-w/2-z,Y-z,w+2*z,6*z);g.fillStyle=col;g.fillRect(X-w/2,Y,w*p,4*z)}
 function cpText(t,X,Y,col){const z=1/cam.z;g.font=`700 ${12*z}px Barlow,system-ui`;g.textAlign='center';g.lineWidth=3*z;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,X,Y);g.fillStyle=col;g.fillText(t,X,Y)}
 function cpDraw(){if(!cpOn())return;const z=1/cam.z;g.save();
  for(const c of CPT){if(!inV(c.x,c.y,60))continue;const y=c.y+36*z,t=c.tr[0]&&c.tr[1]?` · ${c.tr[ME]} contra ${c.tr[1-ME]}`:'';cpFlag(g,c.x,y,24*z,cpCol(c.o));if(c.w)cpText('EMPATE'+t,c.x,y+16*z,'#ffca28');else if(c.p>0&&c.by>=0){cpText((c.by==ME?'CAPTURANDO ':'EL ENEMIGO CAPTURA ')+Math.floor(c.p*100)+' %'+t,c.x,y+16*z,cpCol(c.by));cpBar(c.x,y+21*z,90*z,c.p,cpCol(c.by))}}
- for(const m of CPM[ME]){const H=HSL[m.h];if(!H||!inV(m.x,m.y,30))continue;const h=H.h,pl=.6+.4*Math.sin(ANIMT*3);g.save();g.translate(h.x,h.y);g.rotate(h.a||0);g.globalAlpha=pl;g.strokeStyle='#ffd54f';g.lineWidth=2.2*z;g.strokeRect(-h.w/2-1.5,-h.h/2-1.5,h.w+3,h.h+3);g.restore();const y=m.y-Math.max(h.w,h.h)/2-12*z;cpText(m.n?'REBELDES: '+m.n:m.p>0?'CAPTURANDO '+Math.floor(m.p*100)+' %':m.w?'CASA EN DISPUTA':'OCUPAR CASA',m.x,y,'#ffd54f');if(m.p>0)cpBar(m.x,y+4*z,70*z,m.p,'#ffd54f')}
+ for(const m of CPM[ME]){const H=HSL[m.h];if(!H||!CPSEE.has(m.id)||!inV(m.x,m.y,30))continue;const h=H.h,pl=.6+.4*Math.sin(ANIMT*3);g.save();g.translate(h.x,h.y);g.rotate(h.a||0);g.globalAlpha=pl;g.strokeStyle='#ffd54f';g.lineWidth=2.2*z;g.strokeRect(-h.w/2-1.5,-h.h/2-1.5,h.w+3,h.h+3);g.restore();const y=m.y-Math.max(h.w,h.h)/2-12*z;cpText(m.n?'REBELDES: '+m.n:m.p>0?'CAPTURANDO '+Math.floor(m.p*100)+' %':m.w?'CASA EN DISPUTA':'OCUPAR CASA',m.x,y,'#ffd54f');if(m.p>0)cpBar(m.x,y+4*z,70*z,m.p,'#ffd54f')}
  g.restore()}
 function cpMini(mx,my,k){if(!cpOn())return;for(const c of CPT)cpFlag(g,mx+c.x*k-3,my+c.y*k+17,18,c.w?'#ffca28':c.by>=0&&ANIMT%1<.5?cpCol(c.by):cpCol(c.o));
- g.lineWidth=2;g.strokeStyle='#ffd54f';for(const m of CPM[ME])g.strokeRect(mx+m.x*k-5,my+m.y*k-5,10,10)}
+ g.lineWidth=2;g.strokeStyle='#ffd54f';for(const m of CPM[ME])if(CPSEE.has(m.id))g.strokeRect(mx+m.x*k-5,my+m.y*k-5,10,10)}
 // ===== 5.30.0: veteranos y campaña. Cada soldado tiene nombre, bajas y rango; en la campaña los que sobreviven pasan a la batalla siguiente.
 // Los rangos solo cuentan contra la IA (en línea no se envían): cada uno da 4 % más de puntería y 4 % menos de daño recibido, a los dos bandos por igual.
 const VTX=[0,2,5,10,18],VTN=['Soldado','Cabo','Sargento','Teniente','Capitán'],VTK=new Set(['inf','mg','gra','coh','fra','obs','med','rad']);
@@ -4534,7 +4529,7 @@ function drawPad(mx,my,mw,mh){const rr=(x,y,w,h,q)=>{g.beginPath();if(g.roundRec
  g.fillStyle='#15140d';rr(mx-8,my-8,mw+16,mh+16,6);g.fill();g.font="700 12px 'Barlow Semi Condensed',Barlow,system-ui";g.textAlign='left';g.fillStyle='#1f1b10';g.fillText('TABLETA TÁCTICA  FN-84',mx+22,my-17);g.fillStyle='#e8dcb4';g.fillText('TABLETA TÁCTICA  FN-84',mx+22,my-18);g.fillStyle='#7be36a';g.beginPath();g.arc(mx+12,my-22,3.2,0,7);g.fill();g.textAlign='right';g.font="600 11px 'Barlow Semi Condensed',Barlow,system-ui";g.fillStyle='rgba(240,230,195,.85)';const t='Clic: mirar · Arrastrar: mover · Clic derecho: enviar tropas';if(mw>430&&!GADM)g.fillText(t,mx+mw-20,my-18);g.restore()}
 function drawMiniFrame(mx,my,mw,mh){g.strokeStyle='rgba(235,240,232,.75)';g.lineWidth=1.4;const q=16;g.beginPath();for(const[x,y,a,b]of[[mx+6,my+6,1,1],[mx+mw-6,my+6,-1,1],[mx+6,my+mh-6,1,-1],[mx+mw-6,my+mh-6,-1,-1]]){g.moveTo(x+a*q,y);g.lineTo(x,y);g.lineTo(x,y+b*q)}g.stroke();
  const L=[['Caminos','#d6cbb0'],['Bosque','#3f5342'],['Río','#2b5f8f'],['Combate','#ff8a28'],['Bajas','#6ec6ff']];g.font="600 10px 'Barlow Semi Condensed',Barlow,system-ui";g.textBaseline='middle';g.textAlign='left';let x=mx+30;const y=my+mh-12;g.fillStyle='rgba(6,9,8,.72)';let w=0;for(const[t]of L)w+=g.measureText(t).width+22;g.fillRect(x-7,y-8,w+4,16);for(const[t,c]of L){g.fillStyle=c;g.fillRect(x,y-3.5,7,7);g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.7;g.strokeRect(x,y-3.5,7,7);g.fillStyle='#e9ede6';g.fillText(t,x+11,y+.5);x+=g.measureText(t).width+22}g.textBaseline='alphabetic'}
-function drawMiniBase(x,y,own,lb){const c=own?CB:CR2;g.fillStyle=c;g.globalAlpha=.3;g.beginPath();g.arc(x,y,12,0,7);g.fill();g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(x-4.5,y+4);g.lineTo(x-4.5,y-1.5);g.lineTo(x,y-5.5);g.lineTo(x+4.5,y-1.5);g.lineTo(x+4.5,y+4);g.fill();g.font="700 10px 'Barlow Semi Condensed',Barlow,system-ui";g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(lb,x,y+21);g.fillStyle=c;g.fillText(lb,x,y+21)}
+function drawMiniBase(x,y,own){const c=own?CB:CR2;g.fillStyle=c;g.globalAlpha=.3;g.beginPath();g.arc(x,y,12,0,7);g.fill();g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(x-4.5,y+4);g.lineTo(x-4.5,y-1.5);g.lineTo(x,y-5.5);g.lineTo(x+4.5,y-1.5);g.lineTo(x+4.5,y+4);g.fill()}
 // ===== 4.83.0: bases con dos estacionamientos (20 plazas) unidos a la calle más cercana. Se calcula una vez al cargar, igual en todas las máquinas =====
 function parkSpot(s,bad){const h=HQ[s],dx=s?-1:1,P=pads(s);for(let r=0;r<=420;r+=6){const n=Math.max(1,Math.round(r*.5));for(let k=0;k<n;k++){const a=k/n*6.283,q={x:Math.round(h.x+dx*4+Math.cos(a)*r),y:Math.round(h.y+104+Math.sin(a)*r)};if(q.x<40||q.y<44||q.x>W-40||q.y>H-44||Math.hypot(q.x-h.x,q.y-h.y)<84||P.some(p=>Math.abs(p.x-q.x)<46&&Math.abs(p.y-q.y)<50)||bad(q)||!areaOK(q.x,q.y,58,66))continue;let rd=0;for(let i=-27;i<=27&&!rd;i+=6)for(let j=-31;j<=31;j+=6)if(onRoad({x:q.x+i,y:q.y+j})){rd=1;break}if(!rd)return q}}return null}
 function parkBays(b){const L=[];for(let i=0;i<5;i++)for(const sd of[-1,1])L.push({x:b.x+sd*16,y:b.y+(i-2)*11.6,a:sd<0?0:Math.PI});return L.sort((p,q)=>Math.abs(p.y-b.y)-Math.abs(q.y-b.y))}
@@ -4853,7 +4848,7 @@ var GADM=false,GAR=null;
  const nom=m=>isV(m[0])?VC_[m[0].k]||'Vehículo':(SQ[m[0].st]||{n:m.length>1?'Escuadra':NM[m[0].k]||'Soldado'}).n;
  const est=m=>m.some(u=>u.eng>0||u.inc)?'En combate':m.every(u=>u.inside)?'A bordo':m.some(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>12)?'En marcha':'En posición';
  const marca=m=>{const v=m.filter(u=>!u.inside);return v.length>0&&v.every(u=>sel.has(u))};
- P.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;b.blur();if(b.dataset.a=='ob'){const q=MS[+b.dataset.n];if(!q)return;dn=false;camTo(q.x,q.y);clampCam();PINGS.push({x:q.x,y:q.y,t:4,T:4,c:'sup',l:''});return show(false)}const a=b.dataset.a,n=+b.dataset.n,m=(M.get(b.dataset.k)||[]).filter(u=>u.hp>0);
+ P.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;b.blur();if(b.dataset.a=='ob'){const q=MS[+b.dataset.n];if(!q)return;dn=false;if(q.h!=null&&CPM[ME].some(m=>m.id===q.id))CPSEE.add(q.id);camTo(q.x,q.y);clampCam();PINGS.push({x:q.x,y:q.y,t:4,T:4,c:'sup',l:''});return show(false)}const a=b.dataset.a,n=+b.dataset.n,m=(M.get(b.dataset.k)||[]).filter(u=>u.hp>0);
   if(a=='mk'){const v=m.filter(u=>!u.inside),on=marca(m);v.forEach(u=>on?sel.delete(u):sel.add(u));panel()}
   else if(a=='rem')gCmd({a:'grem',n,ids:m.map(u=>u.id)});
   else if(a=='new')gCmd({a:'gset',n:gFree()});
@@ -4880,7 +4875,7 @@ var GADM=false,GAR=null;
  function mis(){MS=[];if(!cpOn()||!CPT.length){setT('gaS','');return put('<div class="gaC"><p>En esta partida no hay misiones.</p></div>')}
   let a='';if(CMP)a+=fila(cmPt(),'★ '+CMP.op.t,0,cmLeft(),CMP.p);for(const m of CPM[ME])a+=fila(m,...cpTxM(m));
   const n=CPT.filter(c=>c.o==ME).length,C=[...CPT].sort((p,q)=>(p.o==ME)-(q.o==ME)),tx=c=>c.o==ME&&!c.w&&!(c.by>=0)?['✔ '+c.n,0,'Es tuya',0,0]:cpTxC(c);
-  put(`<div class="gaC"><h4>Misiones del momento</h4>${a||'<p>Ahora no hay misiones. Pronto llegará una nueva.</p>'}</div><div class="gaC gaF"><h4>Ciudades y base</h4>${C.map(c=>fila(c,...tx(c))).join('')}</div>`);setT('gaS',`${n} de ${CPT.length} puntos son tuyos`)}
+  put(`<div class="gaC"><h4>Misiones del momento. Toca una para marcarla en el mapa</h4>${a||'<p>Ahora no hay misiones. Pronto llegará una nueva.</p>'}</div><div class="gaC gaF"><h4>Ciudades y base</h4>${C.map(c=>fila(c,...tx(c))).join('')}</div>`);setT('gaS',`${n} de ${CPT.length} puntos son tuyos`)}
  setInterval(()=>{try{tick()}catch(e){}},150);
 })();
 // ===== música: pasa de canción en el reproductor que ya suena en el PC (lo hace el programa con las teclas multimedia de Windows) =====
@@ -5199,8 +5194,8 @@ function draw(){try{fogTick()}catch(e){console.warn(e)}
  const bw=m/M*cam.z,by=30;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(14,by);g.lineTo(14+bw,by);g.moveTo(14,by-5);g.lineTo(14,by+5);g.moveTo(14+bw,by-5);g.lineTo(14+bw,by+5);g.stroke();g.fillStyle='#fff';g.font='12px Barlow,system-ui';g.textAlign='left';g.fillText(m>=1000?m/1000+' km':m+' m',14,by-9);
   if(started&&NHMAP&&GADM){MMR=null;MMSQ=[];const mw=Math.max(160,Math.min(860,cv.clientWidth-94,cv.clientWidth*(isT()?.84:.54),Math.max(isT()?cv.clientWidth*.6:0,(cv.clientHeight-NHB-132)*W/H))),mh=Math.max(110,Math.min(Math.max(mw*H/W,380),cv.clientHeight-NHB-112)),mx=(cv.clientWidth-mw)/2,my=Math.max(76,cv.clientHeight-NHB-mh-36);GAR={x:mx,y:my,w:mw,h:mh};drawPad(mx,my,mw,mh)}
   else if(started&&NHMAP){const mw=Math.max(160,Math.min(860,cv.clientWidth-94,cv.clientWidth*(isT()?.84:.54),(cv.clientHeight-NHB-132)*W/H)),mh=mw*H/W,mx=(cv.clientWidth-mw)/2,my=Math.max(76,cv.clientHeight-NHB-mh-36);GAR=MMR={x:mx,y:my,w:mw,h:mh};drawPad(mx,my,mw,mh);{const fd=$('feed'),key=mw+'|'+mh;if(fd&&fd._k!==key){fd._k=key;fd.style.top=(cv.offsetTop+my+mh+9)+'px';fd.style.right=(Math.max(0,(cv.parentElement?cv.parentElement.clientWidth:cv.clientWidth)-cv.offsetLeft-cv.clientWidth)+7)+'px';fd.style.width=(mw+6)+'px'}}const k=mw/W;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';g.drawImage(thermal(),mx,my,mw,mh);if(fogOn()&&FGCV)g.drawImage(FGCV,mx,my,FGW*FGC*k,FGH*FGC*k);
-   for(const l of MAPD.labels){if(l.small||!fogSee(l.x,l.y))continue;g.font='600 10px Barlow,system-ui';g.textAlign='center';g.lineWidth=2.6;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(l.t.replace('Pueblo ','').replace('Base abandonada','Base'),mx+l.x*k,my+l.y*k-3);g.fillStyle='#fff';g.fillText(l.t.replace('Pueblo ','').replace('Base abandonada','Base'),mx+l.x*k,my+l.y*k-3)}
-   HQ.forEach((h,i)=>{if(i!=ME&&!vis(ME,h))return;drawMiniBase(mx+h.x*k,my+h.y*k,i==ME,i==ME?'TU BASE':'BASE ENEMIGA')});drawMiniFx(mx,my,k);cpMini(mx,my,k);for(const q of REB)if(vis(ME,q)){g.fillStyle='#ffb300';g.fillRect(mx+q.x*k-1.5,my+q.y*k-1.5,3,3)}
+   for(const l of MAPD.labels){if(l.small||l.nv||!fogSee(l.x,l.y))continue;g.font='600 10px Barlow,system-ui';g.textAlign='center';g.lineWidth=2.6;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(l.t.replace('Pueblo ',''),mx+l.x*k,my+l.y*k-3);g.fillStyle='#fff';g.fillText(l.t.replace('Pueblo ',''),mx+l.x*k,my+l.y*k-3)}
+   HQ.forEach((h,i)=>{if(i!=ME&&!vis(ME,h))return;drawMiniBase(mx+h.x*k,my+h.y*k,i==ME)});drawMiniFx(mx,my,k);cpMini(mx,my,k);for(const q of REB)if(vis(ME,q)){g.fillStyle='#ffb300';g.fillRect(mx+q.x*k-1.5,my+q.y*k-1.5,3,3)}
    for(const u of U){if(u.inside||(u.s!=ME&&!vis(ME,u)))continue;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(mx+u.x*k-2,my+u.y*k-2,4,4);g.fillStyle=u.s==ME?CMB:CMR;g.fillRect(mx+u.x*k-1.4,my+u.y*k-1.4,2.8,2.8)}
    for(const q of PINGS){const col=q.c=='sup'?'255,179,0':q.c=='atk'?'255,112,67':'239,83,80',e=(performance.now()/700)%1;g.strokeStyle=`rgba(${col},${1-e})`;g.lineWidth=2;g.beginPath();g.arc(mx+q.x*k,my+q.y*k,3+e*9,0,7);g.stroke();g.fillStyle=`rgb(${col})`;g.fillRect(mx+q.x*k-2,my+q.y*k-2,4,4)}
    try{mmSyms(mx,my,k);drawMiniFrame(mx,my,mw,mh)}catch(e){}
@@ -5676,7 +5671,7 @@ const TUTS=[
  {t:'Proteger un área',m:'Pulsa <b>Proteger área</b> (el escudo) y <b>arrastra el dedo</b> sobre el terreno marcado para dibujar la zona a defender. Un toque simple protege un círculo de 100 m. Con dos dedos sigues moviendo la cámara.',x:'Pulsa <b>Proteger área</b> (el escudo) y <b>arrastra</b> el mouse sobre el terreno marcado para dibujar la zona a defender. Un clic simple protege un círculo de 100 m. La escuadra se reparte buscando cobertura: trincheras, casas, rocas y árboles.',goal:'Ordena a la escuadra proteger un área',hi:()=>[$('oGrd')],go:()=>{TUT.p=tutCen()},mark:()=>TUT.p,ok:()=>tutMem().some(u=>u.guard)},
  {t:'¡Contacto!',x:'Una patrulla enemiga apareció al este. Tus soldados actúan solos: se tiran al suelo, buscan cobertura, responden al fuego y, si tienen ventaja, flanquean. Puedes ayudar con <b>Fuego de supresión</b> (la mira) sobre su posición.',goal:'Elimina a la patrulla enemiga',go:()=>tutEnemies(),mark:()=>{const e=TUT.en.find(u=>U.includes(u));return e?{x:e.x,y:e.y}:null},ok:()=>!TUT.en.some(u=>U.includes(u))||CLK-TUT.t0>120},
  {t:'Casas y trincheras',m:'Son las mejores coberturas. Bajo fuego, tus soldados se meten solos en la casa o trinchera libre más cercana. Para ocupar una casa, selecciona tropas y <b>tócala</b>; si hay enemigos dentro, la <b>asaltan</b> con humo y granada mientras el resto los cubre. Para subir a un vehículo, <b>mantén el dedo</b> sobre él.',x:'Son las mejores coberturas. Bajo fuego, tus soldados se meten solos en la casa o trinchera libre más cercana. Para ocupar una casa, selecciona tropas y haz <b>clic derecho sobre ella</b>; si hay enemigos dentro, la <b>asaltan</b> con humo y granada mientras el resto los cubre. En una trinchera la protección es muy alta: los ingenieros las construyen.',btn:1,mark:()=>{const c=tutCen();let b=null,bd=1e9;for(const H of HSL){const d=D(H.h,c);if(d<bd){bd=d;b=H.h}}return bd<400?b:null}},
- {t:'Rebeldes y botín',x:'En pueblos, casas sueltas y bosques se esconden <b>rebeldes</b> que disparan a los dos bandos. Tus escuadras mandan un equipo a despejar la casa. Al registrarlos, cada uno da entre 8 y 10 de <b>dinero</b>, que gastas en <b>Mejoras</b>: visión nocturna, linternas, láseres, blindaje y más. También ganas dinero con el panel <b>Objetivos</b>: capturar pueblos, y limpiar las casas marcadas donde se esconden rebeldes.',btn:1,hi:()=>[$('tb5')]},
+ {t:'Rebeldes y botín',x:'En pueblos, casas sueltas y bosques se esconden <b>rebeldes</b> que disparan a los dos bandos. Tus escuadras mandan un equipo a despejar la casa. Al registrarlos, cada uno da entre 8 y 10 de <b>dinero</b>, que gastas en <b>Mejoras</b>: visión nocturna, linternas, láseres, blindaje y más. También ganas dinero con las <b>Misiones</b> de la tableta: capturar pueblos y limpiar casas donde se esconden rebeldes.',btn:1,hi:()=>[$('tb5')]},
  {t:'Asalto tras el blindado',x:'Contra una posición atrincherada, selecciona infantería con un <b>Humvee o blindado</b> cerca y usa <b>Asalto tras el blindado</b>: avanzan a pie detrás de él y al llegar salen por los costados. También lo hacen solos cuando les conviene.',btn:1,hi:()=>[$('ord')]},
  {t:'Tus tropas aprenden',x:'Cada baja, cada maniobra y cada pérdida les enseña algo. En la pestaña <b>Aprendizaje</b> ves las técnicas que ya dominan, cuánto falta para la siguiente y qué maniobra les funciona mejor. Los bots enemigos también aprenden.',btn:1,hi:()=>[$('tb7')]},
  {t:'Médicos y munición',x:'El <b>médico</b> lleva subfusil, cura a los heridos y arrastra a cubierto a los graves. Si el recuadro de una escuadra se pone <b>rojo</b>, le queda poca munición: cada soldado va solo a reabastecerse al cuartel o a un punto de abastecimiento cuando el camino es seguro.',btn:1},
@@ -5899,26 +5894,10 @@ function TCT(t){if(!t||typeof t!='string'||!isT()||!/clic|ratón|mouse|cursor|Sh
  $('arX').onclick=close;$('arGo').onclick=()=>{close();$('lobAI').click()};for(const b of document.querySelectorAll('.arOpen'))b.onclick=()=>open(b.dataset.n);
  addEventListener('keydown',e=>{if(e.key=='Escape'&&!B.hidden){close();e.stopPropagation()}},true);
  arLoad();label()})();
-// ===== 5.24.0: panel de objetivos =====
-// textos de cada objetivo [título, pago, estado, avance, aviso]: los usan este panel y la pantalla «Misiones» de la tableta
+// ===== 5.24.0: textos de las misiones. Se ven solo en la pantalla «Misiones» de la tableta =====
+// textos de cada objetivo [título, pago, estado, avance, aviso]: los usa la pantalla «Misiones»
 function cpTxC(c){const df=c.o==ME;return[(df?'Defiende ':'Captura ')+c.n,df?0:c.v,(c.w?'Empate':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Gana quien tenga más tropas dentro':'Del enemigo. Mete más tropas que él')+(c.tr[0]&&c.tr[1]?`. Tropas: ${c.tr[ME]} tuyas, ${c.tr[1-ME]} enemigas`:''),c.by>=0?c.p:0,c.w||df]}
 function cpTxM(m){return[m.n?'Limpia la casa con rebeldes':'Ocupa la casa marcada',m.v,m.p>0&&!m.w?'Capturando: '+Math.floor(m.p*100)+' %':(m.n?(m.n==1?'Queda 1 rebelde':'Quedan '+m.n+' rebeldes'):m.w?'Hay enemigos dentro':'Ya sin rebeldes')+', '+cpZona(ME,m),m.p,m.w]}
 function cmPt(){const o=CMP.op;return o.k=='hq'?HQ[1-ME]:o.k=='hold'?CPT.find(c=>c.n==o.p)||HQ[ME]:o.k=='mis'&&CPM[ME][0]||HQ[ME]}
-(function(){const P=document.createElement('div');P.id='obP';P.hidden=true;P.innerHTML='<button id="obH" title="Mostrar u ocultar los objetivos"><b>⚑ Objetivos</b><span></span></button><div id="obL"></div>';document.body.appendChild(P);
- const L=P.querySelector('#obL'),N=P.querySelector('#obH span'),T=document.createElement('button');T.id='tcO';T.textContent='⚑ Objetivos';$('tcB').appendChild(T);let Q=[],key='';
- let min=isT();try{const v=localStorage.getItem('fnObj');if(v&&!isT())min=v=='0'}catch(e){}
- const set=v=>{min=v;P.classList.toggle('min',v);T.classList.toggle('on',!v);key='';try{if(!isT())localStorage.setItem('fnObj',v?'0':'1')}catch(e){}};set(min);
- $('obH').onclick=e=>{e.stopPropagation();e.currentTarget.blur();set(!min)};T.onclick=e=>{e.stopPropagation();set(!min)};
- L.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-i]'),q=b&&Q[+b.dataset.i];if(!q)return;b.blur();camTo(q.x,q.y);PINGS.push({x:q.x,y:q.y,t:4,T:4,c:'sup',l:''});if(isT())set(true)};
- const row=(t,v,s,p,w)=>`<button class="obR${w?' w':''}" data-i="${Q.length-1}"><span>${t}${v?`<b>+$${v}</b>`:''}</span><small>${s}</small>${p>0?`<i><u style="width:${Math.round(p*100)}%"></u></i>`:''}</button>`;
- const tick=()=>{const on=cpOn()&&$('lobby').hidden&&CPT.length>0;if(P.hidden===on)P.hidden=!on;if(T.hidden===on)T.hidden=!on;if(!on)return;
-  const mine=CPT.filter(c=>c.o==ME).length;Q=[];let h='';if(CMP){Q.push(cmPt());h+=row('★ '+CMP.op.t,0,cmLeft(),CMP.p)}const us=[...sel].filter(u=>u.s==ME),f=us.length?cen(us):HQ[ME],act=c=>c.by==ME||c.w||c.o==ME&&c.by>=0;
-  // las ciudades en marcha o atacadas; si no hay ninguna, la más cercana que falte (a tu selección o a tu cuartel)
-  let C=CPT.filter(act);if(!C.length)C=CPT.filter(c=>c.o!=ME).sort((a,b)=>D(a,f)-D(b,f)).slice(0,1);
-  for(const c of C.slice(0,2)){Q.push(c);h+=row(...cpTxC(c))}
-  for(const m of CPM[ME]){Q.push(m);h+=row(...cpTxM(m))}
-  if(h!==key){key=h;L.innerHTML=h}const n=`Ciudades y base ${mine}/${CPT.length}`;if(N.textContent!==n)N.textContent=n};
- // no se redibuja mientras se pulsa: si no, el clic se pierde
- let dn=0;P.addEventListener('pointerdown',()=>{dn=performance.now()});setInterval(()=>{if(performance.now()-dn>350)tick()},300)})();
 window.__fnOk=1;
 </script></body></html>
