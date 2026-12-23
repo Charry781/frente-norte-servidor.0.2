@@ -412,6 +412,7 @@ body.tch #lobWrap{padding:6px 0!important}body.tch #lobBox{max-height:98dvh;over
 .gaG{background:#142018;border:1px solid #2f4a33;border-radius:3px;padding:7px;margin-bottom:8px}.gaG header{display:flex;gap:9px;align-items:center}.gaG header b{font-size:24px;line-height:1;min-width:22px;text-align:center;color:#e6c84a}.gaG header span{font-size:13.5px;font-weight:600}.gaP small,.gaG small,.gaU small{display:block;font-size:11.5px;font-weight:500;color:#a9bcab}
 .gaA{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}#gaP .gaA button{flex:1 1 auto;min-height:26px;padding:3px 7px;font-size:12px;font-weight:600;border-radius:2px;background:#1e2f23}#gaP .gaA .d{border-color:rgba(224,87,79,.7);color:#ffc4be}#gaP .p,#gaP .gaN{background:#2f7d38;border-color:#6fcf6a}#gaP .gaN{width:100%;min-height:32px;border-radius:3px}#gaP button:disabled{opacity:.45;cursor:default}
 .gaU{display:flex;margin-top:4px}#gaP .gaU button{display:flex;align-items:center;gap:8px;text-align:left;flex:1;min-width:0;padding:4px 7px;font-size:12.5px;font-weight:600;line-height:1.2;background:#0f1912;border-color:#2f4a33;border-radius:2px}#gaP .gaU svg{width:30px;height:20px;flex:none}#gaP .gaU.on button:first-child{background:#0c4552;border-color:#8fe3f2}#gaP .gaU .x{flex:0 0 30px;justify-content:center;border-left:0;color:#ffc4be}
+#gaP .gaO{display:block;width:100%;box-sizing:border-box;text-align:left;padding:7px 9px;margin-bottom:6px;background:#142018;border-color:#2f4a33;border-radius:3px}#gaP .gaO>span{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;line-height:1.25}#gaP .gaO b{color:#8ee87c}#gaP .gaO small{display:block;font-size:12.5px;font-weight:500;line-height:1.3;color:#b4c4b6}#gaP .gaO i{display:block;height:3px;margin-top:5px;background:rgba(255,255,255,.14)}#gaP .gaO i u{display:block;height:100%;background:#e6c84a}#gaP .gaO.w small{color:#ffca28}body.tch #gaP .gaO{min-height:44px}#gaP .gaC h4:first-child{margin-top:2px}
 #gaP.nar #gaL{display:block;overflow-y:auto}#gaP.nar .gaC{overflow:visible}#gaP.nar .gaF{border-left:0;border-top:1px solid #2f4a33}
 body.tch .gaH{height:42px}body.tch #gaP .gaA button{min-height:36px}body.tch #gaP .gaU button{min-height:42px}body.tch #gaP .gaU .x{flex-basis:44px}body.tch #gaP,.gaK{touch-action:manipulation}
 </style>
@@ -494,7 +495,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.38.0';
+const GAMEVER='5.40.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4468,7 +4469,7 @@ function drawMiniFx(mx,my,k){const n=performance.now()/1000;KILM=KILM.filter(q=>
 // carcasa de la tableta: goma caqui con esquinas reforzadas, tornillos y teclas laterales
 function drawPad(mx,my,mw,mh){const rr=(x,y,w,h,q)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,q);else g.rect(x,y,w,h)},X=mx-44,Y=my-40,W_=mw+88,H_=mh+66;g.save();g.fillStyle='rgba(0,0,0,.45)';rr(X+4,Y+8,W_,H_,22);g.fill();const G=g.createLinearGradient(0,Y,0,Y+H_);G.addColorStop(0,'#8c8060');G.addColorStop(.12,'#7a6f51');G.addColorStop(.85,'#665c42');G.addColorStop(1,'#4d4531');g.fillStyle=G;rr(X,Y,W_,H_,20);g.fill();g.strokeStyle='#37311f';g.lineWidth=2;g.stroke();g.strokeStyle='rgba(255,244,205,.2)';g.lineWidth=1;rr(X+3,Y+3,W_-6,H_-6,17);g.stroke();
  for(const[x,y]of[[X,Y],[X+W_,Y],[X,Y+H_],[X+W_,Y+H_]]){const sx=x==X?1:-1,sy=y==Y?1:-1;g.fillStyle='#4a4330';g.beginPath();g.moveTo(x-sx*4,y+sy*46);g.lineTo(x-sx*4,y+sy*8);g.quadraticCurveTo(x-sx*4,y-sy*4,x+sx*8,y-sy*4);g.lineTo(x+sx*46,y-sy*4);g.lineTo(x+sx*34,y+sy*9);g.lineTo(x+sx*16,y+sy*9);g.quadraticCurveTo(x+sx*9,y+sy*9,x+sx*9,y+sy*16);g.lineTo(x+sx*9,y+sy*34);g.closePath();g.fill();g.fillStyle='#2b2719';g.beginPath();g.arc(x+sx*17,y+sy*17,3.6,0,7);g.fill();g.strokeStyle='#97895f';g.lineWidth=1;g.beginPath();g.moveTo(x+sx*17-2.3,y+sy*17-1);g.lineTo(x+sx*17+2.3,y+sy*17+1);g.stroke()}
- for(const o of[-104,-76,76,104]){const y=my+mh/2+o;if(Math.abs(o)+44>mh/2)continue;for(const x of[X+13,X+W_-25]){g.fillStyle='#38321f';rr(x,y-9,12,18,3);g.fill();g.fillStyle='rgba(255,240,200,.12)';g.fillRect(x+2,y-7,8,2)}}
+ for(const o of[-104,-76,76,104]){const y=my+mh/2+o;if(Math.abs(o)+44>mh/2)continue;for(const x of[X+W_-25]){g.fillStyle='#38321f';rr(x,y-9,12,18,3);g.fill();g.fillStyle='rgba(255,240,200,.12)';g.fillRect(x+2,y-7,8,2)}}
  g.fillStyle='#15140d';rr(mx-8,my-8,mw+16,mh+16,6);g.fill();g.font="700 12px 'Barlow Semi Condensed',Barlow,system-ui";g.textAlign='left';g.fillStyle='#1f1b10';g.fillText('TABLETA TÁCTICA  FN-84',mx+22,my-17);g.fillStyle='#e8dcb4';g.fillText('TABLETA TÁCTICA  FN-84',mx+22,my-18);g.fillStyle='#7be36a';g.beginPath();g.arc(mx+12,my-22,3.2,0,7);g.fill();g.textAlign='right';g.font="600 11px 'Barlow Semi Condensed',Barlow,system-ui";g.fillStyle='rgba(240,230,195,.85)';const t='Clic: mirar · Arrastrar: mover · Clic derecho: enviar tropas';if(mw>430&&!GADM)g.fillText(t,mx+mw-20,my-18);g.restore()}
 function drawMiniFrame(mx,my,mw,mh){g.strokeStyle='rgba(235,240,232,.75)';g.lineWidth=1.4;const q=16;g.beginPath();for(const[x,y,a,b]of[[mx+6,my+6,1,1],[mx+mw-6,my+6,-1,1],[mx+6,my+mh-6,1,-1],[mx+mw-6,my+mh-6,-1,-1]]){g.moveTo(x+a*q,y);g.lineTo(x,y);g.lineTo(x,y+b*q)}g.stroke();
  const L=[['Caminos','#d6cbb0'],['Bosque','#3f5342'],['Río','#2b5f8f'],['Combate','#ff8a28'],['Bajas','#6ec6ff']];g.font="600 10px 'Barlow Semi Condensed',Barlow,system-ui";g.textBaseline='middle';g.textAlign='left';let x=mx+30;const y=my+mh-12;g.fillStyle='rgba(6,9,8,.72)';let w=0;for(const[t]of L)w+=g.measureText(t).width+22;g.fillRect(x-7,y-8,w+4,16);for(const[t,c]of L){g.fillStyle=c;g.fillRect(x,y-3.5,7,7);g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.7;g.strokeRect(x,y-3.5,7,7);g.fillStyle='#e9ede6';g.fillText(t,x+11,y+.5);x+=g.measureText(t).width+22}g.textBaseline='alphabetic'}
@@ -4776,21 +4777,22 @@ function gSlots(id,ks,G,p,h){const f=GFM[id];if(!f||ks.length<2)return null;cons
 function gPace(dt){if((GPT-=dt)>0)return;GPT=.5;const G=new Map();for(const u of U){if(u._gs)u._gs=0;if(!u.grp||u.inside||u.hp<=0||isV(u)||u.k=='drn'||!HUM(u.s))continue;(G.get(u.grp)||G.set(u.grp,new Map()).get(u.grp)).set(u.sq||-u.id,((G.get(u.grp).get(u.sq||-u.id))||[]).concat(u))}
  for(const S of G.values()){if(S.size<2)continue;const R_=[];for(const m of S.values()){const mv=m.filter(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>12&&!u.board&&!u.resup&&!u.healed&&!u.rejoin);if(mv.length<m.length*.5||m.some(u=>u.eng>0||u.inc||u.run>0))continue;const c=cen(m),t=cen(mv.map(u=>({x:u.tx,y:u.ty})));R_.push({m,d:D(c,t),t})}if(R_.length<2)continue;const mx=Math.max(...R_.map(r=>r.d));for(const r of R_)if(mx-r.d>28&&mx-r.d<600)r.m.forEach(u=>u._gs=mx-r.d>70?.35:.6)}}
 // ===== 5.23.0: administración de grupos dentro de la tableta táctica (cambia el minimapa por la lista de grupos y vuelve) =====
+// GADM = pantalla de la tableta: false = minimapa, 'g' = grupos, 'm' = misiones
 var GADM=false,GAR=null;
 (function(){
- const B=document.createElement('button'),Q=document.createElement('button'),P=document.createElement('div');B.id='gaB';Q.id='gaM';B.hidden=Q.hidden=true;B.className=Q.className='gaK';B.title='Administrar los grupos';Q.title='Ver el minimapa';B.innerHTML='<span>Grupos</span>';Q.innerHTML='<span>Minimapa</span>';P.id='gaP';P.hidden=true;
- P.innerHTML='<div class="gaH"><b>Grupos</b><span id="gaS"></span></div><div id="gaL"></div>';
- document.body.append(B,Q,P);
- let key='',dn=false,M=new Map();
- for(const el of[B,Q,P])for(const ev of['mousedown','pointerdown','wheel','dblclick'])el.addEventListener(ev,e=>e.stopPropagation());
+ const B=document.createElement('button'),Q=document.createElement('button'),O=document.createElement('button'),P=document.createElement('div');B.id='gaB';Q.id='gaM';O.id='gaO';B.hidden=Q.hidden=O.hidden=true;B.className=Q.className=O.className='gaK';O.title='Ver las misiones';O.innerHTML='<span>Misiones</span>';B.title='Administrar los grupos';Q.title='Ver el minimapa';B.innerHTML='<span>Grupos</span>';Q.innerHTML='<span>Minimapa</span>';P.id='gaP';P.hidden=true;
+ P.innerHTML='<div class="gaH"><b id="gaT">Grupos</b><span id="gaS"></span></div><div id="gaL"></div>';
+ document.body.append(B,O,Q,P);
+ let key='',dn=false,M=new Map(),MS=[];
+ for(const el of[B,Q,O,P])for(const ev of['mousedown','pointerdown','wheel','dblclick'])el.addEventListener(ev,e=>e.stopPropagation());
  P.addEventListener('contextmenu',e=>e.preventDefault());
  // mientras se pulsa no se repinta la lista: así ningún clic se pierde
  P.addEventListener('pointerdown',()=>{dn=true});for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>{dn=false},60),true);
- const show=v=>{GADM=v;key='';tick()};B.onclick=()=>{B.blur();show(true)};Q.onclick=()=>{Q.blur();show(false)};
+ const show=v=>{GADM=v;key='';tick()};B.onclick=()=>{B.blur();show('g')};O.onclick=()=>{O.blur();show('m')};Q.onclick=()=>{Q.blur();show(false)};
  const nom=m=>isV(m[0])?VC_[m[0].k]||'Vehículo':(SQ[m[0].st]||{n:m.length>1?'Escuadra':NM[m[0].k]||'Soldado'}).n;
  const est=m=>m.some(u=>u.eng>0||u.inc)?'En combate':m.every(u=>u.inside)?'A bordo':m.some(u=>Math.hypot(u.tx-u.x,u.ty-u.y)>12)?'En marcha':'En posición';
  const marca=m=>{const v=m.filter(u=>!u.inside);return v.length>0&&v.every(u=>sel.has(u))};
- P.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;b.blur();const a=b.dataset.a,n=+b.dataset.n,m=(M.get(b.dataset.k)||[]).filter(u=>u.hp>0);
+ P.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;b.blur();if(b.dataset.a=='ob'){const q=MS[+b.dataset.n];if(!q)return;dn=false;camTo(q.x,q.y);clampCam();PINGS.push({x:q.x,y:q.y,t:4,T:4,c:'sup',l:''});return show(false)}const a=b.dataset.a,n=+b.dataset.n,m=(M.get(b.dataset.k)||[]).filter(u=>u.hp>0);
   if(a=='mk'){const v=m.filter(u=>!u.inside),on=marca(m);v.forEach(u=>on?sel.delete(u):sel.add(u));panel()}
   else if(a=='rem')gCmd({a:'grem',n,ids:m.map(u=>u.id)});
   else if(a=='new')gCmd({a:'gset',n:gFree()});
@@ -4800,17 +4802,24 @@ var GADM=false,GAR=null;
   else if(a=='sel'||a=='see'){const g_=gUnits(gId(n)),v=g_.filter(u=>!u.inside);sel.clear();v.forEach(u=>sel.add(u));panel();if(a=='see'){const c=cen(v.length?v:g_);camTo(c.x,c.y);clampCam();return show(false)}}
   key='';dn=false;tick()};
  const chip=(k,m,n)=>{const ab=m.every(u=>u.inside),hp=Math.round(m.reduce((a,u)=>a+Math.max(0,u.hp)/(K[u.k].hp||1),0)/m.length*20)*5;return`<div class="gaU${marca(m)?' on':''}"><button data-a="mk" data-k="${k}"${ab?' disabled':''} title="Marcar o desmarcar">${natoSym(mmKind(m))}<span>${nom(m)}<small>${isV(m[0])?'':m.length+' sold. · '}${hp} % · ${est(m)}</small></span></button>${n?`<button class="x" data-a="rem" data-n="${n}" data-k="${k}" title="Quitar del grupo ${n}">✕</button>`:''}</div>`};
- function tick(){const ok=!!GAR&&NHMAP&&started&&!over&&!TUT&&$('lobby').hidden&&$('gm').hidden;if(TUT)GADM=false;B.hidden=Q.hidden=!ok;P.hidden=!ok||!GADM;if(!ok)return;
+ function tick(){const ok=!!GAR&&NHMAP&&started&&!over&&!TUT&&$('lobby').hidden&&$('gm').hidden;if(TUT)GADM=false;B.hidden=Q.hidden=O.hidden=!ok;P.hidden=!ok||!GADM;if(!ok)return;
   const r=cv.getBoundingClientRect(),x=r.left+GAR.x,y=r.top+GAR.y;
-  B.style.left=x-40+'px';Q.style.left=x+GAR.w+11+'px';B.style.top=Q.style.top=y+GAR.h/2-52+'px';B.classList.toggle('on',GADM);Q.classList.toggle('on',!GADM);if(!GADM)return;
-  P.style.cssText=`left:${x}px;top:${y}px;width:${GAR.w}px;height:${GAR.h}px`;P.classList.toggle('nar',GAR.w<560);if(dn)return;
+  const kh=Math.min(104,Math.floor((GAR.h-6)/2)),ym=y+GAR.h/2;B.style.left=O.style.left=x-40+'px';Q.style.left=x+GAR.w+11+'px';Q.style.top=ym-52+'px';B.style.height=O.style.height=kh+'px';B.style.top=ym-kh-3+'px';O.style.top=ym+3+'px';B.classList.toggle('on',GADM=='g');O.classList.toggle('on',GADM=='m');Q.classList.toggle('on',!GADM);if(!GADM)return;
+  P.style.cssText=`left:${x}px;top:${y}px;width:${GAR.w}px;height:${GAR.h}px`;P.classList.toggle('nar',GAR.w<560);if(dn)return;setT('gaT',GADM=='m'?'Misiones':'Grupos');if(GADM=='m')return mis();
   M=new Map();for(const u of U){if(u.s!==ME||u.hp<=0||u.k=='drn')continue;const g_=u.grp&&Math.floor(u.grp/1000)==ME?u.grp%1000:0,k=g_+(isV(u)||!u.sq?'u'+u.id:'s'+u.sq);(M.get(k)||M.set(k,[]).get(k)).push(u)}
   const G=new Map(),F=[];for(const[k,m]of M){const n=parseInt(k);if(n)(G.get(n)||G.set(n,[]).get(n)).push([k,m]);else F.push([k,m])}
   const mk=[...M].filter(([k,m])=>marca(m)),all=[...sel].some(u=>u.s==ME&&u.hp>0&&u.k!='drn');
   const gs=[...G].sort((a,b)=>a[0]-b[0]).map(([n,L])=>{const us=L.flatMap(q=>q[1]),v=us.filter(isV).length,i=us.length-v,c=cen(us),f=GFM[gId(n)],ad=all&&[...sel].some(u=>u.s==ME&&u.k!='drn'&&u.grp!==gId(n));
    return`<section class="gaG"><header><b>${n}</b><span>${[i?i+' soldados':'',v?v+(v>1?' vehículos':' vehículo'):''].filter(Boolean).join(' · ')}<small>${est(us)} ${zona(ME,c.x,c.y)}</small></span></header><div class="gaA"><button data-a="sel" data-n="${n}">Seleccionar</button><button data-a="see" data-n="${n}">Ver en el mapa</button><button data-a="form" data-n="${n}" title="Cambiar la formación">Formación: ${f?GFN[f]:'libre'}</button><button data-a="del" data-n="${n}" class="d">Deshacer</button>${ad?`<button data-a="add" data-n="${n}" class="p">+ Agregar lo marcado</button>`:''}</div>${L.map(q=>chip(q[0],q[1],n)).join('')}</section>`}).join('');
   const h=`<div class="gaC">${gs||'<p>Aún no tienes grupos. Marca escuadras o vehículos de la lista «Sin grupo» y pulsa «Nuevo grupo».</p>'}</div><div class="gaC gaF"><button data-a="new" class="gaN"${all?'':' disabled'}>+ Nuevo grupo${mk.length?' con lo marcado ('+mk.length+')':''}</button><h4>Sin grupo · ${F.length}</h4>${F.map(q=>chip(q[0],q[1],0)).join('')||'<p>Todas tus tropas están en un grupo.</p>'}</div>`;
-  if(h===key)return;key=h;const L=$('gaL'),sc=[L,...L.children].map(q=>q.scrollTop);L.innerHTML=h;[L,...L.children].forEach((q,i)=>q.scrollTop=sc[i]||0);setT('gaS',G.size+(G.size==1?' grupo':' grupos'))}
+  put(h);setT('gaS',G.size+(G.size==1?' grupo':' grupos'))}
+ const put=h=>{if(h===key)return;key=h;const L=$('gaL'),sc=[L,...L.children].map(q=>q.scrollTop);L.innerHTML=h;[L,...L.children].forEach((q,i)=>q.scrollTop=sc[i]||0)};
+ // misiones: las del momento a un lado y todos los puntos por capturar al otro; al pulsar una, la cámara va al lugar
+ const fila=(q,t,v,s,p,w)=>`<button class="gaO${w?' w':''}" data-a="ob" data-n="${MS.push(q)-1}"><span>${t}${v?`<b>+$${v}</b>`:''}</span><small>${s}</small>${p>0?`<i><u style="width:${Math.round(p*100)}%"></u></i>`:''}</button>`;
+ function mis(){MS=[];if(!cpOn()||!CPT.length){setT('gaS','');return put('<div class="gaC"><p>En esta partida no hay misiones.</p></div>')}
+  let a='';if(CMP)a+=fila(cmPt(),'★ '+CMP.op.t,0,cmLeft(),CMP.p);for(const m of CPM[ME])a+=fila(m,...cpTxM(m));
+  const n=CPT.filter(c=>c.o==ME).length,C=[...CPT].sort((p,q)=>(p.o==ME)-(q.o==ME)),tx=c=>c.o==ME&&!c.w&&!(c.by>=0)?['✔ '+c.n,0,'Es tuya',0,0]:cpTxC(c);
+  put(`<div class="gaC"><h4>Misiones del momento</h4>${a||'<p>Ahora no hay misiones. Pronto llegará una nueva.</p>'}</div><div class="gaC gaF"><h4>Ciudades y base</h4>${C.map(c=>fila(c,...tx(c))).join('')}</div>`);setT('gaS',`${n} de ${CPT.length} puntos son tuyos`)}
  setInterval(()=>{try{tick()}catch(e){}},150);
 })();
 // ===== música: pasa de canción en el reproductor que ya suena en el PC (lo hace el programa con las teclas multimedia de Windows) =====
@@ -5291,7 +5300,8 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'0.0.0',a:['Controlador aéreo (nueva unidad, en Drones y comunicaciones): marca con láser blancos a 900 m, llama solo al helicóptero de ataque o pesado que esté libre y mejora su puntería. No deja disparar pegado a tus tropas','Rescate entre dos: si quedan compañeros cubriendo, un segundo soldado ayuda a arrastrar al herido y lo ponen a salvo mucho más rápido'],q:[]},
+ {v:'5.40.0',a:['Controlador aéreo (nueva unidad, en Drones y comunicaciones): marca con láser blancos a 900 m, llama solo al helicóptero de ataque o pesado que esté libre y mejora su puntería. No deja disparar pegado a tus tropas','Rescate entre dos: si quedan compañeros cubriendo, un segundo soldado ayuda a arrastrar al herido y lo ponen a salvo mucho más rápido'],q:[]},
+ {v:'5.39.0',a:['Tecla «Misiones» en el marco de la tableta táctica, debajo de «Grupos»: muestra las misiones del momento y todas las ciudades por capturar, con su avance y su pago. Al pulsar una, la cámara va al lugar'],q:[]},
  {v:'5.38.0',a:['Combate cuerpo a cuerpo: a un paso del enemigo, los soldados pelean con cuchillo y culata. Gana quien está más sano, con más ánimo, menos cansado, con compañeros al lado o quien ataca por la espalda','El soldado que se queda sin munición o está recargando con un enemigo muy cerca carga contra él en vez de esperar','Los compañeros no disparan contra un enemigo que está peleando con uno de los suyos'],q:[]},
  {v:'5.37.0',a:['Elige tu ejército antes de la batalla: 100 puntos para repartir entre tropas, vehículos y helicópteros, que ya están en tu base al empezar','Tres ejércitos hechos (Equilibrado, Infantería y Blindado) y hasta 6 tuyos guardados','Los puntos que no uses se suman a tus suministros','La IA enemiga arma el suyo con los mismos 100 puntos (en fácil, sin blindados). En línea 1 contra 1, cada jugador lleva el suyo'],q:[]},
  {v:'5.36.0',a:['Rescate de heridos bajo fuego: el soldado que arrastra a un compañero encara su arma hacia el enemigo y dispara mientras retrocede, en vez de ir indefenso'],q:[]},
@@ -5828,19 +5838,23 @@ function TCT(t){if(!t||typeof t!='string'||!isT()||!/clic|ratón|mouse|cursor|Sh
  addEventListener('keydown',e=>{if(e.key=='Escape'&&!B.hidden){close();e.stopPropagation()}},true);
  arLoad();label()})();
 // ===== 5.24.0: panel de objetivos =====
+// textos de cada objetivo [título, pago, estado, avance, aviso]: los usan este panel y la pantalla «Misiones» de la tableta
+function cpTxC(c){const df=c.o==ME;return[(df?'Defiende ':'Captura ')+c.n,df?0:c.v,(c.w?'Empate':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Gana quien tenga más tropas dentro':'Del enemigo. Mete más tropas que él')+(c.tr[0]&&c.tr[1]?`. Tropas: ${c.tr[ME]} tuyas, ${c.tr[1-ME]} enemigas`:''),c.by>=0?c.p:0,c.w||df]}
+function cpTxM(m){return[m.n?'Limpia la casa con rebeldes':'Ocupa la casa marcada',m.v,m.p>0&&!m.w?'Capturando: '+Math.floor(m.p*100)+' %':(m.n?(m.n==1?'Queda 1 rebelde':'Quedan '+m.n+' rebeldes'):m.w?'Hay enemigos dentro':'Ya sin rebeldes')+', '+cpZona(ME,m),m.p,m.w]}
+function cmPt(){const o=CMP.op;return o.k=='hq'?HQ[1-ME]:o.k=='hold'?CPT.find(c=>c.n==o.p)||HQ[ME]:o.k=='mis'&&CPM[ME][0]||HQ[ME]}
 (function(){const P=document.createElement('div');P.id='obP';P.hidden=true;P.innerHTML='<button id="obH" title="Mostrar u ocultar los objetivos"><b>⚑ Objetivos</b><span></span></button><div id="obL"></div>';document.body.appendChild(P);
  const L=P.querySelector('#obL'),N=P.querySelector('#obH span'),T=document.createElement('button');T.id='tcO';T.textContent='⚑ Objetivos';$('tcB').appendChild(T);let Q=[],key='';
  let min=isT();try{const v=localStorage.getItem('fnObj');if(v&&!isT())min=v=='0'}catch(e){}
  const set=v=>{min=v;P.classList.toggle('min',v);T.classList.toggle('on',!v);key='';try{if(!isT())localStorage.setItem('fnObj',v?'0':'1')}catch(e){}};set(min);
  $('obH').onclick=e=>{e.stopPropagation();e.currentTarget.blur();set(!min)};T.onclick=e=>{e.stopPropagation();set(!min)};
  L.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-i]'),q=b&&Q[+b.dataset.i];if(!q)return;b.blur();camTo(q.x,q.y);PINGS.push({x:q.x,y:q.y,t:4,T:4,c:'sup',l:''});if(isT())set(true)};
- const row=(t,v,s,p,w)=>`<button class="obR${w?' w':''}" data-i="${Q.length-1}"><span>${t}<b>+$${v}</b></span><small>${s}</small>${p>0?`<i><u style="width:${Math.round(p*100)}%"></u></i>`:''}</button>`;
+ const row=(t,v,s,p,w)=>`<button class="obR${w?' w':''}" data-i="${Q.length-1}"><span>${t}${v?`<b>+$${v}</b>`:''}</span><small>${s}</small>${p>0?`<i><u style="width:${Math.round(p*100)}%"></u></i>`:''}</button>`;
  const tick=()=>{const on=cpOn()&&$('lobby').hidden&&CPT.length>0;if(P.hidden===on)P.hidden=!on;if(T.hidden===on)T.hidden=!on;if(!on)return;
-  const mine=CPT.filter(c=>c.o==ME).length;Q=[];let h='';if(CMP){const o=CMP.op;Q.push(o.k=='hq'?HQ[1-ME]:o.k=='hold'?CPT.find(c=>c.n==o.p)||HQ[ME]:o.k=='mis'&&CPM[ME][0]||HQ[ME]);h+=row('★ '+o.t,0,cmLeft(),CMP.p).replace('<b>+$0</b>','')}const us=[...sel].filter(u=>u.s==ME),f=us.length?cen(us):HQ[ME],act=c=>c.by==ME||c.w||c.o==ME&&c.by>=0;
+  const mine=CPT.filter(c=>c.o==ME).length;Q=[];let h='';if(CMP){Q.push(cmPt());h+=row('★ '+CMP.op.t,0,cmLeft(),CMP.p)}const us=[...sel].filter(u=>u.s==ME),f=us.length?cen(us):HQ[ME],act=c=>c.by==ME||c.w||c.o==ME&&c.by>=0;
   // las ciudades en marcha o atacadas; si no hay ninguna, la más cercana que falte (a tu selección o a tu cuartel)
   let C=CPT.filter(act);if(!C.length)C=CPT.filter(c=>c.o!=ME).sort((a,b)=>D(a,f)-D(b,f)).slice(0,1);
-  for(const c of C.slice(0,2)){Q.push(c);const df=c.o==ME;h+=row((df?'Defiende ':'Captura ')+c.n,c.v,(c.w?'Empate':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Gana quien tenga más tropas dentro':'Del enemigo. Mete más tropas que él')+(c.tr[0]&&c.tr[1]?`. Tropas: ${c.tr[ME]} tuyas, ${c.tr[1-ME]} enemigas`:''),c.by>=0?c.p:0,c.w||df).replace(df?/<b>\+\$\d+<\/b>/:/^$/,'')}
-  for(const m of CPM[ME]){Q.push(m);h+=row(m.n?'Limpia la casa con rebeldes':'Ocupa la casa marcada',m.v,m.p>0&&!m.w?'Capturando: '+Math.floor(m.p*100)+' %':(m.n?(m.n==1?'Queda 1 rebelde':'Quedan '+m.n+' rebeldes'):m.w?'Hay enemigos dentro':'Ya sin rebeldes')+', '+cpZona(ME,m),m.p,m.w)}
+  for(const c of C.slice(0,2)){Q.push(c);h+=row(...cpTxC(c))}
+  for(const m of CPM[ME]){Q.push(m);h+=row(...cpTxM(m))}
   if(h!==key){key=h;L.innerHTML=h}const n=`Ciudades y base ${mine}/${CPT.length}`;if(N.textContent!==n)N.textContent=n};
  // no se redibuja mientras se pulsa: si no, el clic se pierde
  let dn=0;P.addEventListener('pointerdown',()=>{dn=performance.now()});setInterval(()=>{if(performance.now()-dn>350)tick()},300)})();
