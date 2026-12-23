@@ -494,7 +494,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.37.0';
+const GAMEVER='5.38.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -5262,7 +5262,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'0.0.0',a:['Combate cuerpo a cuerpo: a un paso del enemigo, los soldados pelean con cuchillo y culata. Gana quien está más sano, con más ánimo, menos cansado, con compañeros al lado o quien ataca por la espalda','El soldado que se queda sin munición o está recargando con un enemigo muy cerca carga contra él en vez de esperar','Los compañeros no disparan contra un enemigo que está peleando con uno de los suyos'],q:[]},
+ {v:'5.38.0',a:['Combate cuerpo a cuerpo: a un paso del enemigo, los soldados pelean con cuchillo y culata. Gana quien está más sano, con más ánimo, menos cansado, con compañeros al lado o quien ataca por la espalda','El soldado que se queda sin munición o está recargando con un enemigo muy cerca carga contra él en vez de esperar','Los compañeros no disparan contra un enemigo que está peleando con uno de los suyos'],q:[]},
  {v:'5.37.0',a:['Elige tu ejército antes de la batalla: 100 puntos para repartir entre tropas, vehículos y helicópteros, que ya están en tu base al empezar','Tres ejércitos hechos (Equilibrado, Infantería y Blindado) y hasta 6 tuyos guardados','Los puntos que no uses se suman a tus suministros','La IA enemiga arma el suyo con los mismos 100 puntos (en fácil, sin blindados). En línea 1 contra 1, cada jugador lleva el suyo'],q:[]},
  {v:'5.36.0',a:['Rescate de heridos bajo fuego: el soldado que arrastra a un compañero encara su arma hacia el enemigo y dispara mientras retrocede, en vez de ir indefenso'],q:[]},
  {v:'5.35.0',a:['Los vehículos ya no se quedan detenidos lejos de su destino: el que cede el paso deja de esperar cuando el otro ya llegó, y el que va y viene sin poder entrar a su lugar se queda donde está si ya está cerca o busca otro sitio libre si está lejos'],q:['Vehículos esperándose entre sí sin moverse','Camiones yendo y viniendo sin llegar a su lugar']},
