@@ -497,7 +497,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.59.0';
+const GAMEVER='5.60.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -5588,7 +5588,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'0.0.0',a:['Asalto a casas entrenado: si son suficientes, tapan con humo, unos disparan a las ventanas y un equipo de cuatro entra junto. Si no lo son, esperan a cubierto. Los atacantes pierden un 40 % menos de soldados.','Tus tropas también lo hacen solas si la iniciativa está encendida, y nunca interrumpen una orden tuya de marcha o de proteger una zona.'],q:['Los soldados ya no entran de a uno por la puerta de una casa ocupada']},
+ {v:'5.60.0',a:['Asalto a casas entrenado: si son suficientes, tapan con humo, unos disparan a las ventanas y un equipo de cuatro entra junto. Si no lo son, esperan a cubierto. Los atacantes pierden un 40 % menos de soldados.','Tus tropas también lo hacen solas si la iniciativa está encendida, y nunca interrumpen una orden tuya de marcha o de proteger una zona.'],q:['Los soldados ya no entran de a uno por la puerta de una casa ocupada']},
  {v:'5.59.0',a:['Defensa de casas entrenada: los soldados se asoman en turnos más cortos y vuelven antes a disparar, eligen mejor la ventana y siguen peleando con heridas que antes los sacaban. Causan un 15 % más de bajas con las mismas pérdidas.'],q:[]},{v:'5.58.1',a:['Cruces del pueblo más limpios: una calle que llega a un camino de tierra o grava termina en su borde, sin taparlo, y donde se juntan varias calles la esquina queda pareja, sin manchas oscuras ni bordes encimados'],q:['La bola gris que se formaba donde se unían tres calles']},
 {v:'5.58.0',a:['Uniones de caminos más naturales: el camino que entra en otro se abre en curva, sus huellas y su línea central terminan antes del cruce, la línea blanca del asfalto se corta en la entrada y la tierra o la grava manchan un poco el pavimento'],q:['Remates redondos y cortes bruscos donde un camino terminaba en otro']},
 
