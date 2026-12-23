@@ -2179,7 +2179,9 @@ function hsRoute(H,a,b){const ra=hsRoom(H,a),rb=hsRoom(H,b);if(ra==rb)return[];c
 function hsSee(H,a,b){const ra=hsRoom(H,a),rb=hsRoom(H,b);if(ra==rb)return true;const d=HPLAN.d.find(d=>d[0]==ra&&d[1]==rb||d[0]==rb&&d[1]==ra);if(!d)return false;const h=H.h,c=Math.cos(h.a||0),sn=Math.sin(h.a||0),lx=d[2]*h.w,ly=d[3]*h.h;return segDist(h.x+c*lx-sn*ly,h.y+sn*lx+c*ly,a,b)<1.05}
 function hsWalk(u,H,t,sp){if(uScan(u.x,u.y,1.5,o=>o!==u&&o.hs===u.hs&&o.s==u.s&&o.id<u.id&&o._hm>CLK-.1&&Math.hypot(o.x-u.x,o.y-u.y)<1.35))sp*=.2;if(D(u,t)>.4||u._hin)u._hm=CLK;if(u._hin){const q=u._hin,dx=q.x-u.x,dy=q.y-u.y,dd=Math.hypot(dx,dy);if(dd<.35){u._hin=q.nx||null;if(u._hin)return 9}else{const m=Math.min(dd,sp);u.x+=dx/dd*m;u.y+=dy/dd*m;u.mv=1;if(!u.eng)u.ang=Math.atan2(dy,dx);return 9}}if(u._hrT!==t){u._hrT=t;u._hr=hsRoute(H,u,t)}let q=u._hr.length?u._hr[0]:t;if(q!==t&&D(u,q)<.35){u._hr.shift();q=u._hr.length?u._hr[0]:t}
  const dx=q.x-u.x,dy=q.y-u.y,dd=Math.hypot(dx,dy);if(dd>.05){const m=Math.min(dd,sp);u.x+=dx/dd*m;u.y+=dy/dd*m;u.mv=1;if(!u.eng)u.ang=Math.atan2(dy,dx)}return u._hr.length?9:D(u,t)}
-const hsHurt=u=>u.hp<(K[u.k]?K[u.k].hp:100)*.35;
+// defensa desde ventanas: up/dn cuánto se asoma y se agacha, h vida con la que se retira adentro, tw gusto por compartir ventana, e mejora mínima para cambiar, sw segundos entre cambios
+const HDQ=[{up:1,dn:1,h:.35,tw:0,e:.02,sw:1},{up:1,dn:1,h:.35,tw:0,e:.02,sw:1}];
+const hsHurt=u=>u.hp<(K[u.k]?K[u.k].hp:100)*(HDQ[u.s]||HDQ[0]).h;
 // cambiar de puesto dentro de la casa (orden del jugador o decisión del soldado)
 function hsSwap(u,H,j){const o=H.slots[u.sl];if(o&&o.id==u.id)o.id=null;H.slots[j].id=u.id;u.sl=j}
 const hsIn=(H,p,pad=0)=>{const h=H.h,a=h.a||0,c=Math.cos(a),sn=Math.sin(a),dx=p.x-h.x,dy=p.y-h.y,lx=dx*c+dy*sn,ly=-dx*sn+dy*c;return Math.abs(lx)<=h.w/2+pad&&Math.abs(ly)<=h.h/2+pad};
@@ -2231,12 +2233,15 @@ function hgoTick(u){const H=HSL[u.hgo];if(!H){u.hgo=null;u.hga=0;return}const en
 // ===== ángulos de tiro en ventanas: cada ocupante valora las ventanas libres con pesos entrenados en asaltos simulados =====
 // datos por ventana: blancos que cubre, cercanía del mejor, si no cubre ninguno, enemigos que la baten sin ser blanco, ángulo oblicuo, compañeros en la misma cara, recorrido, ventana actual y ametralladora con campo amplio
 const WNW=[.934,.814,-1.629,-.186,.709,-.207,-.942,.505,.07],WNS=[WNW,WNW];window.__WNS=WNS;
+const hdMk=t=>({up:Math.exp(.5*t[9]),dn:Math.exp(.5*t[10]),h:Math.min(.8,.35*Math.exp(.5*t[11])),tw:.4*t[12],e:Math.max(0,.02+.15*t[13]),sw:Math.exp(.5*t[14])});
+window.__hd=(s,t)=>{t=t||HDT;Object.assign(HDQ[s],hdMk(t));WNS[s]=WNW.map((w,i)=>w+.5*t[i])};
+const HDT=[0.269,0.641,-0.88,-0.744,-1.565,-0.522,0.439,-0.244,-0.84,-1.194,-1.563,-0.681,-1.464,0.122,0.616];__hd(0);__hd(1);
 function wnFoes(u,H,w){const L=[];for(const o of uNear(H.h.x,H.h.y,w.r+8))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(H.h,o)<w.r+8&&(canSee(u,o)||vis(u.s,o))&&!fly(o))L.push(o);if(L.length>8)L.sort((a,b)=>D(a,u)-D(b,u)).length=8;return L}
 function wnPick(u,H,w,E){const W=WNS[u.s]||WNW;let bj=-1,bs=-1e9,cs=-1e9;for(let j=0;j<H.slots.length;j++){const q=H.slots[j];if(q.inr||j!==u.sl&&(q.tw!=null?u._ht||window.__noTW===u.s||H.slots[q.tw].id===u.id||!twFree(H,q):!slotFree(H,q)))continue;let n=0,cl=0,ob=0,ex=0;
   for(const o of E){const d=D(q,o),a=Math.abs(((Math.atan2(o.y-q.y,o.x-q.x)-q.a)%6.2832+9.4248)%6.2832-3.1416),v=clr2(q.x,q.y,o.x,o.y,5,o.hs!=null?6:1.2);if(!v)continue;if(a<1.396&&d<w.r){n++;const c=1-d/w.r;if(c>cl){cl=c;ob=a/1.396}}else if(a<1.7)ex++}
   if(q.tw!=null&&!n&&j!==u.sl)continue;let mt=0;for(const o of H.slots)if(o!==q&&!o.inr&&o.id&&o.id!==u.id&&Math.cos(o.a-q.a)>.9&&!slotFree(H,o))mt++;
-  const v=W[0]*Math.min(n,4)/4+W[1]*cl+W[2]*(n?0:1)+W[3]*ex/4+W[4]*ob+W[5]*mt+W[6]*D(q,u)/12+W[7]*(j===u.sl?1:0)+W[8]*(u.k=='mg'?Math.min(n,4)/4:0);if(j===u.sl)cs=v;if(v>bs){bs=v;bj=j}}
- return bj!==u.sl&&bs>cs+.02?bj:-1}
+  const v=W[0]*Math.min(n,4)/4+W[1]*cl+W[2]*(n?0:1)+W[3]*ex/4+W[4]*ob+W[5]*mt+W[6]*D(q,u)/12+W[7]*(j===u.sl?1:0)+W[8]*(u.k=='mg'?Math.min(n,4)/4:0)+(q.tw!=null?HDQ[u.s].tw:0);if(j===u.sl)cs=v;if(v>bs){bs=v;bj=j}}
+ return bj!==u.sl&&bs>cs+HDQ[u.s].e?bj:-1}
 // dentro de la ventana se coloca del lado contrario al blanco: gana ángulo y enseña menos cuerpo
 function wnSide(sl,tg){const d=Math.atan2(Math.sin(Math.atan2(tg.y-sl.y,tg.x-sl.x)-sl.a),Math.cos(Math.atan2(tg.y-sl.y,tg.x-sl.x)-sl.a)),o=-Math.max(-.7,Math.min(.7,Math.tan(Math.max(-1.2,Math.min(1.2,d)))*.6));return{x:sl.x-Math.sin(sl.a)*o,y:sl.y+Math.cos(sl.a)*o}}
 function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
@@ -2271,10 +2276,10 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
  // busca blanco desde la ventana (4 veces por segundo: es la parte cara)
  if((u._htT=(u._htT||0)-dt)<=0||u._ht&&(u._ht.hp<=0||u._ht.inside)){u._htT=.25;const C=[];for(const o of uNear(sl.x,sl.y,w.r))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(sl,o)<w.r&&(canSee(u,o)||vis(u.s,o))&&clr2(sl.x,sl.y,o.x,o.y,5,o.hs!=null?6:1.2)&&tgOK(u,w,o))C.push(o);
   let tg=null,bs=-1e9;for(const o of C)if(inArc(sl,o)){const v=tgScore(u,w,o);if(v>bs){bs=v;tg=o}}u._ht=tg;
-  if(wn_){if(!lk&&u.hsT<=0){u.hsT=1.2+(u.id%5)*.12;const E=wnFoes(u,H,w);if(!E.length&&sl.tw!=null&&CLK-u._hq>6){const j=H.slots.findIndex(q=>!q.inr&&slotFree(H,q));if(j>=0){u.hsT=3;hsSwap(u,H,j);u._ht=null;return true}}if(E.length){const j=wnPick(u,H,w,E);if(j>=0){u.hsT=3;hsSwap(u,H,j);PK.up=0;PK.n=0;PK.t=R(.1,.4);u._ht=null;return true}}}}
+  if(wn_){if(!lk&&u.hsT<=0){u.hsT=1.2+(u.id%5)*.12;const E=wnFoes(u,H,w);if(!E.length&&sl.tw!=null&&CLK-u._hq>6){const j=H.slots.findIndex(q=>!q.inr&&slotFree(H,q));if(j>=0){u.hsT=3;hsSwap(u,H,j);u._ht=null;return true}}if(E.length){const j=wnPick(u,H,w,E);if(j>=0){u.hsT=3*HDQ[u.s].sw;hsSwap(u,H,j);PK.up=0;PK.n=0;PK.t=R(.1,.4);u._ht=null;return true}}}}
   else if((!tg&&C.length||tg&&PK.n>=3&&u.inc)&&u.hsT<=0&&!lk){u.hsT=2.5;PK.n=0;const o=tg||C.sort((a,b)=>D(a,u)-D(b,u))[0],j=H.slots.findIndex((q,j)=>j!=u.sl&&!q.inr&&slotFree(H,q)&&inArc(q,o)&&clr2(q.x,q.y,o.x,o.y,5,1.2));if(j>=0){hsSwap(u,H,j);PK.up=0;PK.t=R(.2,.6);u._ht=null;return true}}}
  const tg=u._ht,hot=!!u.inc||u.supd>0;
- if(tg){u.eng=2.5;if(PK.up){if(u.rl>0||PK.t<=0&&hot){PK.up=0;PK.t=R(.9,2)*(u.rl>0?1.2:1);PK.n++;u.rev=Math.min(u.rev||0,CLK+.5)}}else if(PK.t<=0&&!(u.rl>0)){PK.up=1;PK.t=R(1.6,3.2)}
+ if(tg){u.eng=2.5;if(PK.up){if(u.rl>0||PK.t<=0&&hot){PK.up=0;PK.t=R(.9,2)*(u.rl>0?1.2:1)*HDQ[u.s].dn;PK.n++;u.rev=Math.min(u.rev||0,CLK+.5)}}else if(PK.t<=0&&!(u.rl>0)){PK.up=1;PK.t=R(1.6,3.2)*HDQ[u.s].up}
   u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.duck=PK.up?0:1;if(PK.up&&dd<.6&&u.cd<=0&&D(u,sl)<1.05){fire(u,tg,w);u.rev=CLK+2.5}}
  else{if(hot){PK.up=0;PK.t=Math.max(PK.t,.8)}else if(PK.t<=0){PK.up=PK.up?0:1;PK.t=PK.up?R(5,11):R(2,5)}u.ang=sl.a;u.duck=1}
  return true}
@@ -5566,7 +5571,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.58.1',a:['Cruces del pueblo más limpios: una calle que llega a un camino de tierra o grava termina en su borde, sin taparlo, y donde se juntan varias calles la esquina queda pareja, sin manchas oscuras ni bordes encimados'],q:['La bola gris que se formaba donde se unían tres calles']},
+const NEWS=[
+ {v:'0.0.0',a:['Defensa de casas entrenada: los soldados se asoman en turnos más cortos y vuelven antes a disparar, eligen mejor la ventana y siguen peleando con heridas que antes los sacaban. Causan un 15 % más de bajas con las mismas pérdidas.'],q:[]},{v:'5.58.1',a:['Cruces del pueblo más limpios: una calle que llega a un camino de tierra o grava termina en su borde, sin taparlo, y donde se juntan varias calles la esquina queda pareja, sin manchas oscuras ni bordes encimados'],q:['La bola gris que se formaba donde se unían tres calles']},
 {v:'5.58.0',a:['Uniones de caminos más naturales: el camino que entra en otro se abre en curva, sus huellas y su línea central terminan antes del cruce, la línea blanca del asfalto se corta en la entrada y la tierra o la grava manchan un poco el pavimento'],q:['Remates redondos y cortes bruscos donde un camino terminaba en otro']},
 
  {v:'5.57.1',a:['Reabastecimiento arreglado: los soldados reponen solos en el punto de abastecimiento, el polvorín grande, el polvorín pequeño y las cajas del cielo. En calma completan munición antes de quedarse cortos, y también recuperan granadas y humo.','Aviso cuando un punto de abastecimiento está vacío y necesita un camión.','Ventanas: caben dos tiradores por ventana y un compañero al lado ya no les impide disparar. Disparan a todo enemigo a la vista aunque su escuadra no haya recibido el aviso.','Médicos: los que están dentro de una casa curan a sus compañeros y salen a buscar a los caídos. También ayudan a escuadras vecinas más lejanas.'],q:[]},{v:'5.51.0',a:['Humvees entrenados: buscan por su cuenta una posición desde donde apoyar a la infantería, lejos de los lanzacohetes, y les disparan primero. Su bando tuvo un 17 % menos de bajas en 289 combates dobles de prueba','Francotiradores entrenados: se tumban al tirar y disparan primero al francotirador enemigo. Su bando tuvo un 18 % menos de bajas en 443 combates dobles de prueba'],q:[]},
