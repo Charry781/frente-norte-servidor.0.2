@@ -7,6 +7,8 @@ const DIR = __dirname;
 const GAMEDIR = () => DIR;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const FILES = new Set(['index.html', 'peerjs.min.js']);
+const zlib = require('zlib');
+let BAT = null; // batallas calculadas por el servidor (batalla.js); null si están apagadas
 const rooms = new Map(); // sala -> { host, guest }
 const roomOf = n => { n = String(n || 'general').toLowerCase().replace(/[^a-z0-9ñ_-]/g, '').slice(0, 20) || 'general'; if (!rooms.has(n)) rooms.set(n, { host: null, guest: null, max: 2, g: {} }); return [n, rooms.get(n)]; };
 
@@ -15,7 +17,7 @@ const server = http.createServer((req, res) => {
   if (url === '/estado') {
     const [, slots] = roomOf(new URLSearchParams((req.url || '').split('?')[1] || '').get('sala'));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
-    return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest }));
+    return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest, batalla: BAT ? BAT.estado() : null }));
   }
   if (url === '/version') {
     return fs.readFile(path.join(GAMEDIR(), 'index.html'), 'utf8', (err, txt) => {
@@ -54,23 +56,27 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------- WebSocket mínimo (RFC 6455) ----------
-function wsSend(sock, text) {
+function wsRaw(sock, payload, comprimido) {
   if (!sock || sock.destroyed) return;
-  const payload = Buffer.from(text, 'utf8'), n = payload.length;
+  const n = payload.length, b0 = comprimido ? 0xC1 : 0x81;
   let head;
-  if (n < 126) head = Buffer.from([0x81, n]);
-  else if (n < 65536) { head = Buffer.alloc(4); head[0] = 0x81; head[1] = 126; head.writeUInt16BE(n, 2); }
-  else { head = Buffer.alloc(10); head[0] = 0x81; head[1] = 127; head.writeBigUInt64BE(BigInt(n), 2); }
-  sock.write(Buffer.concat([head, payload]));
+  if (n < 126) head = Buffer.from([b0, n]);
+  else if (n < 65536) { head = Buffer.alloc(4); head[0] = b0; head[1] = 126; head.writeUInt16BE(n, 2); }
+  else { head = Buffer.alloc(10); head[0] = b0; head[1] = 127; head.writeBigUInt64BE(BigInt(n), 2); }
+  sock.write(head); sock.write(payload);
 }
+function wsSend(sock, text) { wsRaw(sock, Buffer.from(text, 'utf8'), false); }
+const MSGMAX = 16e6; // tamaño máximo de un mensaje
 function wsControl(sock, op, data = Buffer.alloc(0)) { if (!sock.destroyed) sock.write(Buffer.concat([Buffer.from([0x80 | op, data.length]), data])); }
 
 server.on('upgrade', (req, sock) => {
   if (!req.url.startsWith('/ws') || req.headers.upgrade?.toLowerCase() !== 'websocket') return sock.destroy();
   const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
-  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
-  sock.setNoDelay(true);
-  let buf = Buffer.alloc(0), frags = [], role = null, slots = null, rname = '';
+  // con batallas del servidor los mensajes van comprimidos: pesan mucho menos
+  const pmd = !!BAT && /permessage-deflate/.test(req.headers['sec-websocket-extensions'] || '');
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n' + (pmd ? 'Sec-WebSocket-Extensions: permessage-deflate; server_no_context_takeover; client_no_context_takeover\r\n' : '') + '\r\n');
+  sock._pmd = pmd; sock.setNoDelay(true);
+  let buf = Buffer.alloc(0), frags = [], comp = false, bat = null, role = null, slots = null, rname = '';
   const who = req.socket.remoteAddress;
 
   let gid = 0;
@@ -78,7 +84,17 @@ server.on('upgrade', (req, sock) => {
     let msg; try { msg = JSON.parse(text); } catch { return; }
     if (msg.t === 'ping') return;
     if (msg.t === 'hello') {
+      if (bat) { bat.fuera(); bat = null; }
       if (role && slots) bye();
+      if (msg.role === 'batalla' && !BAT) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'nobat', error: 'Este servidor no calcula batallas.' })); return; }
+      if (BAT) {
+        const code = String(msg.room || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
+        if (msg.role === 'batalla' && (!code || rooms.has(code) && !BAT.tiene(code))) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'taken', error: 'Ya existe una partida con ese código.' })); return; }
+        if (msg.role !== 'host' || BAT.tiene(code)) {
+          if (msg.role === 'host') { wsSend(sock, JSON.stringify({ t: 'srv', code: 'taken', error: 'Ya existe una partida con ese código.' })); return; }
+          const r = BAT.hola(sock, msg, code); if (r === false) return; if (r) { bat = r; return; }
+        }
+      }
       [rname, slots] = roomOf(msg.room);
       const want = msg.role === 'guest' ? 'guest' : 'host';
       if (want === 'host') {
@@ -110,6 +126,7 @@ server.on('upgrade', (req, sock) => {
       }
       return;
     }
+    if (bat) { bat.msg(msg); return; }
     if (!slots) return;
     if (slots.max === 4) {
       if (role === 'guest') { if (slots.host) { msg._f = gid; wsSend(slots.host, JSON.stringify(msg)); } }
@@ -128,10 +145,11 @@ server.on('upgrade', (req, sock) => {
   sock.on('data', chunk => {
     buf = Buffer.concat([buf, chunk]);
     while (buf.length >= 2) {
-      const fin = buf[0] & 0x80, op = buf[0] & 0x0f, masked = buf[1] & 0x80;
+      const fin = buf[0] & 0x80, rsv1 = buf[0] & 0x40, op = buf[0] & 0x0f, masked = buf[1] & 0x80;
       let len = buf[1] & 0x7f, off = 2;
       if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; }
       else if (len === 127) { if (buf.length < 10) return; len = Number(buf.readBigUInt64BE(2)); off = 10; }
+      if (len > MSGMAX || frags.length > 4096) { sock.destroy(); return; }
       const need = off + (masked ? 4 : 0) + len;
       if (buf.length < need) return;
       let data = buf.subarray(off + (masked ? 4 : 0), need);
@@ -140,10 +158,13 @@ server.on('upgrade', (req, sock) => {
       if (op === 0x8) { wsControl(sock, 0x8); sock.end(); return; }
       if (op === 0x9) { wsControl(sock, 0xA, data); continue; }
       if (op === 0xA) continue;
-      if (op === 0x1 || op === 0x2 || op === 0x0) { frags.push(data); if (fin) { const t = Buffer.concat(frags).toString('utf8'); frags = []; onText(t); } }
+      if (op === 0x1 || op === 0x2 || op === 0x0) { if (op) comp = !!rsv1; frags.push(data); if (fin) { let t = Buffer.concat(frags); frags = [];
+        if (comp) { try { t = zlib.inflateRawSync(Buffer.concat([t, Buffer.from([0, 0, 255, 255])]), { finishFlush: zlib.constants.Z_SYNC_FLUSH, maxOutputLength: MSGMAX }); } catch (e) { sock.destroy(); return; } }
+        onText(t.toString('utf8')); } }
     }
   });
   const bye = () => {
+    if (bat) { bat.fuera(); bat = null; return; }
     if (!role || !slots) return;
     if (slots.max === 4) {
       if (role === 'host' && slots.host === sock) {
@@ -174,6 +195,7 @@ server.on('error', e => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
+  if (fs.existsSync(path.join(DIR, 'batalla.js'))) { try { BAT = require('./batalla.js').crear(DIR, wsSend, wsRaw); } catch (e) { console.log('Sin batallas del servidor:', e.message); } }
   const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
   console.log('\n=========================================');
   console.log('  FRENTE NORTE - servidor encendido');

@@ -35,7 +35,7 @@ button:hover,button:focus-visible{border-color:var(--ac);outline:none}
 #lobby{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(15,20,22,.72)}#lobby[hidden]{display:none}
 #lobBox{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:22px 24px;width:min(420px,92vw);display:flex;flex-direction:column;gap:10px}
 #lobBox h1{margin:0 0 4px;font-size:26px}#lobBox p{margin:0;opacity:.8;font-size:13px}#lobBox button{padding:10px;font-weight:600}#lobRow{display:flex;gap:6px}#lobIn{flex:1;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:4px;background:var(--bt);color:var(--fg);text-transform:uppercase;letter-spacing:.15em}
-#lobName{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:4px;background:var(--bt);color:var(--fg)}#lob4P{display:flex;flex-direction:column;gap:8px}#lob4P[hidden]{display:none}#lob4Code{color:var(--ac);letter-spacing:.2em;font-size:18px;user-select:all}#lob4L{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lob4L .tm{border:1px solid var(--bd);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:110px}#lob4L .az{border-color:#3f7fd8;background:rgba(63,127,216,.12)}#lob4L .rj{border-color:#d84a3f;background:rgba(216,74,63,.12)}#lob4L .th{font-weight:700;font-size:13px}#lob4L .az .th{color:#64b5f6}#lob4L .rj .th{color:#ef9a9a}#lob4L .pl{font-size:13px;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.25)}#lob4L .pl.me{outline:1px solid var(--ac)}#lob4L button{margin-top:auto;padding:6px!important;font-size:12px}
+#lobName{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:4px;background:var(--bt);color:var(--fg)}#lob4P{display:flex;flex-direction:column;gap:8px}#lob4P[hidden]{display:none}#lobMas{margin-top:10px}#lobMas.off{display:none}#lobMas button{width:100%}#lobMas p{font-size:12.5px;opacity:.8;margin:6px 0 0}#lob4M{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px}#lob4M[hidden]{display:none}#lob4M label[hidden]{display:none}#lob4M select{font:inherit;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;background:var(--bt);color:var(--fg)}#lob4Code{color:var(--ac);letter-spacing:.2em;font-size:18px;user-select:all}#lob4L{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lob4L .tm{border:1px solid var(--bd);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:110px}#lob4L .az{border-color:#3f7fd8;background:rgba(63,127,216,.12)}#lob4L .rj{border-color:#d84a3f;background:rgba(216,74,63,.12)}#lob4L .th{font-weight:700;font-size:13px}#lob4L .az .th{color:#64b5f6}#lob4L .rj .th{color:#ef9a9a}#lob4L .pl{font-size:13px;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,.25)}#lob4L .pl.me{outline:1px solid var(--ac)}#lob4L button{margin-top:auto;padding:6px!important;font-size:12px}
 #lobCode{font-size:30px;font-weight:700;letter-spacing:.25em;color:var(--ac);text-align:center}#lobMsg{min-height:1.2em;font-size:13px}#lobSrv[hidden],#lobP2P[hidden]{display:none!important}
 #adj{position:absolute;z-index:7;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:300px;transform:translateX(-50%)}#adj[hidden]{display:none}#adj small{flex-basis:100%;opacity:.75}#adj .ok{border-color:#43a047}#adj .bad{color:#e53935;flex-basis:100%;font-size:12px}
 #hpm{position:absolute;z-index:7;min-width:260px;background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:6px}#hpm[hidden]{display:none}#hpm b{display:block;padding:4px 8px}#spm{position:absolute;z-index:7;min-width:260px;background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:6px}#spm[hidden]{display:none}#spm b{display:block;padding:4px 8px}
@@ -445,7 +445,8 @@ body.tch .gaH{height:42px}body.tch #gaP .gaA button{min-height:36px}body.tch #ga
 <div id="lobHost" hidden><p>Código de tu partida. Envíaselo a tu amigo:</p><div id="lobCodeRow"><div id="lobCode">······</div><button id="lobCopy">Copiar</button></div><button id="lobCancel" class="sec">Cancelar</button></div>
 </div></div>
 <div class="lbPane" data-p="duo"><div id="lob4" class="lobSec"><div class="lobT">Partida de 4 jugadores (2 contra 2)</div><button id="lob4H">Crear partida 2 contra 2</button><p id="lob4Hint">Para unirte a una partida 2 contra 2, escribe su código abajo y pulsa «Unirse».</p>
-<div id="lob4P" hidden><p id="lob4Cd">Código de la partida: <b id="lob4Code">······</b> <button id="lob4Copy" class="sec">Copiar</button></p><div id="lob4L"><div class="tm az"><div class="th">Equipo azul</div><div id="lob4LA"></div><button id="lob4A">Unirme al azul</button></div><div class="tm rj"><div class="th">Equipo rojo</div><div id="lob4LR"></div><button id="lob4R">Unirme al rojo</button></div></div><p id="lob4W"></p><button id="lob4S" hidden>Empezar partida</button><button id="lob4X" class="sec">Salir</button></div></div></div>
+<div id="lobMas" hidden><button id="lobMasB">Crear batalla masiva</button><p>Hasta 8 contra 8 jugadores, o contra la IA. La batalla la calcula el servidor. Para unirte, escribe el código abajo.</p></div>
+<div id="lob4P" hidden><p id="lob4Cd">Código de la partida: <b id="lob4Code">······</b> <button id="lob4Copy" class="sec">Copiar</button></p><div id="lob4L"><div class="tm az"><div class="th">Equipo azul</div><div id="lob4LA"></div><button id="lob4A">Unirme al azul</button></div><div class="tm rj"><div class="th">Equipo rojo</div><div id="lob4LR"></div><button id="lob4R">Unirme al rojo</button></div></div><div id="lob4M" hidden><label>Soldados por bando <select id="lob4T"><option value="50">50</option><option value="100">100</option><option value="150">150</option><option value="250">250</option><option value="400">400</option><option value="500">500</option></select></label><label id="lob4DL">Dificultad de la IA <select id="lob4D"><option value="0">Fácil</option><option value="1">Normal</option><option value="2">Difícil</option></select></label></div><p id="lob4W"></p><button id="lob4S" hidden>Empezar partida</button><button id="lob4X" class="sec">Salir</button></div></div></div>
 <div class="lbPane" data-p="red duo"><div id="lobJoinBox"><p>¿Tu amigo ya creó la partida? Escribe su código:</p><div id="lobRow"><input id="lobIn" maxlength="7" placeholder="CÓDIGO" autocomplete="off"><button id="lobJ">Unirse</button></div></div></div>
 <button id="lbQual" class="sec">🖥 Gráficos: Automática</button>
 <button id="lbEnt" class="sec"><span>◈ Entrenamiento automático</span><small></small></button>
@@ -3471,7 +3472,8 @@ function tgScore(u,w,o){if(!o.k&&ANT.includes(o))return 1e4;const d=D(u,o);let s
  let nf=0;if(TGNF)nf=TGNF.get(o.id)||0;else if(u.sq)for(const m of (UGOK?(SQM.get(u.sq)||[]):U))if(m!==u&&m.s==u.s&&m.sq==u.sq&&m.ltg===o.id&&m.eng>0)nf++;s+=nf==1?.2:nf==2?0:nf>2?-.15*(nf-1):0;if(o.ltg&&u.sq){const v=UGOK?UBI.get(o.ltg):U.find(m=>m.id===o.ltg);if(v&&v.s==u.s&&v.sq==u.sq)s+=.35}if(!isV(o)&&o.k!='drn'&&!isV(u)&&window.__noTN!==u.s)s+=tgNet(u,w,o,d,nf,cv_);return s}
 function grOK(u,tg,w){if(tg.k=='reb')return tg.hs!=null;const cov=inCov(tg)||inTr(tg)||nearWl(tg)||!clr(u.x,u.y,tg.x,tg.y);if(!cov)return false;if((inTr(tg)||nearH(tg))&&U.some(o=>o.s==u.s&&o.sq==u.sq&&o.cqbm))return true;return U.filter(o=>o.s==tg.s&&o.k&&o.k!='trk'&&o.k!='drn'&&!o.inside&&D(o,tg)<=w.gr.sp*2).length>=2}
 const PSN={},RSN={};const MAG={inf:30,gra:30,ce:30,rad:30,mor:30,obs:30,med:30,mg:100,fra:10,ifv:0},RLT={mg:[5,7],fra:[3,4],pis:[1.5,2]},PIST={inf:1,gra:1,coh:1},CQB=16,CQN={},SQT={};let SQTT=2;
-const HUM=s=>NETM?true:s===ME;
+// IAS: bando que lleva la máquina en una batalla calculada por el servidor (-1 = ninguno)
+let IAS=-1;const HUM=s=>NETM?s!==IAS:s===ME;
 function magUse(u,n=1){const M=u.pis?15:MAG[u.k];if(isV(u)||!M)return;u.mag=(u.mag??M)-n;
  if(u.mag<=0&&u.am>0){u.mag=M;const t=RLT[u.pis?'pis':u.k]||[2.2,3];u.rl=R(t[0],t[1]);u.cd=Math.max(u.cd,u.rl);if(u.eng>0&&u.sq)mCover(u);
   if(!inCov(u)&&!u.force&&!u.cqbm)u.prone=Math.max(u.prone||0,u.rl);
@@ -3858,7 +3860,7 @@ function step_(dt){
  DOWN.forEach(d=>d.t-=dt*(d.wam>CLK?.1:d.safe?.4:1));DOWN=DOWN.filter(d=>d.t>0);
  for(const u of U)if(u.hp<=0&&u.k!='drn'){STATS.lost[u.s]++;try{lxKill(u)}catch(e){}}U=U.filter(u=>u.hp>0);sel.forEach(u=>u.hp>0||sel.delete(u));
  if(HQ[1].hp<=0)WIN=0;if(HQ[0].hp<=0)WIN=1;over=WIN==null?'':(WIN==ME?'¡Victoria!':'Derrota');
- if(NETM!='host'&&(ai-=dt)<=0){ai=[4,2.5,1.5][DIF];enemyAI()}
+ if((NETM!='host'||IAS>=0)&&(ai-=dt)<=0){ai=[4,2.5,1.5][DIF];enemyAI()}
 }
 let ePlan=null;
 function mortPack(dt){for(const m of MORT){if(!m.pk)continue;const crew=U.filter(u=>u.s==m.s&&u.k=='mor'&&u.mm==m.id&&!u.inside);if(!crew.length){m.pk=null;continue}if(crew.some(u=>D(u,m)<14))m.pk.t-=dt*Math.min(1,crew.length/3+.34);crew.forEach(u=>{if(D(u,m)>12&&Math.hypot(u.tx-m.x,u.ty-m.y)>4){u.tx=m.x+R(-4,4);u.ty=m.y+R(-4,4);u.p=null}});
@@ -5074,7 +5076,7 @@ function huGo(u,T,n,ms){if(!T||!haOrd(u,{id:T.id,x:T.x,y:T.y}))return false;u.mi
 function huNext(u,M){const ms=M.ms&&M.n<HAN;return u.hp>K.ha.hp*.5&&huGo(u,huTgt(u,ms),M.n,M.ms)}
 function huTick(){for(const u of U){if(!u.hunt||u.k!='ha'||u.hp<=0||u.inside||u.lowF||!xhIdle(u)||(u.gam??HAMG)<400)continue;const ms=!(HACD[u.s]>0),T=huTgt(u,ms);if(T&&huGo(u,T,0,ms))note(u.s,`🎯 El helicóptero de ataque sale a cazar un${T.k=='ifv'?' blindado':' vehículo'} enemigo ${zona(u.s,T.x,T.y)}.`,{x:T.x,y:T.y,t:8,T:8,c:'atk',l:'CAZA'})}}
 // el enemigo también usa un helicóptero de ataque en normal y difícil: elige vehículos y armas pesadas a la vista, lejos de tus antiaéreos
-let AHT=0;function aiHa(dt){if(HUM(1)||NETM||DIF<1||TUT||(AHT-=dt)>0)return;AHT=4;let h=U.find(u=>u.s==1&&u.k=='ha'&&u.hp>0);if(!h){if(GT>(DIF==2?480:720)&&esup>=K.ha.c+220&&CLK-(aiHa.t??-999)>420&&U.filter(u=>u.s==0).length>14){aiHa.t=CLK;buyTruck(1,0,'ha')}return}
+let AHT=0;function aiHa(dt){if(HUM(1)||DIF<1||TUT||(AHT-=dt)>0)return;AHT=4;let h=U.find(u=>u.s==1&&u.k=='ha'&&u.hp>0);if(!h){if(GT>(DIF==2?480:720)&&esup>=K.ha.c+220&&CLK-(aiHa.t??-999)>420&&U.filter(u=>u.s==0).length>14){aiHa.t=CLK;buyTruck(1,0,'ha')}return}
  if(h.emg||h.ev||h.lowF)return;if(h.hp<K.ha.hp*.45&&h.mi){h.mi=null;goPad(h);return}if(h.mi||!padAt(1,h,18)||(h.fu??1)<.9||(h.gam??HAMG)<HAMG*.9)return;const S=U.filter(u=>u.s==0&&u.k=='sam'&&u.seen&&CLK-u.seen[1]<240),sv={ifv:5,hmv:3.4,hvy:4,trk:2.2,tec:2.5,mg:1.8,coh:1.7,fra:1.5};let b=null,bs=0;for(const o of U){if(o.s!=0||o.inside||fly(o)||o.k=='amb'||AMBP(o)||!vis(1,o)||S.some(q=>D(q,o)<380))continue;const v=(sv[o.k]||.6)+uNear(o.x,o.y,12).length*.15-D(o,h)/2500;if(v>bs){bs=v;b=o}}if(b&&bs>1.3)haOrd(h,{id:b.id,x:b.x,y:b.y})}
 // ===== 4.87.0: combate más inteligente (los dos bandos) =====
 let CBT=0;var CBAI=[1,1];function cmbTick(dt){if((CBT-=dt)>0)return;CBT=.6;const VH=VALL.filter(v=>v.hp>0&&!v.inside&&!fly(v)&&(v.k=='ifv'||v.k=='hmv'||v.k=='tec')),aim=new Map();for(const e of U)if(e.ltg!=null&&e.eng>0)aim.set(e.ltg,(aim.get(e.ltg)||0)+1);
@@ -5903,8 +5905,8 @@ function hostTick(dt){if((snapT-=dt)>0)return;snapT=.12;
  const nf=[];for(const f of F)if(!f._s&&!f.pl){f._s=1;nf.push([r1(f.x0),r1(f.y0),r1(f.x1),r1(f.y1),f.s,f.kind,+f.age.toFixed(2),+f.dur.toFixed(3),f.wk||0])}
  if(!TEAMM){netSend(snapDelta(1,mkSnap(1,nf)));return}for(const sd of[0,1]){const ids=PLAYERS.filter(p=>p.id!=0&&p.side==sd).map(p=>p.id);if(ids.length)netTo(ids,snapDelta(sd,mkSnap(sd,nf)))}}
 // ===== red: solo se envía lo que cambió desde el último envío (cada 3 s va un estado completo por seguridad)
-const SNDL=[{},{}],SNFT=[0,0];
-function snapDelta(sd,S){const st=SNDL[sd],now=performance.now(),full=!st.U||now-SNFT[sd]>3000;if(full){SNFT[sd]=now;st.U=new Map();st.K={}}const out={t:'s'};if(full)out._f=1;
+const SNDL=[{},{}],SNFT=[0,0];let SNFI=3000;
+function snapDelta(sd,S){const st=SNDL[sd],now=performance.now(),full=!st.U||now-SNFT[sd]>SNFI;if(full){SNFT[sd]=now;st.U=new Map();st.K={}}const out={t:'s'};if(full)out._f=1;
  for(const k in S){if(k=='U'||k=='t')continue;if(k=='F'){out.F=S.F;continue}const v=S[k],j=v!==null&&typeof v=='object'?JSON.stringify(v):v;if(full||st.K[k]!==j){out[k]=v;st.K[k]=j}}
  const nm=new Map(),L=[];for(const o of S.U){const pv=full?null:st.U.get(o.id),cur={};let d=null;for(const k in o){const v=o[k],j=v!==null&&typeof v=='object'?JSON.stringify(v):v;cur[k]=j;if(pv&&pv[k]!==j)(d||(d={id:o.id}))[k]=v}
   if(pv){for(const k in pv)if(!(k in cur)){d=d||{id:o.id};(d._r||(d._r=[])).push(k)}L.push(d||o.id)}else{L.push(full?o:Object.assign({_n:1},o))}nm.set(o.id,cur)}
@@ -6206,7 +6208,7 @@ if(APP&&window.FN&&window.FN.onUpdate)window.FN.onUpdate(v=>{if(!started){lobbyM
 if(APP){$('lobIpBox').hidden=false;$('lobHome').onclick=()=>{location.href=window.FN.home}}
 // Si la página la sirve un servidor de Frente Norte (Render, servidor.js propio), las partidas usan ese mismo servidor.
 if(location.protocol.startsWith('http'))fetch('/estado',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.servidor)return;
- const local=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!JOIN_IP;if(!local&&!JOIN_IP&&!(localStorage.getItem('fnSrv2')))SRVU=location.origin;
+ const local=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!JOIN_IP;if((!local||j.batalla)&&!JOIN_IP&&!(localStorage.getItem('fnSrv2'))){SRVU=location.origin;masSrv()}
  if(JOIN_IP){$('lobP2P').hidden=true;$('lobAdv').hidden=true;$('lobSrv').hidden=false;$('lobSrvT').textContent='Conectado al PC de tu amigo ('+location.host+').';$('lobSJ').hidden=false;$('lobHome').hidden=!window.FN.home;if(j.anfitrion&&!j.invitado)wsGame('guest');else lobbyMsg('Tu amigo aún no crea la partida por IP. Cuando lo haga, pulsa «Unirme a la partida».')}}).catch(()=>{});
 // ---- Partidas en línea con código único: servidor de partidas + conexión directa (lo que conecte primero) ----
 const CODEA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',mkCode=()=>Array.from({length:6},()=>CODEA[Math.floor(Math.random()*CODEA.length)]).join('');
@@ -6220,9 +6222,10 @@ function onCommit(kind,role){const o=ON;if(!o||o.commit)return false;o.commit=ki
  if(role=='host')send({t:'go'});netSend=send;NETM=role;U.length=0;if(role=='host')ai=1e12;$('lobHost').hidden=true;startGame(role);
  flash2(role=='host'?'Tu amigo se unió: tú eres el bando azul (izquierda).':'Conectado: tú eres el bando rojo (derecha).');return true}
 function onWS(o,role){let ws;try{ws=new WebSocket(wsURL())}catch(e){o.wsFail=1;return}o.ws=ws;
- ws.onopen=()=>{ws.send(JSON.stringify({t:'hello',role,room:o.code,name:MYN()}));o.ka=setInterval(()=>{if(ws.readyState==1)ws.send('{"t":"ping"}')},45000)};
+ ws.onopen=()=>{ws.send(JSON.stringify({t:'hello',role,room:o.code,name:MYN(),v:GAMEVER}));o.ka=setInterval(()=>{if(ws.readyState==1)ws.send('{"t":"ping"}')},45000)};
  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON!==o)return;
-  if(d.t=='srv'){if(d.error){o.wsFail=1;if(role=='host'&&d.code=='taken'&&!o.ready){onReset();hostOnline();return}if(role=='guest')onGuestFail();return}
+  if(d.t=='srv'){if(d.error){o.wsFail=1;if(role=='host'&&d.code=='taken'&&!o.ready){onReset();hostOnline();return}if(role=='guest'){if(d.code=='ver'||d.code=='full'){lobbyMsg('⚠ '+d.error);onReset()}else onGuestFail()}return}
+   if(d.ok&&role=='guest'&&d.ded){o.key=d.key;guest4(o,d.id,1);return}
    if(d.ok&&role=='guest'&&d.max==4){guest4(o,d.id);return}
    if(d.ok&&role=='host')onHostReady();if(d.start&&role=='host')onCommit('ws','host');if(d.left&&o.commit=='ws')onLost();return}
   if(d.t=='go'&&role=='guest'){onCommit('ws','guest');return}if(o.commit=='ws')netRecv(d)};
@@ -6247,7 +6250,7 @@ function lobCancel(){onReset();$('lobHost').hidden=true;$('lobJoinBox').hidden=f
 $('lobH').onclick=hostOnline;$('lobJ').onclick=joinOnline;$('lobCancel').onclick=()=>{lobCancel();lobbyMsg('')};
 $('lobIn').oninput=()=>{const p=$('lobIn').selectionStart;$('lobIn').value=$('lobIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)};
 $('lobCopy').onclick=()=>{const t=$('lobCode').textContent;const ok=()=>{$('lobCopy').textContent='¡Copiado!';setTimeout(()=>$('lobCopy').textContent='Copiar',1500)};try{navigator.clipboard.writeText(t).then(ok,()=>{})}catch(e){}};
-$('lobGrpB').onclick=()=>{let v=$('lobGrpU').value.trim();if(v&&!/^https?:\/\//.test(v))v='https://'+v;v=v.replace(/\/+$/,'');try{v?localStorage.setItem('fnSrv2',v):localStorage.removeItem('fnSrv2')}catch(e){}SRVU=v||SRV_OFICIAL;lobbyMsg(v?'Servidor guardado: '+v:'Se usará el servidor oficial.')};
+$('lobGrpB').onclick=()=>{let v=$('lobGrpU').value.trim();if(v&&!/^https?:\/\//.test(v))v='https://'+v;v=v.replace(/\/+$/,'');try{v?localStorage.setItem('fnSrv2',v):localStorage.removeItem('fnSrv2')}catch(e){}SRVU=v||SRV_OFICIAL;masSrv();lobbyMsg(v?'Servidor guardado: '+v:'Se usará el servidor oficial.')};
 // ---- IP directa (solo en la versión de escritorio) ----
 if(APP){const ipJoin=()=>{let v=$('lobIp').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!v){lobbyMsg('Escribe la IP de tu amigo.');return}if(!/:\d+$/.test(v))v+=':8080';lobbyMsg('Buscando la partida de tu amigo en '+v+'…');
   const ac=new AbortController();const to=setTimeout(()=>ac.abort(),6000);fetch('http://'+v+'/estado',{cache:'no-store',signal:ac.signal}).then(r=>r.json()).then(j=>{clearTimeout(to);if(!j||!j.servidor)throw 0;if(!j.anfitrion){lobbyMsg('Encontré el PC de tu amigo, pero todavía no creó la partida por IP.');return}if(j.invitado){lobbyMsg('Esa partida ya tiene un invitado.');return}location.href='http://'+v+'/?join=1'})
@@ -6272,19 +6275,20 @@ function drawTeamSel(){if(!TEAMM)return;const z=1/cam.z;for(const [nm,ids] of ma
 function drawRoster(){const y0=58;g.save();g.font='12px Barlow,system-ui';g.textAlign='left';let y=y0;for(const sd of[ME,1-ME]){const ps=PLAYERS.filter(p=>p.side==sd);if(!ps.length)continue;const tm=ps[0].team;g.fillStyle=tm=='rojo'?'#ef9a9a':'#90caf9';g.fillText((sd==ME?'Tu equipo ':'Rival ')+'('+tm+'): '+ps.map(p=>p.name+(p.id==PID?' (tú)':'')).join(', '),14,y);y+=16}g.restore()}
 // ---- sala de espera 2 contra 2 ----
 let L4=null;
-function l4Render(){const o=L4;if(!o)return;const mk=t=>PLAYERS.filter(p=>p.team==t).map(p=>`<div class="pl${p.id==o.pid?' me':''}">${p.id==0?'★ ':''}${p.name.replace(/[&<]/g,'')}${p.id==o.pid?' (tú)':''}</div>`).join('')||'<div style="opacity:.5;font-size:12px">— vacío —</div>';
- $('lob4LA').innerHTML=mk('azul');$('lob4LR').innerHTML=mk('rojo');const me=PLAYERS.find(p=>p.id==o.pid);$('lob4A').disabled=!me||me.team=='azul'||PLAYERS.filter(p=>p.team=='azul').length>=2;$('lob4R').disabled=!me||me.team=='rojo'||PLAYERS.filter(p=>p.team=='rojo').length>=2;
- const na=PLAYERS.filter(p=>p.team=='azul').length,nr=PLAYERS.filter(p=>p.team=='rojo').length;$('lob4S').hidden=o.role!='host';$('lob4S').disabled=!(na&&nr);
+function l4Render(){const o=L4;if(!o)return;const mk=t=>PLAYERS.filter(p=>p.team==t).map(p=>`<div class="pl${p.id==o.pid?' me':''}">${mandaP(o,p)?'★ ':''}${p.name.replace(/[&<]/g,'')}${p.id==o.pid?' (tú)':''}</div>`).join('')||'<div style="opacity:.5;font-size:12px">— vacío —</div>';
+ $('lob4LA').innerHTML=mk('azul');$('lob4LR').innerHTML=mk('rojo');const me=PLAYERS.find(p=>p.id==o.pid);$('lob4A').disabled=!me||me.team=='azul'||PLAYERS.filter(p=>p.team=='azul').length>=l4Cap(o);$('lob4R').disabled=!me||me.team=='rojo'||PLAYERS.filter(p=>p.team=='rojo').length>=l4Cap(o);
+ const na=PLAYERS.filter(p=>p.team=='azul').length,nr=PLAYERS.filter(p=>p.team=='rojo').length;$('lob4M').hidden=!o.ded;if(o.ded){const j=o.pid===o.lider,solo=!(na&&nr);$('lob4S').hidden=!j;$('lob4S').disabled=false;for(const op of $('lob4T').options)op.hidden=op.disabled=+op.value>(o.tmax||500);$('lob4T').value=o.tam;$('lob4D').value=o.dif;$('lob4T').disabled=$('lob4D').disabled=!j;$('lob4DL').hidden=!solo;$('lob4W').textContent=(solo?'El equipo contrario lo llevará la IA mientras no entre nadie. ':'')+(j?`Hay ${PLAYERS.length} de ${2*l4Cap(o)} jugadores. Pulsa «Empezar partida» cuando estén listos.`:'Empieza la batalla quien tiene la ★.');return}
+ $('lob4S').hidden=o.role!='host';$('lob4S').disabled=!(na&&nr);
  $('lob4W').textContent=o.role=='host'?(na&&nr?(PLAYERS.length<4?`Hay ${PLAYERS.length} de 4 jugadores. Puedes esperar a los demás o empezar ya.`:'¡Están los 4! Pulsa «Empezar partida».'):'Comparte el código. Cada equipo necesita al menos un jugador para empezar.'):'Elige tu equipo. El anfitrión (★) empieza la partida.'}
-function l4Show(o){L4=o;$('lob4P').hidden=false;$('lob4H').hidden=true;$('lob4Hint').hidden=true;$('lobP2P').hidden=true;$('lob4Code').textContent=o.code;l4Render()}
-function l4Hide(){L4=null;$('lob4P').hidden=true;$('lob4H').hidden=false;$('lob4Hint').hidden=false;$('lobP2P').hidden=false}
+function l4Show(o){L4=o;$('lobMas').classList.add('off');$('lob4P').hidden=false;$('lob4H').hidden=true;$('lob4Hint').hidden=true;$('lobP2P').hidden=true;$('lob4Code').textContent=o.code;l4Render()}
+function l4Hide(){L4=null;$('lobMas').classList.remove('off');$('lob4P').hidden=true;$('lob4H').hidden=false;$('lob4Hint').hidden=false;$('lobP2P').hidden=false}
 function l4Bcast(){if(L4&&L4.role=='host')L4.send({t:'l4',P:PLAYERS,code:L4.code});l4Render()}
 function l4Team(t){const o=L4;if(!o)return;if(o.role=='host'){const me=PLAYERS[0];if(PLAYERS.filter(p=>p.team==t).length<2){me.team=t;l4Bcast()}}else o.send({t:'l4t',team:t})}
-function l4Go(P){const o=L4;TEAMM=1;PLAYERS=P;const me=P.find(p=>p.id==o.pid)||P[0];MYTEAM=me.team;teamPal(MYTEAM=='rojo');if(P[0].team=='rojo'){HQSPR.reverse();HQFL.reverse()}
+function l4Go(P,ia){const o=L4;TEAMM=1;PLAYERS=P;const me=P.find(p=>p.id==o.pid)||P[0];MYTEAM=me.team;teamPal(MYTEAM=='rojo');if((o.ded?(P.find(p=>p.side==0)||{}).team:P[0].team)=='rojo'){HQSPR.reverse();HQFL.reverse()}
  o.started=1;$('lob4P').hidden=true;netSend=o.send;U.length=0;sel.clear();
  const mates=P.filter(p=>p.side==me.side&&p.id!=me.id).map(p=>p.name),riv=P.filter(p=>p.side!=me.side).map(p=>p.name);
  if(o.role=='host'){NETM='host';PID=0;ai=1e12;startGame('host')}else{NETM='guest';PID=o.pid;GSIDE=me.side;startGame('guest')}
- flash2(`Partida 2 contra 2: estás en el equipo ${MYTEAM}${mates.length?' con '+mates.join(' y '):' (solo)'}. Rivales: ${riv.join(' y ')}. Compartes suministros y tropas con tu compañero; sus tropas seleccionadas se marcan en amarillo con su nombre.`)}
+ flash2(`${o.ded?'Batalla masiva':'Partida 2 contra 2'}: estás en el equipo ${MYTEAM}${mates.length?' con '+mates.join(' y '):' (solo)'}. ${riv.length?'Rivales: '+riv.join(' y '):'Rival: la IA'}. Compartes suministros y tropas con tu compañero; sus tropas seleccionadas se marcan en amarillo con su nombre.`)}
 function l4Msg(o,d){if(L4!==o&&!o.started)return;
  if(o.role=='host'){
   if(d.t=='srv'){if(d.error){if(d.code=='taken'&&!o.ready){try{o.ws.close()}catch(e){}host4();return}lobbyMsg(d.error);return}
@@ -6294,9 +6298,10 @@ function l4Msg(o,d){if(L4!==o&&!o.started)return;
   if(!o.started&&d.t=='l4t'){const q=PLAYERS.find(p=>p.id==d._f);if(q&&(d.team=='azul'||d.team=='rojo')&&PLAYERS.filter(p=>p.team==d.team).length<2){q.team=d.team;l4Bcast()}return}
   if(o.started)netRecv(d);return}
  // invitado
- if(d.t=='srv'){if(d.left=='host'){if(o.started)onLost();else{lobbyMsg('El anfitrión cerró la sala.');l4Hide();onReset()}}return}
- if(d.t=='l4'){PLAYERS=d.P;l4Render();return}
- if(d.t=='go4'){l4Go(d.P);return}
+ if(d.t=='srv'&&!d.aviso){if(d.left=='host'){if(o.started){if(o.ded)masFin(o);else onLost()}else{lobbyMsg('El anfitrión cerró la sala.');l4Hide();onReset()}}return}
+ if(d.t=='srv'&&d.aviso){lobbyMsg('⚠ '+d.aviso);return}
+ if(d.t=='l4'){PLAYERS=d.P;if(d.ded){o.lider=d.lider;o.cap=d.cap;o.tam=d.tam;o.dif=d.dif;o.tmax=d.tmax}if(!o.started)l4Render();return}
+ if(d.t=='go4'){if(!o.started)l4Go(d.P,d.ia);return}
  if(o.started)netRecv(d)}
 function host4(){onReset();l4Hide();const o=ON={role:'host',code:mkCode(),m4:1,pid:0};PLAYERS=[{id:0,name:MYN(),team:'azul'}];lobbyMsg('Creando la sala 2 contra 2…');
  let ws;try{ws=new WebSocket(wsURL())}catch(e){lobbyMsg('No se pudo conectar con el servidor de partidas.');return}o.ws=ws;o.send=m=>{if(ws.readyState==1)ws.send(JSON.stringify(m))};L4=o;
@@ -6304,13 +6309,25 @@ function host4(){onReset();l4Hide();const o=ON={role:'host',code:mkCode(),m4:1,p
  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON!==o)return;l4Msg(o,d)};
  ws.onerror=()=>{if(!o.ready)lobbyMsg('No se pudo conectar con el servidor de partidas. Revisa tu internet y vuelve a intentar.')};ws.onclose=()=>{if(ON===o&&o.started)onLost()};
  o.t1=setTimeout(()=>{if(ON===o&&!o.ready)lobbyMsg('Conectando con el servidor de partidas… si estaba dormido puede tardar hasta un minuto.')},6000)}
-function guest4(o,id){o.m4=1;o.commit='ws4';o.pid=id;clearTimeout(o.t1);clearTimeout(o.t2);try{o.peer&&o.peer.destroy()}catch(e){}o.peer=null;const ws=o.ws;o.send=m=>{if(ws.readyState==1)ws.send(JSON.stringify(m))};
- ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON!==o)return;l4Msg(o,d)};ws.onclose=()=>{if(ON===o&&o.started)onLost();else if(ON===o){lobbyMsg('Se perdió la conexión con la sala.');l4Hide()}};
- PLAYERS=[];l4Show(o);lobbyMsg('Entraste a la sala 2 contra 2. Elige tu equipo.')}
-$('lob4H').onclick=host4;$('lob4A').onclick=()=>l4Team('azul');$('lob4R').onclick=()=>l4Team('rojo');
+function guest4(o,id,ded){o.m4=1;o.ded=ded?1:0;o.commit='ws4';o.pid=id;clearTimeout(o.t1);clearTimeout(o.t2);try{o.peer&&o.peer.destroy()}catch(e){}o.peer=null;const ws=o.ws;o.send=m=>{if(ws.readyState==1)ws.send(JSON.stringify(m))};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON!==o)return;l4Msg(o,d)};ws.onclose=()=>{if(ON===o&&o.started){if(o.ded)masRe(o);else onLost()}else if(ON===o){lobbyMsg('Se perdió la conexión con la sala.');l4Hide()}};
+ PLAYERS=[];l4Show(o);lobbyMsg(o.ded?'Estás en la sala de batalla. Envía el código a los demás y elige tu equipo.':'Entraste a la sala 2 contra 2. Elige tu equipo.')}
+// ---- batalla masiva: la calcula el servidor (batalla.js), nadie es anfitrión ----
+const mandaP=(o,p)=>o.ded?p.id===o.lider:p.id==0,l4Cap=o=>o.ded?o.cap||8:2;
+function masCrear(){onReset();l4Hide();const o=ON={role:'guest',code:mkCode(),pid:0};lobbyMsg('Creando la sala de batalla…');masWS(o,{role:'batalla'})}
+function masWS(o,x){let ws;try{ws=new WebSocket(wsURL())}catch(e){lobbyMsg('No se pudo conectar con el servidor de partidas.');return}o.ws=ws;
+ ws.onopen=()=>{ws.send(JSON.stringify(Object.assign({t:'hello',room:o.code,name:MYN(),v:GAMEVER,key:o.key},x)));clearInterval(o.ka);o.ka=setInterval(()=>{if(o.ws.readyState==1)o.ws.send('{"t":"ping"}')},45000)};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON!==o||d.t!='srv')return;if(d.error){if(o.started)masFin(o);else if(d.code=='taken'){onReset();masCrear()}else{lobbyMsg('⚠ '+d.error);onReset()}return}
+  if(d.ok){o.key=d.key;o.re=0;if(o.started){o.send=netSend=m=>{if(ws.readyState==1)ws.send(JSON.stringify(m))};ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(ON===o)l4Msg(o,d)};ws.onclose=()=>{if(ON===o)masRe(o)};flash2('⚑ Volviste a la batalla.')}else guest4(o,d.id,1)}};
+ ws.onerror=()=>{if(!o.started)lobbyMsg('No se pudo conectar con el servidor de partidas. Revisa tu internet y vuelve a intentar.')};if(o.started)ws.onclose=()=>{if(ON===o)masRe(o)}}
+// si se corta internet la batalla sigue en el servidor: se vuelve a entrar con la misma clave
+function masRe(o){if(over||ON!==o)return;o.re=(o.re||0)+1;if(o.re>12){masFin(o);return}if(o.re==1)flash2('⚠ Se cortó la conexión. Volviendo a la batalla…');setTimeout(()=>{if(ON===o&&!over)masWS(o,{role:'guest'})},Math.min(8000,1000*o.re))}
+function masFin(o){if(over)return;flash2('⚠ Se perdió la batalla: el servidor la cerró o no responde. Sal al menú para empezar otra.');onReset()}
+function masSrv(){const u=SRVU.replace(/\/+$/,'')+'/estado';fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>{$('lobMas').hidden=!(j&&j.batalla)}).catch(()=>{$('lobMas').hidden=true})}
+$('lob4H').onclick=host4;$('lobMasB').onclick=masCrear;$('lob4T').onchange=$('lob4D').onchange=()=>{if(L4&&L4.ded)L4.send({t:'opc',tam:+$('lob4T').value,dif:+$('lob4D').value})};setTimeout(masSrv,1500);$('lob4A').onclick=()=>l4Team('azul');$('lob4R').onclick=()=>l4Team('rojo');
 $('lob4X').onclick=()=>{onReset();l4Hide();lobbyMsg('')};
 $('lob4Copy').onclick=()=>{try{navigator.clipboard.writeText($('lob4Code').textContent)}catch(e){}$('lob4Copy').textContent='¡Copiado!';setTimeout(()=>$('lob4Copy').textContent='Copiar',1500)};
-$('lob4S').onclick=()=>{const o=L4;if(!o||o.role!='host')return;const ht=PLAYERS[0].team;if(!PLAYERS.some(p=>p.team!=ht)){lobbyMsg('Falta al menos un jugador en el otro equipo.');return}PLAYERS.forEach(p=>p.side=p.team==ht?0:1);o.send({t:'go4',P:PLAYERS});l4Go(PLAYERS)};
+$('lob4S').onclick=()=>{const o=L4;if(o&&o.ded){o.send({t:'ini'});return}if(!o||o.role!='host')return;const ht=PLAYERS[0].team;if(!PLAYERS.some(p=>p.team!=ht)){lobbyMsg('Falta al menos un jugador en el otro equipo.');return}PLAYERS.forEach(p=>p.side=p.team==ht?0:1);o.send({t:'go4',P:PLAYERS});l4Go(PLAYERS)};
 // ---- Menú de partida ----
 let gmPrev=null;
 function gmShow(v){const m=$('gm');if(v===m.hidden){}if(v){if(!started)return;m.hidden=false;try{gmFill()}catch(e){}$('gmConf').hidden=true;$('gmQuit').hidden=!APP;$('gmSur').hidden=!!over;gmSet();$('gmSnd').textContent=SND.on?'♪ Sonido: activado':'♪ Sonido: silenciado';if(!NETM&&!over){gmPrev=paused;paused=1;$('p').textContent='Reanudar'}}
@@ -6645,6 +6662,6 @@ let ENJ=0,ENG=0;function entTick(){if(!ENT)return;
  else{if(entPuede()){entArr();const t=performance.now();for(const o of ENR.w.slice())if((o.j||!o.ok)&&t-o.t>120000){if(o.j){ENR.falta--;o.j=null}ENR.fallos+=.5;entQuita(o)}else if(o.ok&&!o.j)entDa(o)}else if(ENR.w.length){entPara();entSave()}}entUI()}
 function entUI(){const b=$('lbEnt');if(!b||!ENT)return;const n=ENT.duelos.toLocaleString('es'),m=ENT.mejoras,h=!ENT.duelos?'':` ${n} combates simulados, ${m} ${m==1?'mejora':'mejoras'} en uso.`;b.firstChild.textContent='◈ Entrenamiento automático: '+(ENT.on?'activado':'desactivado');b.lastChild.textContent=!ENT.on?'Las tropas usan lo que ya aprendieron.'+h:ENR.w.length?'Entrenando a las tropas ahora.'+h:ENR.bat?'En espera: queda poca batería.'+h:ENT.seg>0&&ENR.fallos<4?'Empieza en unos segundos.'+h:'Tus tropas entrenan aquí después de cada partida.'+h}
 function entInit(){ENT=entLoad();entUsa();const b=$('lbEnt');if(b)b.onclick=()=>{ENT.on=ENT.on?0:1;ENR.fallos=0;entSave();entTick()};entUI();try{navigator.getBattery&&navigator.getBattery().then(B=>{const f=()=>{ENR.bat=!B.charging&&B.level<.3};f();B.onchargingchange=B.onlevelchange=f}).catch(()=>{})}catch(e){}setTimeout(()=>setInterval(entTick,5000),4000);addEventListener('pagehide',entSave)}
-try{if(self.FNW)entTrab();else entInit()}catch(e){console.warn('entrenamiento',e)}
+try{if(self.FNW===2);else if(self.FNW)entTrab();else entInit()}catch(e){console.warn('entrenamiento',e)}
 window.__fnOk=1;
 </script></body></html>
