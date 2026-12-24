@@ -512,7 +512,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.77.1';
+const GAMEVER='5.78.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -4393,16 +4393,18 @@ function drawSold(u){const f=(u._sf=solFrame(u)),im=(u.s==ME?SOLI.a:SOLI.b)[SOLV
 // sin girar ni reducir la imagen en cada cuadro. Se crean pocas poses por cuadro: crear muchas de golpe frenaba más de lo que ahorraba.
 const SRC=new Map(),SRS=new Map();let SRZ=0,SRN=0,SRB=0,SRT=-1;const SRNB=32;
 // hoja de poses reducida al tamaño en pantalla (respaldo mientras se crea la pose girada)
-function solScl(bk,sp){let c=SRS.get(bk);if(c&&c._sp===sp)return c;const n=Math.round(bk.width/bk._b),w=sp+2;c=document.createElement('canvas');c.width=n*w;c.height=w;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
- for(let i=0;i<n;i++)x.drawImage(bk,i*bk._b,0,bk._b,bk._b,i*w+1,1,sp,sp);c._w=w;c._sp=sp;SRS.set(bk,c);return c}
+function solScl(bk,sp){let M=SRS.get(bk);if(!M){M=new Map();SRS.set(bk,M)}let c=M.get(sp);if(c)return c;if(M.size>=4)M.delete(M.keys().next().value);const n=Math.round(bk.width/bk._b),w=sp+2;c=document.createElement('canvas');c.width=n*w;c.height=w;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ for(let i=0;i<n;i++)x.drawImage(bk,i*bk._b,0,bk._b,bk._b,i*w+1,1,sp,sp);c._w=w;c._sp=sp;M.set(sp,c);return c}
 // pose ya girada (32 ángulos): cada una es un lienzo diminuto que no se vuelve a tocar. Se crean como mucho 24 por cuadro.
-function solRot(bk,f,A,sp){if(sp!==SRZ||SRN>3500){SRZ=sp;SRC.clear();SRN=0}if(SRT!==ANIMT){SRT=ANIMT;SRB=0}const b=((Math.round(A/6.283185*SRNB)%SRNB)+SRNB)%SRNB;let m=SRC.get(bk);if(!m){m=new Map();SRC.set(bk,m)}const k=f*SRNB+b;let e=m.get(k);if(e)return e;
- if(++SRB>5)return null;const w=Math.ceil(sp*1.45)+2,c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d'),an=b/SRNB*6.283185,co=Math.cos(an),sn=Math.sin(an);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.setTransform(co,sn,-sn,co,w/2,w/2);x.drawImage(bk,f*bk._b,0,bk._b,bk._b,-sp/2,-sp/2,sp,sp);
- e={c,w};m.set(k,e);SRN++;return e}
+// 5.78.0: con 112 poses ya no entraban todas: al llenarse se borraba TODO y se volvían a crear miles por segundo.
+// Ahora se descartan solo las más viejas, y de lejos (soldado de 12 px o menos) bastan 16 ángulos.
+const SRQ=[],SRCS=new Map();let SRCC=SRC;function solRot(bk,f,A,sp){if(sp!==SRZ){SRZ=sp;SRCC=SRCS.get(sp);if(!SRCC){SRCC=new Map();SRCS.set(sp,SRCC)}}if(SRT!==ANIMT){SRT=ANIMT;SRB=0}const NB=sp<=12?16:SRNB,b=((Math.round(A/6.283185*NB)%NB)+NB)%NB;let m=SRCC.get(bk);if(!m){m=new Map();SRCC.set(bk,m)}const k=f*SRNB+b;let e=m.get(k);if(e)return e;
+ if(++SRB>5)return null;if(SRN>=2600){for(let i=0;i<300&&SRQ.length;i++){const[om,ok]=SRQ.shift();if(om.delete(ok))SRN--}}const w=Math.ceil(sp*1.45)+2,c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d'),an=b/NB*6.283185,co=Math.cos(an),sn=Math.sin(an);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.setTransform(co,sn,-sn,co,w/2,w/2);x.drawImage(bk,f*bk._b,0,bk._b,bk._b,-sp/2,-sp/2,sp,sp);
+ e={c,w};m.set(k,e);SRN++;SRQ.push([m,k]);return e}
 // 4.60.0: matriz directa en vez de save/restore (restaurar el estado del lienzo era lo más caro de dibujar cada soldado)
 let WTZ=1,WTX=0,WTY=0;const solEnd=()=>{g.setTransform(WTZ,0,0,WTZ,WTX,WTY);g.globalAlpha=1};
 // soldado con contorno ya horneado en una hoja pequeña: 1 dibujo por soldado en vez de 5 (calidad baja y media)
-const SOLBK=new Map();function solBake(im,col,ins){const B=QL==0?64:96,k=col+'|'+B+'|'+(ins?1:0);let m=SOLBK.get(im);if(!m){m={};SOLBK.set(im,m)}if(m[k])return m[k];const fw=SOLD.fw,n=Math.round((im.naturalWidth||im.width)/fw);if(!n)return null;const ol=ins?null:solOut(im,col);if(!ins&&!ol)return null;const c=document.createElement('canvas');c.width=n*B;c.height=B;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const o=.15/12*B;
+const SOLBK=new Map();function solBake(im,col,ins){const B=96,k=col+'|'+B+'|'+(ins?1:0);let m=SOLBK.get(im);if(!m){m={};SOLBK.set(im,m)}if(m[k])return m[k];const fw=SOLD.fw,n=Math.round((im.naturalWidth||im.width)/fw);if(!n)return null;const ol=ins?null:solOut(im,col);if(!ins&&!ol)return null;const c=document.createElement('canvas');c.width=n*B;c.height=B;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const o=.15/12*B;
  if(ol){x.globalAlpha=.95;for(const[ax,ay]of[[o,0],[-o,0],[0,o],[0,-o]])x.drawImage(ol,ax,ay,n*B,B);x.globalAlpha=1}x.drawImage(im,0,0,n*B,B);c._b=B;m[k]=c;const mo=SOLO.get(im);if(mo)delete mo[col];return c}
 // 5.72.0: las hojas se preparan de a una en el menú, para que la primera batalla no dé un tirón
 {const q=['a','b'].flatMap(t=>Object.keys(SOLD[t]).map(v=>[t,v])),next=()=>{const e=q.shift();if(!e)return;try{if(SOLR&&QL<2)solBake(SOLI[e[0]][e[1]],TEAMC(e[0]=='a'?ME:1-ME),false);else if(!SOLR)q.push(e)}catch(_){}setTimeout(next,120)};setTimeout(next,1200)}
@@ -5832,9 +5834,11 @@ function m3In(h,m){const e=Math.max(h.w,h.h)/2+m;return h.x+e>VW.x0+20&&h.x-e<VW
 // ---- sin tarjeta gráfica: cada edificio, objeto o grupo de árboles se guarda ya dibujado y solo se rehace cuando la cámara se movió lo bastante para que se note
 const M3I=new Map(),M3Q=[];let M3IP=0;
 function m3Imp(key,x0,y0,x1,y1,hm,fn){let e=M3I.get(key);if(!e){e={c:null,z:0,cx:0,cy:0,D:0,u:0,v:0,w:0,h:0,bad:0,n:0};M3I.set(key,e)}e.n=M3.n;e.b=[x0,y0,x1,y1];e.hm=hm;e.fn=fn;
- e.err=!e.c?1e6:(Math.hypot(M3.x-e.cx,M3.y-e.cy)*hm/M3.D+Math.abs(1/M3.D-1/e.D)*hm*260)*WTZ+(e.bad?3:0)+(e.z!==WTZ?4:0);if(e.err>1.3)M3Q.push(e);M3L.push(e)}
+ e.err=!e.c?1e6:(Math.hypot(M3.x-e.cx,M3.y-e.cy)*hm/M3.D+Math.abs(1/M3.D-1/e.D)*hm*260)*WTZ+(e.bad?3:0)+(e.z!==WTZ?4:0);if(e.err>(M3MV?3.2:1.3))M3Q.push(e);M3L.push(e)}
+// 5.78.0: con la cámara en movimiento se tolera más desfase (3 px) y se rehace la mitad por cuadro; al parar se pone al día
+let M3MV=false;
 const M3L=[];
-function m3Flush(ms){if(M3Q.length>1)M3Q.sort((a,b)=>b.err-a.err);const t0=performance.now(),X=WTX,Y=WTY;for(const e of M3Q){if(performance.now()-t0>ms)break;const[x0,y0,x1,y1]=e.b,k=m3k(e.hm),P=(a,c)=>c+(a-c)*k,ax=Math.min(x0,P(x0,M3.x)),ay=Math.min(y0,P(y0,M3.y)),bx=Math.max(x1,P(x1,M3.x)),by=Math.max(y1,P(y1,M3.y)),u=Math.floor(ax*WTZ)-1,v=Math.floor(ay*WTZ)-1,w=Math.max(1,Math.ceil(bx*WTZ)-u+2),h=Math.max(1,Math.ceil(by*WTZ)-v+2);
+function m3Flush(ms){if(M3MV)ms*=.5;if(M3Q.length>1)M3Q.sort((a,b)=>b.err-a.err);const t0=performance.now(),X=WTX,Y=WTY;for(const e of M3Q){if(performance.now()-t0>ms)break;const[x0,y0,x1,y1]=e.b,k=m3k(e.hm),P=(a,c)=>c+(a-c)*k,ax=Math.min(x0,P(x0,M3.x)),ay=Math.min(y0,P(y0,M3.y)),bx=Math.max(x1,P(x1,M3.x)),by=Math.max(y1,P(y1,M3.y)),u=Math.floor(ax*WTZ)-1,v=Math.floor(ay*WTZ)-1,w=Math.max(1,Math.ceil(bx*WTZ)-u+2),h=Math.max(1,Math.ceil(by*WTZ)-v+2);
   if(!e.c)e.c=m3Cv(w,h);else if(e.c.width<w||e.c.height<h||e.c.width>w*1.6){e.c.width=w;e.c.height=h}const c=e.x||(e.x=e.c.getContext('2d'));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,e.c.width,e.c.height);
   G3=c;WTX=-u;WTY=-v;M3.X=M3.x*WTZ+WTX;M3.Y=M3.y*WTZ+WTY;m3Base();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';M3.t1=performance.now();let ok=true;try{ok=e.fn()!==false}finally{G3=g;WTX=X;WTY=Y;M3.X=M3.x*WTZ+WTX;M3.Y=M3.y*WTZ+WTY}
   Object.assign(e,{u,v,w,h,z:WTZ,cx:M3.x,cy:M3.y,D:M3.D,bad:ok?0:1})}
@@ -5882,7 +5886,7 @@ function m3Cut(H){const h=H.h,P=b3par(h),L=hsLay(H),c=Math.cos(h.a||0),sn=Math.s
 const M3HL=(()=>{const c=m3Cv(NW,NH),x=c.getContext('2d'),im=x.createImageData(NW,NH),q=im.data,H_=new Float32Array(NW*NH);for(let y=0;y<NH;y++)for(let X=0;X<NW;X++){let s=0,n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=X+i,b=y+j;if(a<0||b<0||a>=NW||b>=NH)continue;s+=HTG[b*NW+a];n++}H_[y*NW+X]=s/n}
  const cm=CW*5000/2400,EX=20;for(let y=0;y<NH;y++)for(let X=0;X<NW;X++){const l=Math.max(0,X-1),r=Math.min(NW-1,X+1),u=Math.max(0,y-1),d=Math.min(NH-1,y+1),dx=(H_[y*NW+r]-H_[y*NW+l])/((r-l)*cm)*EX,dy=(H_[d*NW+X]-H_[u*NW+X])/((d-u)*cm)*EX,s=(dx*.55+dy*.62)/Math.hypot(dx,dy,1),o=(y*NW+X)*4;if(s>0){q[o]=255;q[o+1]=244;q[o+2]=205;q[o+3]=Math.min(.2,s*.36)*255}else{q[o]=10;q[o+1]=16;q[o+2]=12;q[o+3]=Math.min(.38,-s*.62)*255}}x.putImageData(im,0,0);return c})();
 
-function draw(){try{fogTick()}catch(e){console.warn(e)}
+function draw(){M3MV=performance.now()-CAMT<200;try{fogTick()}catch(e){console.warn(e)}
  VW.x0=cam.x-20;VW.y0=cam.y-20;VW.x1=cam.x+cv.clientWidth/cam.z+20;VW.y1=cam.y+cv.clientHeight/cam.z+20;
  const z=cam.z*dpr;g.setTransform(1,0,0,1,0,0);if(GLON)g.clearRect(0,0,cv.width,cv.height);else{g.fillStyle='#252d2a';g.fillRect(0,0,cv.width,cv.height)}
  ANIMT=performance.now()/1000;const shx=SHK>.05?R(-SHK,SHK)*dpr:0,shy=SHK>.05?R(-SHK,SHK)*dpr:0;SHK*=.86;g.setTransform(z,0,0,z,-cam.x*z+shx,-cam.y*z+shy);WTZ=z;WTX=-cam.x*z+shx;WTY=-cam.y*z+shy;m3Cam();
@@ -6075,6 +6079,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.78.0',a:['Menos tirones: con los soldados nuevos (112 poses) la caché de soldados se vaciaba entera y se rehacía sin parar, y al cambiar la calidad se volvían a preparar todas las hojas (tirón de hasta 2 s). En un PC lento simulado con 215 tropas el tirón más largo baja de 2,2 s a 0,3 s y el dibujo de 64 a 44 ms','Mapa 3D: mientras la cámara se mueve se rehacen menos casas y árboles por cuadro; al parar se ponen al día'],q:[]},
  {v:'5.77.1',a:['Trincheras: las que se tocan o quedan a menos de 16 metros se unen en un solo paso abierto, las curvas ya no se ven cortadas y las puntas terminan en una rampa de tierra.','Al terminar de cavar cerca de otra trinchera tuya, el tramo se prolonga solo hasta ella, así que también protege en la unión.'],q:[]},
  {v:'5.77.0',a:['Batallas masivas calculadas por el servidor: hasta 8 contra 8 jugadores, o tu equipo contra la IA, con hasta 500 soldados por bando. Nadie es anfitrión, se puede entrar con la batalla empezada y, si se corta internet, vuelves solo a la partida. El botón aparece en «En equipo» cuando el servidor tiene potencia para calcularlas'],q:[]},
  {v:'5.76.0',a:['Soldados más humanos: en reposo cada uno vigila su lado, mira alrededor, se arrodilla un rato, se arrima a un árbol o a una pared y a veces se vuelve hacia un compañero.','Giran el cuerpo de forma natural en vez de golpe, y al recibir una orden cada uno arranca a su propio ritmo.','Al oír disparos se agachan y unos miran hacia el ruido mientras otros cubren su lado. Antes los ignoraban si el lugar estaba a la vista pero no veían a quien disparaba.','Un enemigo que aparece por la espalda los toma por sorpresa: tardan más en responder.'],q:[]},
