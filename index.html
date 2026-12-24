@@ -376,6 +376,7 @@ body.tch #tut{top:52px!important;left:auto!important;right:6px;transform:none!im
 body.tch #lobWrap{padding:6px 0!important}body.tch #lobBox{max-height:98dvh;overflow-y:auto}
 }
 /* 5.30.0: campaña y veteranos */
+#lbEnt{display:flex;flex-direction:column;align-items:center;gap:2px}#lbEnt small{font-size:12px;font-weight:500;line-height:1.3;color:#a9b9ab;text-transform:none;letter-spacing:.02em}
 #lobCmp{display:flex;flex-direction:column;align-items:center;gap:2px;border-color:#c9a53a!important;color:#ffe082!important;letter-spacing:.1em}#lobCmp small{font-size:11.5px;letter-spacing:.02em;text-transform:none;font-weight:500;color:#d9d2b4}
 #cmBox{position:fixed;inset:0;z-index:33;display:flex;align-items:center;justify-content:center;background:rgba(4,9,6,.86);font-family:'Barlow Semi Condensed',Barlow,sans-serif;color:#e4ece5}#cmBox[hidden]{display:none}
 #cmCard{box-sizing:border-box;width:min(1060px,96vw);max-height:94dvh;overflow-y:auto;background:#0b120d;border:1px solid #2f5534;border-top:4px solid #e6c84a;padding:18px 22px}
@@ -447,6 +448,7 @@ body.tch .gaH{height:42px}body.tch #gaP .gaA button{min-height:36px}body.tch #ga
 <div id="lob4P" hidden><p id="lob4Cd">Código de la partida: <b id="lob4Code">······</b> <button id="lob4Copy" class="sec">Copiar</button></p><div id="lob4L"><div class="tm az"><div class="th">Equipo azul</div><div id="lob4LA"></div><button id="lob4A">Unirme al azul</button></div><div class="tm rj"><div class="th">Equipo rojo</div><div id="lob4LR"></div><button id="lob4R">Unirme al rojo</button></div></div><p id="lob4W"></p><button id="lob4S" hidden>Empezar partida</button><button id="lob4X" class="sec">Salir</button></div></div></div>
 <div class="lbPane" data-p="red duo"><div id="lobJoinBox"><p>¿Tu amigo ya creó la partida? Escribe su código:</p><div id="lobRow"><input id="lobIn" maxlength="7" placeholder="CÓDIGO" autocomplete="off"><button id="lobJ">Unirse</button></div></div></div>
 <button id="lbQual" class="sec">🖥 Gráficos: Automática</button>
+<button id="lbEnt" class="sec"><span>◈ Entrenamiento automático</span><small></small></button>
 <div id="lobMsg"></div>
 <div id="lobSrv" hidden style="display:flex;flex-direction:column;gap:8px"><p id="lobSrvT"></p><button id="lobSH" hidden>Crear partida</button><button id="lobSJ" hidden>Unirme a la partida</button><button id="lobHome" hidden>← Volver al menú</button></div>
 <details id="lobAdv"><summary>Opciones avanzadas</summary>
@@ -509,7 +511,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.65.0';
+const GAMEVER='5.66.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -3421,7 +3423,9 @@ const TGL=[];let TGNF=null;const TGNM=new Map();function tgPick(u,w,pb){const cs
 // Los pesos van por neurona: sesgo y 14 entradas; al final, las 8 salidas. Se resta la media para no alterar la preferencia frente a vehículos y edificios.
 const TNW=new Float64Array([0.372,0.314,0.479,-0.733,-0.22,-0.311,-0.467,-0.405,0.201,0.689,-0.435,0.456,1.054,0.561,0.425,0.418,1.538,0.136,0.027,1.818,-0.562,1.303,0.411,-0.225,0.596,-1.108,-0.591,0.626,0.613,1.306,0.143,0.225,0.371,0.651,0.981,0.655,1.011,-0.331,0.157,-0.234,0.417,-0.488,-0.143,1.141,0.293,-0.145,0.141,-0.968,-0.022,0.424,-0.455,0.697,-0.879,1.013,-0.042,-0.287,0.41,1.155,-0.003,0.727,-0.768,-0.815,0.378,-0.642,-0.762,-0.106,0.984,-0.831,0.848,-0.185,0.078,0.264,1.598,0.037,-1.018,1.892,-0.084,1.077,1.31,-0.799,-1.877,-1.035,-0.213,-1.969,-0.161,0.37,-0.305,-0.702,0.141,0.351,1.092,-0.109,-0.601,0.075,1.024,0.039,0.52,-0.12,0.035,-0.124,-0.494,-0.381,0.049,0.556,1.478,0.172,-0.559,0.096,-0.627,0.427,-0.43,0.596,-0.056,0.282,-2.037,-0.137,-0.092,-0.04,0.486,0.351,0.231,0.248,0.353,1.178,0.405,-1.527,-0.276,0.424]),TNX=new Float64Array(14);
 function tgNet(u,w,o,d,nf,cv){const x=TNX,v=o.ltg?(UGOK?UBI.get(o.ltg):U.find(m=>m.id===o.ltg)):null;x[0]=d/w.r;x[1]=o.hp/K[o.k].hp;x[2]=cv?1:0;x[3]=o.mv?1:0;x[4]=Math.min(nf,4)/2;x[5]=v&&v.s==u.s?(v===u?1.5:1):0;x[6]=u.atkBy===o.id?1:0;x[7]=o.k=='mg'?1:0;x[8]=o.k=='med'?1:0;x[9]=o.supd>0||o.pin?1:0;x[10]=d<45?1:0;x[11]=u.ltg===o.id?1:0;x[12]=o.prone>0?1:0;x[13]=u.k=='mg'?1:0;
- let r=1.292,k=0;for(let h=0;h<8;h++){let a=TNW[k++];for(let i=0;i<14;i++)a+=TNW[k++]*x[i];r+=Math.tanh(a)*TNW[120+h]}return r}
+ const Z=TNS[u.s]||TNW;let r=1.292,k=0;for(let h=0;h<8;h++){let a=Z[k++];for(let i=0;i<14;i++)a+=Z[k++]*x[i];r+=Math.tanh(a)*Z[120+h]}return r}
+// pesos por bando; θ ajusta los 8 sesgos y las 8 salidas (entrenamiento automático)
+const TNS=[TNW,TNW];window.__tn=(s,t)=>{if(!t||!t.some(v=>v)){TNS[s]=TNW;return}const w=TNW.slice();for(let h=0;h<8;h++){w[h*15]+=.5*t[h];w[120+h]+=.5*t[8+h]}TNS[s]=w};
 function tgScore(u,w,o){if(!o.k&&ANT.includes(o))return 1e4;const d=D(u,o);let s=1-d/w.r;if(!o.k)return s-(u.k=='coh'?-.3:.5);
  s+=VAL[o.k]||0;s+=(1-o.hp/K[o.k].hp)*(LXG(u.s,'f2')?.8:.5);const cv_=inCov(o);if(!cv_)s+=.25;if(u.atkBy===o.id)s+=.6;if(o.mv)s+=.05;
  if(u.k=='fra'&&(o.k=='mg'||o.k=='coh'||o.k=='fra'||o.k=='obs'||o.k=='rad'))s+=.6+(o.k=='fra'?SNQ[u.s].k:0);if(u.k=='coh')s+=uNear(o.x,o.y,16).filter(e=>e.s==o.s&&e.k&&D(e,o)<14).length*.3+(o.k=='ifv'?3:o.k=='trk'||o.k=='tec'?2:o.k=='moto'?1.2:0);
@@ -5663,6 +5667,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.66.0',a:['Entrenamiento automático: después de cada partida las tropas siguen entrenando solas mientras estás en el menú o en la pantalla final. Simulan combates en segundo plano, muchos parecidos a los que acabas de vivir, y mejoran la puntería, las reacciones, las ventanas y el combate dentro de casas.','Un cambio solo se usa si gana a lo anterior en combates nuevos. Lo aprendido queda guardado en tu equipo y vale para los dos bandos.','Durante una partida no se entrena, para no quitarle velocidad al juego. Se puede apagar en el menú principal.'],q:[]},
  {v:'5.65.0',a:['Hitbox a escala: la zona de choque e impacto de soldados, vehículos y autos coincide con lo que se ve','Soldados: de pie ocupan unos 0,55 m de ancho y tumbados unos 2 m de largo (ya no se superponen al echarse al suelo); al chocar con un vehículo quedan pegados a su costado, no metidos ni lejos','Vehículos: caja de choque igual al dibujo (camión más angosto, Humvee algo más largo, blindado, camioneta, ambulancia y moto ajustados); los disparos que caen sobre un vehículo usan su forma real y no un círculo','Clic para seleccionar un soldado según su postura (de pie o tumbado)','Autos estacionados dibujados del mismo largo que su zona de choque'],q:[]},
  {v:'5.64.0',a:['Radio rehecha: clic del pulsador, apertura y cola del silenciador, voz por la radio (ininteligible, como se oye de lejos), siseo y crujidos','Al dar una orden se oye tu pulsador y la respuesta corta de la tropa','Los avisos traen su sonido de radio: los de peligro como contacto urgente, el resto como informe','Un solo canal de radio: los mensajes no se pisan; un aviso de peligro espera a que termine el que está hablando'],q:[]},
  {v:'5.63.0',a:['Granadas y casas: una granada ya no entra por el techo ni atraviesa paredes. Solo entra por puertas y ventanas; si choca con una pared rebota, también dentro de la casa, y si pasa por una puerta sigue su camino','Los muros de las casas son objetos: tapan la vista y las balas pegan en ellos, pared por pared. Por ventanas y puertas sí se ve y se dispara, y las paredes de adentro también separan las habitaciones'],q:['Casas que tapaban la vista como un bloque entero (no se veía por ventanas ni puertas)']},
@@ -6226,5 +6231,86 @@ function TCT(t){if(!t||typeof t!='string'||!isT()||!/clic|ratón|mouse|cursor|Sh
 function cpTxC(c){const df=c.o==ME;return[(df?'Defiende ':'Captura ')+c.n,df?0:c.v,(c.w?'Empate':df?'El enemigo lo está capturando':c.by==ME?'Capturando: '+Math.floor(c.p*100)+' %':c.o<0?'Libre. Gana quien tenga más tropas dentro':'Del enemigo. Mete más tropas que él')+(c.tr[0]&&c.tr[1]?`. Tropas: ${c.tr[ME]} tuyas, ${c.tr[1-ME]} enemigas`:''),c.by>=0?c.p:0,c.w||df]}
 function cpTxM(m){return[m.n?'Limpia la casa con rebeldes':'Ocupa la casa marcada',m.v,m.p>0&&!m.w?'Capturando: '+Math.floor(m.p*100)+' %':(m.n?(m.n==1?'Queda 1 rebelde':'Quedan '+m.n+' rebeldes'):m.w?'Hay enemigos dentro':'Ya sin rebeldes')+', '+cpZona(ME,m),m.p,m.w]}
 function cmPt(){const o=CMP.op;return o.k=='hq'?HQ[1-ME]:o.k=='hold'?CPT.find(c=>c.n==o.p)||HQ[ME]:o.k=='mis'&&CPM[ME][0]||HQ[ME]}
+// ===== 5.66.0: entrenamiento automático tras cada partida =====
+// El propio juego se carga otra vez dentro de un Worker (sin pantalla ni sonido) y simula combates mientras el jugador está en el menú.
+// Se guarda en localStorage 'fnRed'. Un cambio solo se usa si gana a lo que ya había en combates nuevos. Durante una partida no se entrena.
+// θ = diferencia respecto a los valores publicados. punteria: 8 sesgos y 8 salidas de tgNet; reacciones: FRT; ventanas: HDT; cqb: CQT.
+const ENM={punteria:{n:16,f:'punteria',set:(s,t)=>__tn(s,t)},reacciones:{n:12,f:'campo',set:(s,t)=>__fr2(s,FRT.map((v,i)=>v+t[i]))},ventanas:{n:15,f:'casa',set:(s,t)=>__hd(s,HDT.map((v,i)=>v+t[i]))},cqb:{n:6,f:'cuarto',set:(s,t)=>__cq(s,t)}};
+const ENC={lote:48,gens:12,sg:.3,lr:.06,prueba:400,porPartida:900,tope:2700,minPartida:120,vivMax:60};
+const ENI=new Set(['inf','mg','gra','coh','med','fra','obs']);
+function entSet(s,q){for(const k in ENM)ENM[k].set(s,q&&q[k]||Array(ENM[k].n).fill(0))}
+// ---- dentro del Worker: página falsa para que el juego arranque ----
+function entPag(){self.FNW=1;self.window=self;
+ const cls={add(){},remove(){},toggle(){},contains:()=>false,replace(){}},caja=()=>({x:0,y:0,left:0,top:0,right:640,bottom:400,width:640,height:400});let N=null,C2=null;
+ const mk=()=>{const o=Object.create(null),st={};o.classList=cls;o.style=new Proxy(st,{get:(t,k)=>k in t?t[k]:k==='setProperty'||k==='removeProperty'?()=>{}:'',set:(t,k,v)=>(t[k]=v,true)});o.dataset={};o.children=o.childNodes=[];o.value=o.textContent=o.innerHTML=o.id='';o.hidden=true;o.checked=o.complete=false;
+  o.width=o.height=o.offsetWidth=o.offsetHeight=o.naturalWidth=o.naturalHeight=o.length=0;o.clientWidth=640;o.clientHeight=400;o.querySelectorAll=o.getElementsByClassName=o.getElementsByTagName=()=>[];o.querySelector=()=>mk();o.closest=o.getAttribute=()=>null;o.contains=()=>false;o.getBoundingClientRect=caja;
+  o.getContext=k=>k==='2d'?C2:null;o.getImageData=o.createImageData=(x,y,w,h)=>({width:w,height:h,data:new Uint8ClampedArray(4*Math.max(1,w|0)*Math.max(1,h|0))});o.measureText=()=>({width:0,actualBoundingBoxAscent:0,actualBoundingBoxDescent:0});o.toDataURL=()=>'';o.then=undefined;o[Symbol.toPrimitive]=h=>h==='number'?0:'';o[Symbol.iterator]=function*(){};
+  return new Proxy(function(){},{get:(t,k)=>k in o?o[k]:N,set:(t,k,v)=>(o[k]=v,true),has:()=>true,apply:()=>N,construct:()=>N,deleteProperty:()=>true})};
+ N=mk();C2=mk();const els={},d=mk(),mem={},ls={getItem:k=>k in mem?mem[k]:null,setItem(k,v){mem[k]=String(v)},removeItem(k){delete mem[k]}},nunca=()=>new Promise(()=>{}),def=(k,v)=>Object.defineProperty(self,k,{value:v,writable:true,configurable:true});
+ d.createElement=d.createElementNS=()=>mk();d.getElementById=i=>els[i]||(els[i]=mk());d.addEventListener=()=>{};d.hidden=true;d.fullscreenElement=null;d.cookie='';d.fonts={ready:nunca(),load:nunca,add(){},check:()=>true};d.body=mk();d.head=mk();d.documentElement=mk();
+ def('document',d);def('localStorage',ls);def('sessionStorage',ls);class El{}for(const k of['Element','HTMLElement','HTMLCanvasElement','HTMLImageElement','Node'])def(k,El);
+ for(const k of['Image','Audio','Option','Path2D','AudioContext','webkitAudioContext','DOMParser','ResizeObserver','MutationObserver','IntersectionObserver','OffscreenCanvas','Worker','RTCPeerConnection','WebSocket'])def(k,function(){return mk()});
+ for(const k of['requestAnimationFrame','cancelAnimationFrame','requestIdleCallback','setTimeout','setInterval','addEventListener','removeEventListener','alert','scrollTo','open'])def(k,()=>0);
+ def('matchMedia',()=>({matches:false,addEventListener(){},addListener(){}}));def('fetch',nunca);def('createImageBitmap',nunca);def('getComputedStyle',()=>mk());def('innerWidth',640);def('innerHeight',400);def('devicePixelRatio',1);def('parent',self);def('top',self)}
+// ---- dentro del Worker: simulador de combates ----
+function entTrab(){try{startGame('ai')}catch(e){}ai=1e12;WX.on=0;const T0=TRN.length,I0=UID,Q0=sqn,LB=[()=>FORT,()=>SUPP,()=>HOSP,()=>POLV,()=>FAC,()=>AAS,()=>ANT,()=>WALLS,()=>EWS].map(f=>[f,f().length]);performance.now=()=>1e6;
+ // contadores y relojes sueltos del juego: vuelven a su valor inicial antes de cada combate, para que A y B peleen en igualdad
+ const RN=(self.FNN||[]).filter(k=>{try{return k!='CLK'&&typeof(0,eval)(k)=='number'&&((0,eval)(k+'='+k),true)}catch(e){return false}}),RV=RN.map(k=>(0,eval)(k)),RF=(0,eval)('v=>{'+RN.map((k,i)=>k+'=v['+i+']').join(';')+'}');
+  const lim=()=>{RF(RV);for(const L of[U,REB,DOWN,MSH,FPV,MIS,SMK,PLN,GREN,MORT])L.length=0;for(const M of[SQT,PIS,MNSQ,MNC,SMKT,CONT,TRA,HSN,PSN,RSN,AMB,GFM,LAG,BND,EVN,NLAST])for(const k in M)delete M[k];for(const L of LRN){L.k={};L.got={}}for(const L of LDZ)L.fill(0);for(const L of LXS){L.m={};L.got={}}for(const L of THR)L.fill(0);for(const L of VOI)L.length=0;for(const L of[NOISE,FALL,PT,BH,RAG,F,WEAR,BLX,PINGS,DEC,NLOG,VALL,VLIST])L.length=0;for(const[f,n]of LB){const L=f();if(L.length>n)L.length=n}CBTM.clear();CAN[0]=CAN[1]=0;UID=I0;sqn=Q0;CLK=Math.ceil(CLK/100)*100+200;AIQ[0]={};AIQ[1]={};for(const H of HSL){for(const s of H.slots)s.id=null;H._hg=H._fb=0;for(const d of H.doors)d.q=0}TRN.length=Math.min(TRN.length,T0);HQ[0].hp=HQ[1].hp=600;WIN=null;over='';ai=1e12;GT=300},
+ vida=L=>L.reduce((a,u)=>a+(U.includes(u)?Math.max(0,u.hp):0),0),pasos=n=>{for(let i=0;i<n;i++)step(1/30)},
+ con=(seed,f)=>{let sd=seed|0;const R0=Math.random;Math.random=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{lim();return f(Math.random)}finally{Math.random=R0}},
+ // tropas: composición vivida en una partida o, si no hay, dos escuadras de infantería
+ pone=(s,p,g,ks,dest)=>{const L=[];if(ks){const n=U.length,id=++sqn;ks.forEach((k,i)=>add(s,k,p.x-Math.sin(g)*(i-ks.length/2)*8,p.y+Math.cos(g)*(i-ks.length/2)*8,id));const m=U.slice(n);m.forEach(u=>u.st='inf');L.push(...m);fmOrder(m,dest(0))}else for(const j of[-1,1]){const n=U.length;spawnSq(s,'inf',p.x-Math.sin(g)*22*j,p.y+Math.cos(g)*22*j);const m=U.slice(n);L.push(...m);fmOrder(m,dest(j))}return L},
+ // combate en campo o pueblo: los dos bandos avanzan uno hacia el otro
+ campo=(seed,vv)=>con(seed,rnd=>{let q=null,P,g=0;const r=vv?Math.max(45,Math.min(110,vv.d/2)):75;for(let k=0;k<400&&!q;k++){const c=vv&&k<40?{x:vv.x+(rnd()-.5)*(20+k*4),y:vv.y+(rnd()-.5)*(20+k*4)}:{x:300+rnd()*(W-600),y:300+rnd()*(H-600)};g=rnd()*6.283;P=[-1,1].map(s=>({x:c.x+Math.cos(g)*r*s,y:c.y+Math.sin(g)*r*s}));if(okPt(c)&&P.every(okPt)&&D(c,HQ[0])>450&&D(c,HQ[1])>450)q=c}if(!q)return null;
+  const S=[0,1].map(s=>pone(s,P[s],g,vv&&vv.t[s],j=>({x:q.x+(P[s].x-q.x)*.45-Math.sin(g)*22*j,y:q.y+(P[s].y-q.y)*.45+Math.cos(g)*22*j}))),h0=S.map(vida);for(let i=0;i<35&&S.every(vida);i++)pasos(30);return S.map((L,s)=>h0[s]-vida(L))}),
+ // una escuadra dentro de una casa contra dos que atacan: pierde el bando 0 (dentro) y el 1 (fuera)
+ casa=seed=>con(seed,rnd=>{let h=null,P=[];for(let k=0;k<800&&!h;k++){const q=HSL[Math.floor(rnd()*HSL.length)];if(!q||D(q.h,HQ[0])<450||D(q.h,HQ[1])<450)continue;const g=rnd()*6.283,dg=.5+rnd()*2.2;P=[g,g+dg].map(a=>{const r=70+rnd()*50;return{x:q.h.x+Math.cos(a)*r,y:q.h.y+Math.sin(a)*r}});if(P.every(okPt))h=q}if(!h)return null;
+  spawnSq(0,'inf',h.door.x,h.door.y);const L=U.slice(0,6),E=[];U.splice(6);for(const u of L){enterHouse(u,h,h.door);u.hlk=0;const s=h.slots[u.sl];if(s){u.x=s.x;u.y=s.y}u._hin=null;u.guard={x:h.h.x,y:h.h.y}}
+  for(const p of P){const n=U.length,d=D(p,h.h);spawnSq(1,'inf',p.x,p.y);const m=U.slice(n);E.push(...m);fmOrder(m,{x:h.h.x+(p.x-h.h.x)*34/d,y:h.h.y+(p.y-h.h.y)*34/d})}const a=vida(L),b=vida(E);for(let i=0;i<45&&vida(L)&&vida(E);i++)pasos(30);return[a-vida(L),b-vida(E)]}),
+ // un equipo de cuatro entra a una casa con tres dentro
+ cuarto=seed=>con(seed,rnd=>{let h=null;for(let k=0;k<800&&!h;k++){const q=HSL[Math.floor(rnd()*HSL.length)];if(q&&q.doors.length&&D(q.h,HQ[0])>450&&D(q.h,HQ[1])>450)h=q}if(!h)return null;const L=[],E=[],n=2+seed%3;for(let i=0;i<n;i++){add(1,'inf',h.door.x,h.door.y);const u=U[U.length-1];u.sq='d';enterHouse(u,h,h.door);E.push(u)}pasos(120);
+  const d=h.doors[h.doors.length-1],a=Math.atan2(d.y-h.h.y,d.x-h.h.x);for(let i=0;i<4;i++){add(0,'inf',d.x+Math.cos(a)*(6+i*2),d.y+Math.sin(a)*(6+i*2));const u=U[U.length-1];u.sq='a';u.tx=u.x;u.ty=u.y;L.push(u);assaultHouse(u,h)}const x=vida(L),y=vida(E);for(let i=0;i<40&&vida(L)&&vida(E);i++)pasos(30);return[x-vida(L),y-vida(E)]});
+ // el mismo combate dos veces, con A y B en lados opuestos. Se alterna cuál va primero. Resultado > 0: gana A
+ const duelo=(m,cur,A,B,seed,vv)=>{const M=ENM[m],T=[A,B],R=[];for(const i of seed%2?[1,0]:[0,1]){entSet(0,cur);entSet(1,cur);M.set(0,T[i]);if(M.f=='casa'){const l=casa(seed);if(!l)return null;R[i]=(l[1]-l[0])/(l[0]+l[1]+60)}else{M.set(1,T[1-i]);R[i]=M.f=='cuarto'?cuarto(seed):campo(seed,vv);if(!R[i])return null}}
+  if(M.f=='casa')return R[0]-R[1];const la=R[0][0]+R[1][1],lb=R[0][1]+R[1][0];return(lb-la)/(la+lb+60)};
+ onmessage=e=>{const j=e.data;let v=null,er='';try{v=duelo(j.m,j.cur,j.A,j.B,j.s,j.v)}catch(x){er=String(x&&x.message||x)}postMessage({i:j.i,v:v!=null&&isFinite(v)?v:null,er})};postMessage({ok:1,casas:HSL.length})}
+// ---- en la página: estado guardado, estrategia evolutiva y prueba antes de adoptar ----
+const entHash=a=>{let h=7;for(const v of a)h=Math.imul(h,31)+Math.round(v*1000)|0;return h},entCero=n=>Array(n).fill(0),
+ entBase={punteria:()=>entHash(TNW),reacciones:()=>entHash([...FRB,...FRT]),ventanas:()=>entHash([...WNW,...HDT]),cqb:()=>entHash(CQT)};
+let ENT=null;function entLoad(){let e=null;try{e=JSON.parse(localStorage.getItem('fnRed')||'null')}catch(x){}
+ if(!e||e.v!==1)e={v:1,on:1,seg:0,k:0,duelos:0,mejoras:0,ult:0,viv:[],M:{}};
+ for(const k in ENM){const n=ENM[k].n,b=entBase[k]();let q=e.M[k];if(!q||!q.th||q.th.length!==n||!q.th.every(isFinite)||!q.cur.every(isFinite))q=e.M[k]={b,cur:entCero(n),th:entCero(n),m:entCero(n),q:entCero(n),g:0,p:null};
+  // valores publicados nuevos: lo aprendido deja de usarse hasta que vuelva a ganar contra ellos
+  if(q.b!==b){if(q.cur.some(x=>x))q.th=q.cur;q.cur=entCero(n);q.m=entCero(n);q.q=entCero(n);q.g=0;q.b=b;q.p=q.th.some(x=>x)?{n:0,s:0,c:0}:null}}return e}
+function entSave(){try{localStorage.setItem('fnRed',JSON.stringify(ENT))}catch(e){}}
+const entCur=()=>{const o={};for(const k in ENM)o[k]=ENT.M[k].cur;return o};
+function entUsa(){if(!ENT)return;for(const s of[0,1])entSet(s,entCur())}
+const ENR={w:[],J:[],D:[],listo:0,seed:0,t:0,fallos:0,viva:0};
+function entSrc(){for(const s of document.scripts)if(!s.src&&s.textContent.includes('function entPag()')){const t=s.textContent.replace(/data:(?:image|audio|font)\/[\w+.-]+;base64,[A-Za-z0-9+\/=]+/g,''),N=new Set();for(const m of t.matchAll(/^let ([^\n]*)/gm))for(const q of m[1].matchAll(/(?:^|,)([A-Za-z_$][\w$]*)(?==|,|;)/g))N.add(q[1]);return'('+entPag+')();self.FNN='+JSON.stringify([...N])+';\n'+t}return null}
+const entPuede=()=>ENT&&ENT.on&&ENT.seg>0&&(!started||!!over)&&ENR.fallos<4&&!ENR.bat;
+function entPara(){for(const o of ENR.w){o.w.terminate();if(o.j)ENR.J.unshift(o.j)}ENR.w=[];if(ENR.url){URL.revokeObjectURL(ENR.url);ENR.url=null}}
+function entNuevo(){const o={w:new Worker(ENR.url),j:null,t:performance.now(),ok:0};o.w.onerror=e=>{ENR.fallos++;ENR.err=e.message;entQuita(o)};o.w.onmessage=e=>{const r=e.data;if(r.ok){o.ok=1;entDa(o);return}const j=o.j;o.j=null;if(!j||j.i!==r.i)return;if(r.er)ENR.err=r.er;entFin(j,r.v,(performance.now()-o.t)/1000);if(entPuede())entDa(o);else entPara()};ENR.w.push(o)}
+function entQuita(o){o.w.terminate();ENR.w=ENR.w.filter(x=>x!==o)}
+function entArr(){const n=(navigator.hardwareConcurrency||2)>=8?2:1;if(!ENR.url){const s=entSrc();if(!s){ENR.fallos=9;return}ENR.url=URL.createObjectURL(new Blob([s],{type:'text/javascript'}))}while(ENR.w.length<n)entNuevo()}
+const entGs=()=>Math.sqrt(-2*Math.log(Math.random()+1e-12))*Math.cos(6.28318*Math.random()),entMod=()=>Object.keys(ENM)[ENT.k%Object.keys(ENM).length];
+// siguiente tanda: prueba de la candidata o exploración alrededor de ella
+function entTanda(){const m=entMod(),q=ENT.M[m],V=ENT.viv,cur=entCur();ENR.D=[];ENR.falta=q.p?50:ENC.lote;for(let i=0;i<ENR.falta;i++){const s=Math.floor(Math.random()*2e9),v=V.length&&Math.random()<.6?V[Math.floor(Math.random()*V.length)]:null,j={i:++ENR.seed,m,cur,s,v};if(q.p){j.A=q.th;j.B=q.cur}else{j.e=q.th.map(entGs);j.A=q.th.map((x,i)=>x+ENC.sg*j.e[i]);j.B=q.th.map((x,i)=>x-ENC.sg*j.e[i])}ENR.J.push(j)}}
+function entDa(o){if(o.j)return;if(!ENR.J.length&&!(ENR.falta>0))entTanda();const j=ENR.J.shift();if(!j)return;o.j=j;o.t=performance.now();o.w.postMessage({i:j.i,m:j.m,cur:j.cur,A:j.A,B:j.B,s:j.s,v:j.v})}
+function entFin(j,v,seg){ENR.falta--;ENT.seg=Math.max(0,ENT.seg-Math.min(60,seg));if(v!=null){ENR.D.push([v,j.e]);ENT.duelos+=2}if(ENR.falta<=0){entCierra();for(const o of ENR.w)if(o.ok&&!o.j)entDa(o)}}
+function entCierra(){const q=ENT.M[entMod()],D_=ENR.D;ENR.D=[];ENR.falta=0;if(!D_.length){ENR.fallos++;return}
+ if(q.p){const p=q.p;for(const[v]of D_){p.n++;p.s+=v;p.c+=v*v}const u=p.s/p.n,se=Math.sqrt(Math.max(1e-9,p.c/p.n-u*u)/p.n),z=u/se;let fin=0;if(p.n>=ENC.prueba){if(z>2){q.cur=q.th.slice();ENT.mejoras++;ENT.ult=Date.now();if(started===false||over)entUsa()}fin=1}else if(p.n>=100&&z<0||p.n>=200&&z<.5)fin=1;
+  if(fin){if(z<-1){q.th=q.cur.slice();q.m=entCero(q.th.length);q.q=entCero(q.th.length);q.g=0}ENT.his=[...(ENT.his||[]),[entMod(),+u.toFixed(4),+se.toFixed(4),p.n]].slice(-30);q.p=null;ENT.k++}}
+ else{const n=q.th.length,G=entCero(n);for(const[v,e]of D_)for(let i=0;i<n;i++)G[i]+=v*e[i]/D_.length/(2*ENC.sg);q.g++;for(let i=0;i<n;i++){const x=G[i]-.0005*q.th[i];q.m[i]=.9*q.m[i]+.1*x;q.q[i]=.99*q.q[i]+.01*x*x;q.th[i]=+(q.th[i]+ENC.lr*(q.m[i]/(1-.9**q.g))/(Math.sqrt(q.q[i]/(1-.99**q.g))+1e-3)).toFixed(4)}if(q.g%ENC.gens==0)q.p={n:0,s:0,c:0}}
+ entSave()}
+// combates vividos: quiénes pelearon, a qué distancia y dónde, para repetirlos en el entrenamiento
+function entMira(){if(NETM=='guest')return;const A=U.filter(u=>ENI.has(u.k)&&u.eng>0&&!u.inside&&u.hs==null&&u.s==0);if(!A.length)return;const u=A[Math.floor(Math.random()*A.length)];let e=null,b=200;for(const o of U)if(o.s==1&&ENI.has(o.k)&&!o.inside&&D(o,u)<b){b=D(o,u);e=o}if(!e||b<20)return;
+ const cerca=c=>U.filter(o=>o.s==c.s&&ENI.has(o.k)&&!o.inside&&o.hp>0&&D(o,c)<60).slice(0,14).map(o=>o.k),t=[cerca(u),cerca(e)],r=t[0].length/t[1].length;if(t[0].length<2||t[1].length<2||r>3||r<1/3)return;ENT.viv.push({x:Math.round((u.x+e.x)/2),y:Math.round((u.y+e.y)/2),d:Math.round(b),t});if(ENT.viv.length>ENC.vivMax)ENT.viv.shift()}
+let ENJ=0,ENG=0;function entTick(){if(!ENT)return;
+ if(started&&!over){if(ENR.w.length){entPara();entSave()}if(!ENG){ENG=1;ENJ=0}if(!paused&&!SBX)entMira();if(!ENJ&&GT>ENC.minPartida){ENJ=1;ENT.seg=Math.min(ENC.tope,ENT.seg+ENC.porPartida)}entSave()}
+ else{if(entPuede()){entArr();const t=performance.now();for(const o of ENR.w.slice())if((o.j||!o.ok)&&t-o.t>120000){if(o.j){ENR.falta--;o.j=null}ENR.fallos+=.5;entQuita(o)}else if(o.ok&&!o.j)entDa(o)}else if(ENR.w.length){entPara();entSave()}}entUI()}
+function entUI(){const b=$('lbEnt');if(!b||!ENT)return;const n=ENT.duelos.toLocaleString('es'),m=ENT.mejoras,h=!ENT.duelos?'':` ${n} combates simulados, ${m} ${m==1?'mejora':'mejoras'} en uso.`;b.firstChild.textContent='◈ Entrenamiento automático: '+(ENT.on?'activado':'desactivado');b.lastChild.textContent=!ENT.on?'Las tropas usan lo que ya aprendieron.'+h:ENR.w.length?'Entrenando a las tropas ahora.'+h:ENR.bat?'En espera: queda poca batería.'+h:ENT.seg>0&&ENR.fallos<4?'Empieza en unos segundos.'+h:'Tus tropas entrenan aquí después de cada partida.'+h}
+function entInit(){ENT=entLoad();entUsa();const b=$('lbEnt');if(b)b.onclick=()=>{ENT.on=ENT.on?0:1;ENR.fallos=0;entSave();entTick()};entUI();try{navigator.getBattery&&navigator.getBattery().then(B=>{const f=()=>{ENR.bat=!B.charging&&B.level<.3};f();B.onchargingchange=B.onlevelchange=f}).catch(()=>{})}catch(e){}setTimeout(()=>setInterval(entTick,5000),4000);addEventListener('pagehide',entSave)}
+try{if(self.FNW)entTrab();else entInit()}catch(e){console.warn('entrenamiento',e)}
 window.__fnOk=1;
 </script></body></html>
