@@ -2063,12 +2063,14 @@ function stepSmoke(dt){for(const k of SMK){k.t-=dt;if(k.dust){k.r=Math.min(k.rma
 const SMKT={};var GREN=[];
 function throwGren(u,x,y,gw){const gp=gPath(u.x,u.y,x,y);u.thr=.55;u.thA=Math.atan2(y-u.y,x-u.x);u.ang=u.thA;x=gp.pts[gp.pts.length-1].x;y=gp.pts[gp.pts.length-1].y;const fly=Math.min(1.25,.45+gp.L/26);GREN.push({gp,s:u.s,x0:u.x,y0:u.y,x,y,t:0,fly,fuse:2,sp:gw.sp,dmg:gw.dmg,rx:R(-1.2,1.2),ry:R(-1.2,1.2)});if(u.s==ME&&!(GRN_N>CLK)){GRN_N=CLK+6}}
 var GRN_N=0;
+// dentro de una casa la explosión aturde un momento a los enemigos de esa habitación: tardan en volver a disparar
+function grStun(q){const H=HSL.find(H=>Math.abs(H.h.x-q.x)<30&&Math.abs(H.h.y-q.y)<30&&hsIn(H,q,.3));if(!H)return;const k=hsRoom(H,q);for(const o of REB.length?U.concat(REB):U)if(o.hs===H.i&&o.s!==q.s&&o.hp>0&&hsRoom(H,o)===k){o.cd=Math.max(o.cd||0,R(1.4,2.4));o._fl=CLK+1.8}}
 function stepGren(dt){for(const q of GREN){q.t+=dt;
   if(q.t>=q.fly&&!q.ld){q.ld=1;q.x+=q.rx;q.y+=q.ry;if(ter(q)==2||hWallAny(q.x-q.rx,q.y-q.ry,q.x,q.y)<=1){q.x-=q.rx;q.y-=q.ry}
    for(const u of U){if(u.inside||isV(u)||u.k=='drn'||D(u,q)>q.sp*1.9)continue;const left=q.fuse-q.t;
     if(left>.7&&!inTr(u)&&!u.man&&!u.bld){const a=Math.atan2(u.y-q.y,u.x-q.x)+R(-.5,.5);let t={x:u.x+Math.cos(a)*14,y:u.y+Math.sin(a)*14};if(!okPt(t))t={x:u.x+Math.cos(a)*7,y:u.y+Math.sin(a)*7};if(okPt(t)){u.dodge={x:u.tx,y:u.ty};u.tx=t.x;u.ty=t.y;u.p=null;u.force=Math.max(u.force||0,.9);u.run=Math.max(u.run||0,.9);u.cov=null}}
     else u.prone=Math.max(u.prone||0,1.2)}}
-  if(q.t>=q.fuse&&!q.bm){q.bm=1;blast(q.s,q.x,q.y,q.sp,q.dmg);F.push({x0:q.x,y0:q.y,x1:q.x,y1:q.y,s:q.s,kind:'gx',age:0,dur:0});
+  if(q.t>=q.fuse&&!q.bm){q.bm=1;blast(q.s,q.x,q.y,q.sp,q.dmg);grStun(q);F.push({x0:q.x,y0:q.y,x1:q.x,y1:q.y,s:q.s,kind:'gx',age:0,dur:0});
    ANT.forEach(a=>{if(a.s!=q.s&&Math.hypot(a.x-q.x,a.y-q.y)<q.sp+4){a.hp-=R(60,90);if(a.hp<=0&&!a.boom){a.boom=1;note(q.s,'✔ Una granada destruyó una antena enemiga.')}}})}}
  GREN=GREN.filter(q=>!q.bm)}
 function drawGren(){for(const q of GREN){if(q.s!=ME&&!vis(ME,q)&&!(q.t<q.fly))continue;let x,y,h=0;if(q.t<q.fly){const f=q.t/q.fly,gq=gAt(q,f);x=gq.x;y=gq.y;h=Math.sin(f*Math.PI)*Math.min(9,3+D({x:q.x0,y:q.y0},q)*.25)}else{x=q.x;y=q.y}
@@ -2277,7 +2279,8 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
   if(!E.length)u._cqIn=0;else if(!u._cqIn){u._cqIn=CLK;if(u.sl!==-1)u.cd=Math.max(u.cd||0,R(.5,1.2))}
   if(E.length){const Vs=E.filter(o=>hsSee(H,u,o)),o=(Vs.length?Vs:E).reduce((a,b)=>D(a,u)<=D(b,u)?a:b),dd=D(o,u),sp=k.sp*dt*SPD,go=(q,m)=>{const d=D(q,u);if(d>.05){m=Math.min(m,d);u.x+=(q.x-u.x)/d*m;u.y+=(q.y-u.y)/d*m;u.mv=1;u._hm=CLK}};u._hid=0;
    if(u._hin){const q=u._hin;go(q,sp*1.15);if(D(u,q)<.4)u._hin=q.nx||null}
-   else if(!Vs.length){u.eng=Math.max(u.eng||0,1);const rt=hsRoute(H,u,o),q=rt[0]||o,qd=D(q,u);if(u.sl===-1){
+   else if(!Vs.length){u.eng=Math.max(u.eng||0,1);const rt=hsRoute(H,u,o);if(rt.length&&D(rt[0],u)<.5)rt.shift(); // parado justo en el marco: sigue a la habitación siguiente (antes se quedaba ahí y tapaba la fila)
+     const q=rt[0]||o,qd=D(q,u);if(u.sl===-1){
      const mate=E.length<2||U.some(m=>m!==u&&m.s==u.s&&m.hs===H.i&&D(m,u)<6);
      if(qd>1.9||u._dpt&&CLK>u._dpt){if(u._dpt&&qd<.6)u._dpt=0;if(!uScan(u.x,u.y,1.4,m=>m!==u&&m.hs===u.hs&&m.s==u.s&&m.id<u.id&&Math.hypot(m.x-u.x,m.y-u.y)<1.3))go(q,sp*.85)}
      else if(!u._dpt){u._dpt=CLK+R(.35,.7)*CQQ[u.s].w+(mate?0:R(.5,1)*CQQ[u.s].l);if(rt.length&&((u.gn??0)>0||(u.hg??2)>0)&&!(H._hg>CLK)&&!U.some(m=>m.s==u.s&&m.hs===H.i&&hsRoom(H,m)==hsRoom(H,o))&&Math.random()<CQQ[u.s].g){H._hg=CLK+6;if((u.gn??0)>0)u.gn--;else u.hg=(u.hg??2)-1;throwGren(u,o.x+R(-.8,.8),o.y+R(-.8,.8),{sp:4,dmg:[40,85]});u._dpt=CLK+2.3}}
@@ -5663,6 +5666,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'0.0.0',a:['Combate dentro de las casas entrenado: menos pausa en las puertas, granada antes de entrar y defensores que salen antes a despejar.','La granada aturde a los enemigos de la habitación donde explota.','Arreglado: a veces el primero de la fila se quedaba clavado en el marco de una puerta y nadie más podía entrar.'],q:[]},
  {v:'5.65.0',a:['Hitbox a escala: la zona de choque e impacto de soldados, vehículos y autos coincide con lo que se ve','Soldados: de pie ocupan unos 0,55 m de ancho y tumbados unos 2 m de largo (ya no se superponen al echarse al suelo); al chocar con un vehículo quedan pegados a su costado, no metidos ni lejos','Vehículos: caja de choque igual al dibujo (camión más angosto, Humvee algo más largo, blindado, camioneta, ambulancia y moto ajustados); los disparos que caen sobre un vehículo usan su forma real y no un círculo','Clic para seleccionar un soldado según su postura (de pie o tumbado)','Autos estacionados dibujados del mismo largo que su zona de choque'],q:[]},
  {v:'5.64.0',a:['Radio rehecha: clic del pulsador, apertura y cola del silenciador, voz por la radio (ininteligible, como se oye de lejos), siseo y crujidos','Al dar una orden se oye tu pulsador y la respuesta corta de la tropa','Los avisos traen su sonido de radio: los de peligro como contacto urgente, el resto como informe','Un solo canal de radio: los mensajes no se pisan; un aviso de peligro espera a que termine el que está hablando'],q:[]},
  {v:'5.63.0',a:['Granadas y casas: una granada ya no entra por el techo ni atraviesa paredes. Solo entra por puertas y ventanas; si choca con una pared rebota, también dentro de la casa, y si pasa por una puerta sigue su camino','Los muros de las casas son objetos: tapan la vista y las balas pegan en ellos, pared por pared. Por ventanas y puertas sí se ve y se dispara, y las paredes de adentro también separan las habitaciones'],q:['Casas que tapaban la vista como un bloque entero (no se veía por ventanas ni puertas)']},
