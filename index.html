@@ -511,7 +511,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.69.0';
+const GAMEVER='5.70.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -5706,7 +5706,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
- {v:'0.0.0',a:['Arreglado: al entrar a una casa, la primera granada rebotaba en la pared y quedaba afuera. Ahora los soldados se colocan frente a la puerta, la lanzan adentro y esperan a que estalle para entrar.','Lanzamiento de granadas entrenado: caen al fondo de la habitación, lejos de los propios. Si no hay un hueco por donde pase, no la lanzan.'],q:[]},
+ {v:'5.70.0',a:['Arreglado: al entrar a una casa, la primera granada rebotaba en la pared y quedaba afuera. Ahora los soldados se colocan frente a la puerta, la lanzan adentro y esperan a que estalle para entrar.','Lanzamiento de granadas entrenado: caen al fondo de la habitación, lejos de los propios. Si no hay un hueco por donde pase, no la lanzan.'],q:[]},
  {v:'5.69.0',a:['Marcha en hilera simple por calles y entre casas: ya no se quedan pegados ni avanzan a tirones. El que se queda atrás toma el último puesto de la fila en vez de intentar adelantar a sus compañeros, y el líder ya no se detiene a esperar a la cola a cada rato.','Arreglado el tiriteo en la fila: los soldados ya no alternan entre caminar y pararse a cada paso.'],q:[]},
  {v:'5.68.0',a:['Modo sandbox: las escuadras se pueden colocar en cualquier parte del mapa, también lejos de tu base o junto al enemigo. Si haces clic sobre una casa o el agua, aparecen en el lugar libre más cercano. Con Mayús + clic colocas varias seguidas.'],q:[]},
  {v:'5.67.0',a:['Combate dentro de las casas entrenado: menos pausa en las puertas, granada antes de entrar y defensores que salen antes a despejar.','La granada aturde a los enemigos de la habitación donde explota.','Arreglado: a veces el primero de la fila se quedaba clavado en el marco de una puerta y nadie más podía entrar.'],q:[]},
