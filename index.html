@@ -511,7 +511,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.70.0';
+const GAMEVER='5.71.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -5706,6 +5706,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.71.0',a:['El entrenamiento automático tras cada partida ahora también practica la granada de entrada a las casas: cuándo estalla, a qué parte de la habitación va y cuánto esperan para entrar'],q:[]},
  {v:'5.70.0',a:['Arreglado: al entrar a una casa, la primera granada rebotaba en la pared y quedaba afuera. Ahora los soldados se colocan frente a la puerta, la lanzan adentro y esperan a que estalle para entrar.','Lanzamiento de granadas entrenado: caen al fondo de la habitación, lejos de los propios. Si no hay un hueco por donde pase, no la lanzan.'],q:[]},
  {v:'5.69.0',a:['Marcha en hilera simple por calles y entre casas: ya no se quedan pegados ni avanzan a tirones. El que se queda atrás toma el último puesto de la fila en vez de intentar adelantar a sus compañeros, y el líder ya no se detiene a esperar a la cola a cada rato.','Arreglado el tiriteo en la fila: los soldados ya no alternan entre caminar y pararse a cada paso.'],q:[]},
  {v:'5.68.0',a:['Modo sandbox: las escuadras se pueden colocar en cualquier parte del mapa, también lejos de tu base o junto al enemigo. Si haces clic sobre una casa o el agua, aparecen en el lugar libre más cercano. Con Mayús + clic colocas varias seguidas.'],q:[]},
@@ -6277,8 +6278,8 @@ function cmPt(){const o=CMP.op;return o.k=='hq'?HQ[1-ME]:o.k=='hold'?CPT.find(c=
 // ===== 5.66.0: entrenamiento automático tras cada partida =====
 // El propio juego se carga otra vez dentro de un Worker (sin pantalla ni sonido) y simula combates mientras el jugador está en el menú.
 // Se guarda en localStorage 'fnRed'. Un cambio solo se usa si gana a lo que ya había en combates nuevos. Durante una partida no se entrena.
-// θ = diferencia respecto a los valores publicados. punteria: 8 sesgos y 8 salidas de tgNet; reacciones: FRT; ventanas: HDT; cqb: CQT.
-const ENM={punteria:{n:16,f:'punteria',set:(s,t)=>__tn(s,t)},reacciones:{n:12,f:'campo',set:(s,t)=>__fr2(s,FRT.map((v,i)=>v+t[i]))},ventanas:{n:15,f:'casa',set:(s,t)=>__hd(s,HDT.map((v,i)=>v+t[i]))},cqb:{n:6,f:'cuarto',set:(s,t)=>__cq(s,t)}};
+// θ = diferencia respecto a los valores publicados. punteria: 8 sesgos y 8 salidas de tgNet; reacciones: FRT; ventanas: HDT; cqb: CQT; granada: GRT.
+const ENM={punteria:{n:16,f:'punteria',set:(s,t)=>__tn(s,t)},reacciones:{n:12,f:'campo',set:(s,t)=>__fr2(s,FRT.map((v,i)=>v+t[i]))},ventanas:{n:15,f:'casa',set:(s,t)=>__hd(s,HDT.map((v,i)=>v+t[i]))},cqb:{n:6,f:'cuarto',set:(s,t)=>__cq(s,t)},granada:{n:5,f:'cuarto',set:(s,t)=>__gr(s,t)}};
 const ENC={lote:48,gens:12,sg:.3,lr:.06,prueba:400,porPartida:900,tope:2700,minPartida:120,vivMax:60};
 const ENI=new Set(['inf','mg','gra','coh','med','fra','obs']);
 function entSet(s,q){for(const k in ENM)ENM[k].set(s,q&&q[k]||Array(ENM[k].n).fill(0))}
@@ -6299,7 +6300,7 @@ function entPag(){self.FNW=1;self.window=self;
 function entTrab(){try{startGame('ai')}catch(e){}ai=1e12;WX.on=0;const T0=TRN.length,I0=UID,Q0=sqn,LB=[()=>FORT,()=>SUPP,()=>HOSP,()=>POLV,()=>FAC,()=>AAS,()=>ANT,()=>WALLS,()=>EWS].map(f=>[f,f().length]);performance.now=()=>1e6;
  // contadores y relojes sueltos del juego: vuelven a su valor inicial antes de cada combate, para que A y B peleen en igualdad
  const RN=(self.FNN||[]).filter(k=>{try{return k!='CLK'&&typeof(0,eval)(k)=='number'&&((0,eval)(k+'='+k),true)}catch(e){return false}}),RV=RN.map(k=>(0,eval)(k)),RF=(0,eval)('v=>{'+RN.map((k,i)=>k+'=v['+i+']').join(';')+'}');
-  const lim=()=>{RF(RV);for(const L of[U,REB,DOWN,MSH,FPV,MIS,SMK,PLN,GREN,MORT])L.length=0;for(const M of[SQT,PIS,MNSQ,MNC,SMKT,CONT,TRA,HSN,PSN,RSN,AMB,GFM,LAG,BND,EVN,NLAST])for(const k in M)delete M[k];for(const L of LRN){L.k={};L.got={}}for(const L of LDZ)L.fill(0);for(const L of LXS){L.m={};L.got={}}for(const L of THR)L.fill(0);for(const L of VOI)L.length=0;for(const L of[NOISE,FALL,PT,BH,RAG,F,WEAR,BLX,PINGS,DEC,NLOG,VALL,VLIST])L.length=0;for(const[f,n]of LB){const L=f();if(L.length>n)L.length=n}CBTM.clear();CAN[0]=CAN[1]=0;UID=I0;sqn=Q0;CLK=Math.ceil(CLK/100)*100+200;AIQ[0]={};AIQ[1]={};for(const H of HSL){for(const s of H.slots)s.id=null;H._hg=H._fb=0;for(const d of H.doors)d.q=0}TRN.length=Math.min(TRN.length,T0);HQ[0].hp=HQ[1].hp=600;WIN=null;over='';ai=1e12;GT=300},
+  const lim=()=>{RF(RV);for(const L of[U,REB,DOWN,MSH,FPV,MIS,SMK,PLN,GREN,MORT])L.length=0;for(const M of[SQT,PIS,MNSQ,MNC,SMKT,CONT,TRA,HSN,PSN,RSN,AMB,GFM,LAG,BND,EVN,NLAST])for(const k in M)delete M[k];for(const L of LRN){L.k={};L.got={}}for(const L of LDZ)L.fill(0);for(const L of LXS){L.m={};L.got={}}for(const L of THR)L.fill(0);for(const L of VOI)L.length=0;for(const L of[NOISE,FALL,PT,BH,RAG,F,WEAR,BLX,PINGS,DEC,NLOG,VALL,VLIST])L.length=0;for(const[f,n]of LB){const L=f();if(L.length>n)L.length=n}CBTM.clear();CAN[0]=CAN[1]=0;UID=I0;sqn=Q0;CLK=Math.ceil(CLK/100)*100+200;AIQ[0]={};AIQ[1]={};for(const H of HSL){for(const s of H.slots)s.id=null;H._hg=H._fb=0;H._gE=H._gT=null;for(const d of H.doors)d.q=0}TRN.length=Math.min(TRN.length,T0);HQ[0].hp=HQ[1].hp=600;WIN=null;over='';ai=1e12;GT=300},
  vida=L=>L.reduce((a,u)=>a+(U.includes(u)?Math.max(0,u.hp):0),0),pasos=n=>{for(let i=0;i<n;i++)step(1/30)},
  con=(seed,f)=>{let sd=seed|0;const R0=Math.random;Math.random=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{lim();return f(Math.random)}finally{Math.random=R0}},
  // tropas: composición vivida en una partida o, si no hay, dos escuadras de infantería
@@ -6311,16 +6312,16 @@ function entTrab(){try{startGame('ai')}catch(e){}ai=1e12;WX.on=0;const T0=TRN.le
  casa=seed=>con(seed,rnd=>{let h=null,P=[];for(let k=0;k<800&&!h;k++){const q=HSL[Math.floor(rnd()*HSL.length)];if(!q||D(q.h,HQ[0])<450||D(q.h,HQ[1])<450)continue;const g=rnd()*6.283,dg=.5+rnd()*2.2;P=[g,g+dg].map(a=>{const r=70+rnd()*50;return{x:q.h.x+Math.cos(a)*r,y:q.h.y+Math.sin(a)*r}});if(P.every(okPt))h=q}if(!h)return null;
   spawnSq(0,'inf',h.door.x,h.door.y);const L=U.slice(0,6),E=[];U.splice(6);for(const u of L){enterHouse(u,h,h.door);u.hlk=0;const s=h.slots[u.sl];if(s){u.x=s.x;u.y=s.y}u._hin=null;u.guard={x:h.h.x,y:h.h.y}}
   for(const p of P){const n=U.length,d=D(p,h.h);spawnSq(1,'inf',p.x,p.y);const m=U.slice(n);E.push(...m);fmOrder(m,{x:h.h.x+(p.x-h.h.x)*34/d,y:h.h.y+(p.y-h.h.y)*34/d})}const a=vida(L),b=vida(E);for(let i=0;i<45&&vida(L)&&vida(E);i++)pasos(30);return[a-vida(L),b-vida(E)]}),
- // un equipo de cuatro entra a una casa con tres dentro
+ // un equipo de cuatro llega desde cualquier lado y entra a una casa con dos a cuatro dentro
  cuarto=seed=>con(seed,rnd=>{let h=null;for(let k=0;k<800&&!h;k++){const q=HSL[Math.floor(rnd()*HSL.length)];if(q&&q.doors.length&&D(q.h,HQ[0])>450&&D(q.h,HQ[1])>450)h=q}if(!h)return null;const L=[],E=[],n=2+seed%3;for(let i=0;i<n;i++){add(1,'inf',h.door.x,h.door.y);const u=U[U.length-1];u.sq='d';enterHouse(u,h,h.door);E.push(u)}pasos(120);
-  const d=h.doors[h.doors.length-1],a=Math.atan2(d.y-h.h.y,d.x-h.h.x);for(let i=0;i<4;i++){add(0,'inf',d.x+Math.cos(a)*(6+i*2),d.y+Math.sin(a)*(6+i*2));const u=U[U.length-1];u.sq='a';u.tx=u.x;u.ty=u.y;L.push(u);assaultHouse(u,h)}const x=vida(L),y=vida(E);for(let i=0;i<40&&vida(L)&&vida(E);i++)pasos(30);return[x-vida(L),y-vida(E)]});
+  let z=null;for(let k=0;k<80&&!z;k++){const a=rnd()*6.283,d=16+rnd()*8,q={x:h.h.x+Math.cos(a)*d,y:h.h.y+Math.sin(a)*d};if(okPt(q))z=q}z=z||h.door;for(let i=0;i<4;i++){add(0,i==1?'gra':'inf',z.x+(i%3)*1.6-1.6,z.y+(i>2?1.6:0));const u=U[U.length-1];u.sq='a';u.tx=u.x;u.ty=u.y;L.push(u);assaultHouse(u,h)}const x=vida(L),y=vida(E);for(let i=0;i<40&&vida(L)&&vida(E);i++)pasos(30);return[x-vida(L),y-vida(E)]});
  // el mismo combate dos veces, con A y B en lados opuestos. Se alterna cuál va primero. Resultado > 0: gana A
  const duelo=(m,cur,A,B,seed,vv)=>{const M=ENM[m],T=[A,B],R=[];for(const i of seed%2?[1,0]:[0,1]){entSet(0,cur);entSet(1,cur);M.set(0,T[i]);if(M.f=='casa'){const l=casa(seed);if(!l)return null;R[i]=(l[1]-l[0])/(l[0]+l[1]+60)}else{M.set(1,T[1-i]);R[i]=M.f=='cuarto'?cuarto(seed):campo(seed,vv);if(!R[i])return null}}
   if(M.f=='casa')return R[0]-R[1];const la=R[0][0]+R[1][1],lb=R[0][1]+R[1][0];return(lb-la)/(la+lb+60)};
  onmessage=e=>{const j=e.data;let v=null,er='';try{v=duelo(j.m,j.cur,j.A,j.B,j.s,j.v)}catch(x){er=String(x&&x.message||x)}postMessage({i:j.i,v:v!=null&&isFinite(v)?v:null,er})};postMessage({ok:1,casas:HSL.length})}
 // ---- en la página: estado guardado, estrategia evolutiva y prueba antes de adoptar ----
 const entHash=a=>{let h=7;for(const v of a)h=Math.imul(h,31)+Math.round(v*1000)|0;return h},entCero=n=>Array(n).fill(0),
- entBase={punteria:()=>entHash(TNW),reacciones:()=>entHash([...FRB,...FRT]),ventanas:()=>entHash([...WNW,...HDT]),cqb:()=>entHash(CQT)};
+ entBase={punteria:()=>entHash(TNW),reacciones:()=>entHash([...FRB,...FRT]),ventanas:()=>entHash([...WNW,...HDT]),cqb:()=>entHash(CQT),granada:()=>entHash(GRT)};
 let ENT=null;function entLoad(){let e=null;try{e=JSON.parse(localStorage.getItem('fnRed')||'null')}catch(x){}
  if(!e||e.v!==1)e={v:1,on:1,seg:0,k:0,duelos:0,mejoras:0,ult:0,viv:[],M:{}};
  for(const k in ENM){const n=ENM[k].n,b=entBase[k]();let q=e.M[k];if(!q||!q.th||q.th.length!==n||!q.th.every(isFinite)||!q.cur.every(isFinite))q=e.M[k]={b,cur:entCero(n),th:entCero(n),m:entCero(n),q:entCero(n),g:0,p:null};
