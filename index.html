@@ -511,7 +511,7 @@ const HQ=[{s:0,x:450*MS,y:1725*MS,hp:600},{s:1,x:5310*MS,y:1725*MS,hp:600}];
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1,fogOn=()=>false,fogSee=()=>true,fogTile=()=>true;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.68.0';
+const GAMEVER='5.69.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2964,19 +2964,24 @@ function fmOrder(us,dest){const m=us.filter(u=>u.hp>0&&!u.resup&&!u.bld).sort((a
  m.forEach((u,i)=>{const o=slotOff(i,F.k);let q={x:dest.x-fx*o.b-fy*o.l,y:dest.y-fy*o.b+fx*o.l};if(!okPt(q)){const f=nearFree(nc(q.x),nr(q.y));q=f?{x:(f[0]+.5)*CW,y:(f[1]+.5)*CH}:{x:dest.x,y:dest.y}}
   if(!isV(u)&&u.k!='drn'){let best=q,bs=-9;for(let t=0;t<12;t++){const c=t?{x:q.x+R(-5.5,5.5),y:q.y+R(-5.5,5.5)}:q;if(!okPt(c))continue;let sc=(inTr(c)?1.8:inCov(c)?1.4:0)-Math.hypot(c.x-q.x,c.y-q.y)/9+R(0,.45);for(const sl of F.slots)if(sl&&Math.hypot(sl.x-c.x,sl.y-c.y)<3.5)sc-=1.2;if(sc>bs){bs=sc;best=c}}q=best}
   F.slots[i]=q;u.fm=F;u.fi=i;u.tx=q.x;u.ty=q.y;u.p=null})}
+// 5.69.0: en hilera, el orden se rehace según quién va realmente delante en el rastro del líder; antes el que quedaba atrás
+// tenía que adelantar a los otros por una calle angosta, cedía el paso (mYld) y nunca recuperaba su puesto, y el líder lo esperaba
+function trailS(F,u){const t=F.trail;let acc=0,best=1e9,bs=0;for(let i=t.length-1,n=0;i>0&&n<220;i--,n++){const a=t[i],b=t[i-1],L=Math.hypot(a.x-b.x,a.y-b.y)||1e-6,r=Math.max(0,Math.min(1,((u.x-a.x)*(b.x-a.x)+(u.y-a.y)*(b.y-a.y))/(L*L))),d=Math.hypot(a.x+(b.x-a.x)*r-u.x,a.y+(b.y-a.y)*r-u.y);if(d<best){best=d;bs=acc+L*r}acc+=L}return best<9?bs:1e5+D(u,F.lead)}
+function fmReord(F,ms,L){const f=ms.filter(o=>o!==L&&!o.inside).sort((a,b)=>a.fi-b.fi);if(f.length<2)return;const S=new Map(f.map(o=>[o,trailS(F,o)])),fis=f.map(o=>o.fi);
+ for(let k=0;k<f.length;k++)for(let i=0;i+1<f.length;i++)if(S.get(f[i])>S.get(f[i+1])+4){const t=f[i];f[i]=f[i+1];f[i+1]=t}f.forEach((o,i)=>{if(o.fi!==fis[i]){o.fi=fis[i];o.fpt=0}})}
 function trailPt(F,dist){const t=F.trail;let acc=0;for(let i=t.length-1;i>0;i--){const a=t[i],b=t[i-1],L=Math.hypot(a.x-b.x,a.y-b.y);if(acc+L>=dist){const r=(dist-acc)/L;return{x:a.x+(b.x-a.x)*r,y:a.y+(b.y-a.y)*r}}acc+=L}return t[0]}
 function stepMove(u,k,dt){if(u.fm&&(u.resup||u.bld||u.guard||u.sup||u.rescue||u.carry))u.fm=null;if((u.rescue||u.carry)&&u.k=='med'&&!u.ambC)rescue(u,k,dt);const F=u.fm;if(!F)return move(u,k,dt);
  let L=F.lead;if(!L||L.hp<=0||!U.includes(L)||L.fm!==F){const al=F.m.filter(o=>o.hp>0&&U.includes(o)&&o.fm===F).sort((a,b)=>a.id-b.id);if(!al.length){u.fm=null;return move(u,k,dt)}L=F.lead=al[0];L.p=null}
  const members=F.m.filter(o=>o.fm===F&&o.hp>0&&U.includes(o)),done=D(L,F.slots[L.fi])<2.5;
  if(L===u){if(done){if(members.every(o=>D(o,F.slots[o.fi])<2.5))members.forEach(o=>{o.fm=null;o.tx=F.slots[o.fi].x;o.ty=F.slots[o.fi].y});return}
-  F.go=Math.max(0,(F.go||0)-dt);if(!F.go&&members.some(o=>o!==u&&!o.inside&&D(o,u)>slotOff(o.fi,F.k).b+16)){F.wait=(F.wait||0)+dt;if(F.wait<2)return;F.go=3}F.wait=0;
+  F.go=Math.max(0,(F.go||0)-dt);if(!F.go&&members.some(o=>o!==u&&!o.inside&&D(o,u)>(urb(u)?o.fi*FP.fs*F.k:slotOff(o.fi,F.k).b)+16)){F.wait=(F.wait||0)+dt;if(F.wait<2)return;F.go=3}F.wait=0;if((F.ro=(F.ro||0)-dt)<=0){F.ro=1;if(urb(u))fmReord(F,members,u)}
   u.tx=F.slots[u.fi].x;u.ty=F.slots[u.fi].y;move(u,k,dt);const t=F.trail,l=t[t.length-1];if(Math.hypot(u.x-l.x,u.y-l.y)>1.2){t.push({x:u.x,y:u.y});if(t.length>500)t.shift()}return}
  if(done||D(u,L)>60){const q=done?F.slots[u.fi]:L;u.tx=q.x;u.ty=q.y;return move(u,k,dt)}
  const back=trailPt(F,6),h=Math.hypot(L.x-back.x,L.y-back.y)>1?Math.atan2(L.y-back.y,L.x-back.x):F.h,fx=Math.cos(h),fy=Math.sin(h),o=slotOff(u.fi,F.k);
  let q={x:L.x-fx*o.b-fy*o.l,y:L.y-fy*o.b+fx*o.l};
  if(urb(L)||!okPt(q)||!clr(L.x,L.y,q.x,q.y)){q=fileQ(F,u);if(!q){u.p=null;return}}
  if(u.fpt>0){u.fpt-=dt;u.tx=q.x;u.ty=q.y;if(Math.hypot(u.tx-u.ptx,u.ty-u.pty)>12)u.p=null;return move(u,k,dt)}
- const dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy);if(d<.6||d<2.6&&!L.mv&&uScan(u.x,u.y,1.9,o=>o!==u&&o.s==u.s&&!o.inside&&o.hs==null&&!isV(o)&&o.hp>0&&Math.hypot(o.x-u.x,o.y-u.y)<1.9))return; // el líder paró: se queda donde está, sin empujar
+ const dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy);if(d<.05||d<.6&&!L.mv||d<2.6&&!L.mv&&uScan(u.x,u.y,1.9,o=>o!==u&&o.s==u.s&&!o.inside&&o.hs==null&&!isV(o)&&o.hp>0&&Math.hypot(o.x-u.x,o.y-u.y)<1.9))return; // el líder paró: se queda donde está, sin empujar
  const sp=Math.min(d,k.sp*dt*sm(u)*SPD*(u.run>0?RUNF:1)*(u.wire==2?0:u.wire?.35:1)*(d>6?1.35:1)*mYld(u,dx,dy,d));let nx=u.x+dx/d*sp,ny=u.y+dy/d*sp;
  if(nb_(nx,ny)){const t=trailPt(F,u.fi*FS),ex=t.x-u.x,ey=t.y-u.y,e=Math.hypot(ex,ey)||1;nx=u.x+ex/e*sp;ny=u.y+ey/e*sp;if(nb_(nx,ny)||!clr(u.x,u.y,t.x,t.y)){u.fpt=2;u.p=null;u.tx=q.x;u.ty=q.y;return move(u,k,dt)}}
  u.x=nx;u.y=ny;u.mv=1}
@@ -5702,6 +5707,7 @@ if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actua
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
  {v:'0.0.0',a:['Arreglado: al entrar a una casa, la primera granada rebotaba en la pared y quedaba afuera. Ahora los soldados se colocan frente a la puerta, la lanzan adentro y esperan a que estalle para entrar.','Lanzamiento de granadas entrenado: caen al fondo de la habitación, lejos de los propios. Si no hay un hueco por donde pase, no la lanzan.'],q:[]},
+ {v:'5.69.0',a:['Marcha en hilera simple por calles y entre casas: ya no se quedan pegados ni avanzan a tirones. El que se queda atrás toma el último puesto de la fila en vez de intentar adelantar a sus compañeros, y el líder ya no se detiene a esperar a la cola a cada rato.','Arreglado el tiriteo en la fila: los soldados ya no alternan entre caminar y pararse a cada paso.'],q:[]},
  {v:'5.68.0',a:['Modo sandbox: las escuadras se pueden colocar en cualquier parte del mapa, también lejos de tu base o junto al enemigo. Si haces clic sobre una casa o el agua, aparecen en el lugar libre más cercano. Con Mayús + clic colocas varias seguidas.'],q:[]},
  {v:'5.67.0',a:['Combate dentro de las casas entrenado: menos pausa en las puertas, granada antes de entrar y defensores que salen antes a despejar.','La granada aturde a los enemigos de la habitación donde explota.','Arreglado: a veces el primero de la fila se quedaba clavado en el marco de una puerta y nadie más podía entrar.'],q:[]},
  {v:'5.66.0',a:['Entrenamiento automático: después de cada partida las tropas siguen entrenando solas mientras estás en el menú o en la pantalla final. Simulan combates en segundo plano, muchos parecidos a los que acabas de vivir, y mejoran la puntería, las reacciones, las ventanas y el combate dentro de casas.','Un cambio solo se usa si gana a lo anterior en combates nuevos. Lo aprendido queda guardado en tu equipo y vale para los dos bandos.','Durante una partida no se entrena, para no quitarle velocidad al juego. Se puede apagar en el menú principal.'],q:[]},
