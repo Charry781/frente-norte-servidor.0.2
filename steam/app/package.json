@@ -1,0 +1,10 @@
+{
+  "name": "frente-norte",
+  "productName": "Frente Norte",
+  "version": "1.0.0",
+  "description": "Frente Norte - estrategia táctica en tiempo real",
+  "main": "main.js",
+  "author": "Frente Norte",
+  "license": "UNLICENSED",
+  "dependencies": { "koffi": "3.5.1" }
+}
