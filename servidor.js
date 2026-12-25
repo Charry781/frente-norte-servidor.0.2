@@ -99,9 +99,9 @@ server.on('upgrade', (req, sock) => {
       const want = msg.role === 'guest' ? 'guest' : 'host';
       if (want === 'host') {
         if (slots.host && slots.host !== sock) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'taken', error: 'Ya existe una partida con ese código.' })); slots = null; return; }
-        slots.max = msg.max === 4 ? 4 : 2; slots.g = {}; slots.started = 0;
+        slots.max = msg.max === 4 ? 4 : 2; slots.g = {}; slots.started = 0; slots.co = msg.co === 1; // cooperativo: se puede entrar con la partida empezada
         role = 'host'; slots.host = sock;
-        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el anfitrión (${slots.max === 4 ? '2 contra 2' : '1 contra 1'})`);
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el anfitrión (${slots.co ? 'cooperativo' : slots.max === 4 ? '2 contra 2' : '1 contra 1'})`);
         wsSend(sock, JSON.stringify({ t: 'srv', ok: 'host', max: slots.max }));
         if (slots.max === 2 && slots.guest) { wsSend(slots.host, JSON.stringify({ t: 'srv', start: 1 })); wsSend(slots.guest, JSON.stringify({ t: 'srv', start: 1 })); }
         return;
@@ -109,7 +109,7 @@ server.on('upgrade', (req, sock) => {
       if (!slots.host && msg.room) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'nohost', error: 'No existe una partida con ese código.' })); if (!slots.host && !slots.guest) rooms.delete(rname); slots = null; return; }
       if (slots.max === 4) {
         let id = 0; for (let i = 1; i <= 3; i++) if (!slots.g[i]) { id = i; break; }
-        if (!id || slots.started) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: slots.started ? 'Esa partida 2 contra 2 ya empezó.' : 'Esa sala ya tiene 4 jugadores.' })); slots = null; return; }
+        if (!id || slots.started && !slots.co) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: slots.started && !slots.co ? 'Esa partida 2 contra 2 ya empezó.' : 'Esa sala ya tiene 4 jugadores.' })); slots = null; return; }
         role = 'guest'; gid = id; slots.g[id] = sock;
         console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: entró el jugador ${id}`);
         wsSend(sock, JSON.stringify({ t: 'srv', ok: 'guest', id, max: 4 }));
