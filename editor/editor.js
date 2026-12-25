@@ -134,7 +134,7 @@ function espejo(){const c=W0/2,iz=v=>v<c-5;const P=l=>{const o=[];for(const q of
  const vs=[];for(const v of M.vil){if(iz(v.x)){vs.push(v);if(vs.length<12)vs.push({...v,x:W0-v.x,n:/ Este$/.test(v.n)?v.n+' 2':(v.n.replace(/ Oeste$/,'')+' Este').slice(0,28)})}else if(v.x<=c+5)vs.push(v)}M.vil=vs.slice(0,12);
  const os=[];for(const o of M.obj){if(iz(o.x)){os.push(o,{...o,x:W0-o.x,a:+(-(o.a||0)).toFixed(3)})}else if(o.x<=c+5)os.push(o)}M.obj=os.slice(0,400);
  // una línea que cruza el centro se corta ahí y se une con su reflejo
- for(const k of LN){const o=[];for(const l of M[k]){let T=[],c0=0;const cierra=c1=>{if(T.length>1||T.length&&(c0||c1)){const R=T.map(q=>[W0-q[0],q[1]]).reverse(),J=p=>({...l,p:p.slice(0,80)});if(c0&&c1){o.push(J(T),J(R))}else if(c1)o.push(J([...T,...R.slice(1)]));else if(c0)o.push(J([...R,...T.slice(1)]));else o.push(J(T),J(R))}T=[];c0=0};
+ for(const k of LN){const o=[];for(const l of M[k]){let T=[],c0=0;const cierra=c1=>{if(T.length>1||T.length&&(c0||c1)){const R=T.map(q=>[W0-q[0],q[1]]).reverse(),J=p=>({...l,p:p.slice(0,80)});if(c0&&c1){if(k!='rios')o.push(J(T),J(R))}else if(c1)o.push(J([...T,...R.slice(1)]));else if(c0)o.push(J([...R,...T.slice(1)]));else o.push(J(T),J(R))}T=[];c0=0};
    l.p.forEach((q,i)=>{const a=l.p[i-1];if(a&&(a[0]<c)!=(q[0]<c)){const t=(c-a[0])/(q[0]-a[0]),m=[c,Math.round(a[1]+(q[1]-a[1])*t)];if(q[0]<c){T=[m];c0=1}else{T.push(m);cierra(1)}}if(q[0]<c)T.push(q)});cierra(0);if(l.p.every(q=>Math.abs(q[0]-c)<=60))o.push(l)}M[k]=o.slice(0,k=='rios'?12:60)}
  if(M.base)M.base.x=c}
 // ---- mapas nuevos ----
