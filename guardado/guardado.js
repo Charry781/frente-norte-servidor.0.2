@@ -12,7 +12,8 @@ var GDP=()=>[...HQ.map((o,i)=>['HQ',i,o]),...DEP.map((o,i)=>['DEP',i,o])];
 var GDN=new Set(['_fa','_nt','_ox','_oy','_cry','_vc','_sn','_mz','_s','_r','_tgC','_tgN','_m4']); // propias de esta sesión (reloj real, cachés)
 var gdGet=n=>new Function('return '+n)(),gdSet=(n,v)=>new Function('v',n+'=v')(v);
 var gdTry=n=>{try{return gdGet(n)}catch(e){return undefined}};
-function gdAnclas(){const M=new Map(),R_=GDA();const w=(o,p,d)=>{if(!o||typeof o!='object'||M.has(o)||ArrayBuffer.isView(o)||o instanceof Map||o instanceof Set)return;M.set(o,p);if(d>0)for(const k in o)w(o[k],p.concat(k),d-1)};
+function gdAnclas(){const M=gdAnclas.m||new Map(),R_=GDA();if(gdAnclas.m)delete R_.MAPD;gdAnclas.m=M; // el mapa es fijo: se recorre una sola vez
+ const w=(o,p,d)=>{if(!o||typeof o!='object'||M.has(o)&&p[0]!='HSL'||ArrayBuffer.isView(o)||o instanceof Map||o instanceof Set)return;M.set(o,p);if(d>0)for(const k in o)w(o[k],p.concat(k),d-1)};
  for(const n in R_)w(R_[n],[n],n=='HSL'?4:2);return M}
 // huella del mapa: una partida o repetición solo sirve si el terreno y las casas son los mismos
 function gdMapa(){if(gdMapa.v)return gdMapa.v;let h=2166136261;for(let i=0;i<TG.length;i++)h=Math.imul(h^TG[i],16777619);for(const H_ of HSL)h=Math.imul(h^Math.round(H_.h.x*8+H_.h.y*8192),16777619);return gdMapa.v=(h>>>0).toString(36)+'-'+HSL.length}
@@ -32,7 +33,7 @@ function gdSacar(){const A=gdAnclas(),ID=new Map(),N=[],Q=[],raros=[],base=new U
  while(Q.length){const donde=Q.pop(),i=Q.pop(),x=Q.pop();let e;
   if(Array.isArray(x))e=['a',x.map(q=>v(q,donde+'[]'))];else if(x instanceof Map)e=['m',[...x].map(q=>[v(q[0],donde),v(q[1],donde+'{}')])];else if(x instanceof Set)e=['s',[...x].map(q=>v(q,donde))];
   else if(ArrayBuffer.isView(x))e=gdNum(x);
-  else{const u=x instanceof UNI,o={};for(const k in x){if(GDN.has(k)&&u||k=='_m4')continue;const q=x[k];if(q===undefined&&!(u&&base[k]!==undefined))continue;o[k]=v(q,donde+'.'+k)}e=[u?'U':'o',o]}N[i]=e}
+  else{const u=x instanceof UNI,o={};for(const k in x){if(GDN.has(k)&&u||k=='_m4'||k=='_rg'||k=='rg'&&donde.startsWith('BODY'))continue;const q=x[k];if(q===undefined&&!(u&&base[k]!==undefined))continue;o[k]=v(q,donde+'.'+k)}e=[u?'U':'o',o]}N[i]=e}
  return{R:R_,P,C,N,W:WEAR,raros}}
 function gdMeter(S){const L=S.N,O=new Array(L.length),T={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,Uint8ClampedArray};
  // se deshacen los sellos de estructuras de la batalla recién creada antes de poner los de la guardada
@@ -68,17 +69,20 @@ var gdModo=()=>TUT?'Tutorial':CMP?`Campaña · ${CMP.op.n}`:SBX?'Sandbox':NETM?'
 var GDT=0,GDO=0,GDW=[]; // GDW: esperan la próxima imagen ya dibujada
 function gdFoto(w){return new Promise(ok=>{const t=setTimeout(()=>ok(''),600);GDW.push(()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*cv.height/cv.width);gdPinta(c);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok('')}})})}
 function gdPinta(c){const x=c.getContext('2d');x.imageSmoothingQuality='high';if(GLON&&GLC.width)x.drawImage(GLC,0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height)}
-async function gdGuarda(auto){if(!gdPuede()||GDO)return false;GDO=1;try{const S=gdSacar(),raros=S.raros;delete S.raros;const txt=JSON.stringify(S),id=(auto?'auto':'p')+Date.now(),m={id,auto:auto?1:0,f:Date.now(),v:GAMEVER,map:gdMapa(),n:'',modo:gdModo(),gt:GT,tr:U.filter(u=>u.s==ME).length,en:STATS.lost[1-ME],cmp:CMP?JSON.stringify(CMSV):null};
+async function gdGuarda(auto){if(!gdPuede()||GDO)return false;GDO=1;try{const S=gdSacar(),raros=S.raros;delete S.raros;const txt=JSON.stringify(S),id=(auto?'auto':'p')+Date.now(),m={id,auto:auto?1:0,f:Date.now(),v:GAMEVER,map:gdMapa(),mdef:gdDef(),n:'',modo:gdModo(),gt:GT,tr:U.filter(u=>u.s==ME).length,en:STATS.lost[1-ME],cmp:CMP?JSON.stringify(CMSV):null};
   if(raros.length)console.warn('guardado: sin copiar',[...new Set(raros)].join(', '));m.img=await gdFoto(320);const z=await gdZip(txt);m.b=z.length;
   await gdTx(['partidas','partidaD'],'readwrite',t=>{t.objectStore('partidaD').put(z,id);t.objectStore('partidas').put(m,id)});GDT=GT;
   if(auto)for(const o of(await gdLista('partidas')).filter(o=>o.auto).slice(3))await gdBorraP(o.id);return true}finally{GDO=0}}
 var gdError=e=>/quota|espacio/i.test(e&&(e.name+' '+e.message)||'')?'No queda espacio para guardar. Borra partidas o repeticiones viejas.':'No se pudo guardar: este navegador no deja guardar datos.';
 // ---------- cargar: siempre con la página recién abierta, para no arrastrar nada de la batalla anterior
-var gdSirve=m=>m.map!==gdMapa()?'El mapa cambió con una actualización y ya no se puede abrir.':'';
-async function gdCarga(id){if(started){try{sessionStorage.setItem('fnAbre',JSON.stringify({p:id}))}catch(e){}backToMenu();return}
- const m=await gdLee('partidas',id),z=await gdLee('partidaD',id);if(!m||!z)throw new Error('Esa partida ya no está guardada.');const no=gdSirve(m);if(no)throw new Error(no);
+// mapa con el que se jugó: el id de uno del juego o la definición completa si es del editor
+var gdDef=()=>Object.hasOwn(MAPAS,MDEF.id)&&MAPAS[MDEF.id]===MDEF?MDEF.id:JSON.stringify(MDEF),gdOtro=m=>(m.mdef||'norte')!==gdDef();
+var gdRe=(m,o)=>{try{sessionStorage.setItem('fnMapa',m.mdef||'norte');sessionStorage.setItem('fnAbre',JSON.stringify(Object.assign(o,{re:1})))}catch(e){}location.reload();return new Promise(()=>{})};
+var gdSirve=m=>!gdOtro(m)&&m.map!==gdMapa()?'El mapa cambió con una actualización y ya no se puede abrir.':'';
+async function gdCarga(id,re){if(started){try{sessionStorage.setItem('fnAbre',JSON.stringify({p:id}))}catch(e){}backToMenu();return}
+ const m=await gdLee('partidas',id),z=await gdLee('partidaD',id);if(!m||!z)throw new Error('Esa partida ya no está guardada.');if(gdOtro(m)){if(!re)return gdRe(m,{p:id});if(m.map!==gdMapa())throw new Error('No se pudo abrir el mapa de esta partida.')}const no=gdSirve(m);if(no)throw new Error(no);
  if(m.cmp){cmLoad();if(JSON.stringify(CMSV)!==m.cmp)throw new Error('Tu campaña avanzó después de guardar esta batalla. Para no perder ese avance, ya no se puede abrir.')}
- const S=JSON.parse(await gdUnz(z)),on=WX.on;gdAbre(S);WX.on=on;paused=1;$('p').textContent='Reanudar';GDT=GT;flash2('▶ Partida cargada y en pausa. Pulsa Espacio para seguir.')}
+ const S=JSON.parse(await gdUnz(z)),on=WX.on;gdAbre(S);WX.on=on;paused=1;$('p').textContent='Reanudar';GDT=GT;flash2('▶ Partida cargada y en pausa.'+(document.body.classList.contains('tch')?'':' Pulsa Espacio para seguir.'))}
 var gdLetrero=t=>{const e=document.querySelector('#mload .bTit');if(e)e.textContent=t.toUpperCase()};
 function gdAbre(S){ARN=0;CMPN=null;SBXN=S.R.SBX?1:0;DIF=S.R.DIF??DIF;U.length=0;startGame('ai');gdLetrero('Abriendo la partida');gdMeter(S);sbUi();clampCam()}
 
@@ -86,7 +90,7 @@ function gdAbre(S){ARN=0;CMPN=null;SBXN=S.R.SBX?1:0;DIF=S.R.DIF??DIF;U.length=0;
 // que empiezan con un estado completo (así se puede saltar a cualquier momento). Se ven con el dibujo del invitado, sin simular nada.
 var REP=null,GRA=null,GRCO=Promise.resolve(),GRON=(()=>{try{return localStorage.getItem('fnRep')!=='0'}catch(e){return true}})();
 var GRP=.25,GRC=20,GRMAX=10,GRMB=200e6,GRMIN=30;
-function grAbre(){GRA={id:'r'+Date.now(),t:0,ul:-1,clk:CLK,ch:[],t0:0,L:[],K:null,U:null,F:[],nl:NLOGV,b:0,img:'',net:null,f:Date.now(),n:0,modo:gdModo(),me:ME};gdLista('reps').then(async L=>{let b=0,n=0;for(const m of L){if(m.id===(GRA&&GRA.id))continue;if(m.dur<GRMIN){await gdBorraR(m.id);continue}if(m.keep)continue;b+=m.b;if(++n>=GRMAX||b>GRMB)await gdBorraR(m.id)}}).catch(()=>{})}
+function grAbre(){GRA={id:'r'+Date.now(),t:0,ul:-1,clk:CLK,ch:[],t0:0,L:[],K:null,U:null,F:[],nl:NLOGV,b:0,img:'',net:null,f:Date.now(),n:0,modo:gdModo(),mdef:gdDef(),me:ME};gdLista('reps').then(async L=>{let b=0,n=0;for(const m of L){if(m.id===(GRA&&GRA.id))continue;if(m.dur<GRMIN){await gdBorraR(m.id);continue}if(m.keep)continue;b+=m.b;if(++n>=GRMAX||b>GRMB)await gdBorraR(m.id)}}).catch(()=>{})}
 function grTick(){try{grTick_()}catch(e){console.warn('repetición',e);if(GRA)GRA.fin='x'}}
 function grTick_(){if(REP||!started||TUT||self.FNW)return;if(!GRA){if(!GRON||over||WIN!=null&&!over)return;grAbre()}if(GRA.fin)return;const G=GRA,d=CLK-G.clk;G.clk=CLK;if(d>0&&d<2)G.t+=d;
  for(const f of F)if(!f._r){f._r=1;G.F.push([+G.t.toFixed(2),r1(f.x0),r1(f.y0),r1(f.x1),r1(f.y1),f.s,f.kind,+f.age.toFixed(2),+f.dur.toFixed(3),f.wk||0])}
@@ -100,15 +104,15 @@ function grDelta(G,S,full){if(full){G.K={};G.U=new Map()}const k_={},L=[],nm=new
   if(pv){for(const k in pv)if(!(k in cur)){d=d||{id:o.id};(d._r||(d._r=[])).push(k)}L.push(d||o.id)}else L.push(Object.assign({_n:1},o));nm.set(o.id,cur)}G.U=nm;return{K:k_,U:L}}
 function grMezcla(P,r){const K=Object.assign({},P&&P.K,r.K),U_=new Map(),L=[];for(const e of r.U){let o;if(typeof e=='number')o=P&&P.U.get(e);else if(e._n){o=Object.assign({},e);delete o._n}else{const b=P&&P.U.get(e.id);if(b){o=Object.assign({},b,e);if(e._r)for(const k of e._r)delete o[k];delete o._r}}if(o){U_.set(o.id,o);L.push(o)}}return{K,U:U_,L,t:r.t,r}}
 function grTrozo(){const G=GRA,L=G.L,n=G.ch.length;if(!L.length)return GRCO;G.L=[];G.ch.push(L[0].t);if(!G.img&&(L.some(r=>r.F&&r.F.length>8)||G.fin||n==8))gdFoto(320).then(i=>{G.img=G.img||i});
- return GRCO=GRCO.then(async()=>{const z=await gdZip(JSON.stringify(L));G.b+=z.length;const m={id:G.id,f:G.f,v:GAMEVER,map:gdMapa(),modo:G.modo,dur:L[L.length-1].t,ch:G.ch.slice(0,n+1),b:G.b,me:G.me,img:G.img,fin:G.fin||'',keep:0};await gdTx(['reps','repD'],'readwrite',t=>{t.objectStore('repD').put(z,G.id+':'+String(n).padStart(4,'0'));t.objectStore('reps').put(m,G.id)})}).catch(e=>{if(!G.err){G.err=1;console.warn('repetición',e);G.fin=G.fin||'x';flash2('⚠ La repetición dejó de grabarse: '+gdError(e))}})}
+ return GRCO=GRCO.then(async()=>{const z=await gdZip(JSON.stringify(L));G.b+=z.length;const m={id:G.id,f:G.f,v:GAMEVER,map:gdMapa(),mdef:G.mdef,modo:G.modo,dur:L[L.length-1].t,ch:G.ch.slice(0,n+1),b:G.b,me:G.me,img:G.img,fin:G.fin||'',keep:0};await gdTx(['reps','repD'],'readwrite',t=>{t.objectStore('repD').put(z,G.id+':'+String(n).padStart(4,'0'));t.objectStore('reps').put(m,G.id)})}).catch(e=>{if(!G.err){G.err=1;console.warn('repetición',e);G.fin=G.fin||'x';flash2('⚠ La repetición dejó de grabarse: '+gdError(e))}})}
 function grFin(){if(!GRA||GRA.fin)return GRCO;GRA.fin=over?(WIN===ME?'Victoria':'Derrota'):'Sin terminar';return grTrozo()}
 {const f0=guestApply;guestApply=function(S){f0(S);if(GRA&&!REP)GRA.net=S}}
 
 // ---------- ver una repetición
 var grLlave=(id,n)=>id+':'+String(n).padStart(4,'0');
 async function grLeeT(R_,n){if(n<0||n>=R_.m.ch.length)return null;let L=R_.C.get(n);if(L)return L;const z=await gdLee('repD',grLlave(R_.m.id,n));if(!z)throw new Error('Falta una parte de la repetición.');L=JSON.parse(await gdUnz(z));if(R_.C.size>4)for(const k of R_.C.keys())if(Math.abs(k-n)>2)R_.C.delete(k);R_.C.set(n,L);return L}
-async function grVer(id){if(started){try{sessionStorage.setItem('fnAbre',JSON.stringify({r:id}))}catch(e){}backToMenu();return}
- const m=await gdLee('reps',id);if(!m)throw new Error('Esa repetición ya no existe.');const no=gdSirve(m);if(no)throw new Error(no);const R_={m,C:new Map(),ci:0,i:0,A:null,B:null,t:0,v:1,all:1,seg:0,pausa:0,fin:0,F:[],esp:0,lm:null};await grLeeT(R_,0);
+async function grVer(id,re){if(started){try{sessionStorage.setItem('fnAbre',JSON.stringify({r:id}))}catch(e){}backToMenu();return}
+ const m=await gdLee('reps',id);if(!m)throw new Error('Esa repetición ya no existe.');if(gdOtro(m)){if(!re)return gdRe(m,{r:id});if(m.map!==gdMapa())throw new Error('No se pudo abrir el mapa de esta repetición.')}const no=gdSirve(m);if(no)throw new Error(no);const R_={m,C:new Map(),ci:0,i:0,A:null,B:null,t:0,v:1,all:1,seg:0,pausa:0,fin:0,F:[],esp:0,lm:null};await grLeeT(R_,0);
  REP=R_;NETM='guest';GSIDE=m.me||0;netSend=()=>{};U.length=0;document.body.classList.add('rep');startGame('guest');gdLetrero('Abriendo la repetición');repUI();await repIr(0)}
 function repPon(X){const S=Object.assign({},X.K,{t:'s',F:[],U:X.L});guestApply(S);WIN=null;over='';paused=REP.pausa;for(const u of U)u.nx=u.ny=null}
 // siguiente registro (puede estar en el trozo de al lado); undefined = todavía se está leyendo; null = no hay más
@@ -133,7 +137,7 @@ async function repIr(t){const R_=REP;if(!R_)return;const tk=R_.tk=(R_.tk||0)+1;t
  for(const w of WALLS)for(const c of w.ch)wlOff(c);WALLS=[];byId.clear();U.length=0;LASTU.clear();for(const Z of[REB,HMS,MIS,F,PT,DEC,RAG,GREN,PINGS,BLX,CFX,FPV,BODY,KILM])Z.length=0;CBTM.clear();for(const k in NLAST)delete NLAST[k];
  for(const b of L[0].bd||[])BODY.push({x:b[0],y:b[1],a:b[2],s:b[3],k:b[4],t:99,rb:b[5]});
  R_.A=X;R_.ci=n;R_.i=i;R_.t=Math.max(t,X.t);R_.fin=0;R_.F=[];repPon(X);repMira(R_);R_.F=R_.F.filter(f=>f[0]>R_.t);repMueve();if(R_.seg)repCam(0);else if(!R_.cam1){R_.cam1=1;R_.seg=1;repCam(0);R_.seg=0}R_.esp=0;repBar(1)}
-function repUI(){const m=REP.m,b=document.createElement('div');b.id='repB';b.innerHTML=`<div class="rL"><button id="rpP" title="Espacio"></button><span id="rpT"></span><input id="rpS" type="range" min="0" max="${Math.max(1,m.dur)}" step=".1" value="0" aria-label="Momento de la repetición"><span id="rpD">${fmtT(m.dur)}</span></div><div class="rL"><span class="rG" id="rpV"></span><button id="rpA" title="Ver a todos o solo lo que tus tropas veían"></button><button id="rpC" title="Mover la cámara tú o seguir la que usaste en la partida"></button><button id="rpG"></button><button id="rpH" title="Tecla H">Ocultar panel (H)</button><button id="rpX">Salir</button></div>`;document.body.appendChild(b);
+function repUI(){const m=REP.m,b=document.createElement('div');b.id='repB';b.innerHTML=`<div class="rL"><button id="rpP" title="Espacio"></button><span id="rpT"></span><input id="rpS" type="range" min="0" max="${Math.max(1,m.dur)}" step=".1" value="0" aria-label="Momento de la repetición"><span id="rpD">${fmtT(m.dur)}</span></div><div class="rL"><span class="rG" id="rpV"></span><button id="rpA" title="Ver a todos o solo lo que tus tropas veían"></button><button id="rpC" title="Mover la cámara tú o seguir la que usaste en la partida"></button><button id="rpG"></button><button id="rpH" title="Tecla H">${document.body.classList.contains('tch')?'Ocultar panel':'Ocultar panel (H)'}</button><button id="rpX">Salir</button></div>`;document.body.appendChild(b);
  $('rpP').onclick=repPausa;$('rpV').innerHTML=[.5,1,2,4,8].map(v=>`<button data-v="${v}">${v==.5?'½':v}×</button>`).join('');$('rpV').onclick=e=>{const v=+(e.target.dataset||{}).v;if(v){REP.v=v;repBar(1)}};
  $('rpA').onclick=()=>{REP.all=REP.all?0:1;for(const u of U)u._vc=undefined;repBar(1)};$('rpC').onclick=()=>{REP.seg=REP.seg?0:1;if(REP.seg)repCam(0);repBar(1)};$('rpG').onclick=()=>GV?gvFin():gvIni();$('rpH').onclick=()=>repOcul();$('rpX').onclick=()=>repSale();
  const s=$('rpS');s.oninput=()=>{REP.lm=+s.value;$('rpT').textContent=fmtT(REP.lm)};s.onchange=()=>{const t=+s.value;REP.lm=null;s.blur();repIr(t)};if(typeof MediaRecorder=='undefined'||!cv.captureStream)$('rpG').hidden=true;b.addEventListener('mousedown',e=>e.stopPropagation());repBar(1)}
@@ -158,7 +162,7 @@ function gdCuadro(){if(!GDW)return;if(GDW.length)for(const f of GDW.splice(0))f(
 // ---------- archivo de repetición para mandar a otra persona
 async function grSaca(m){const D_=[];for(let i=0;i<m.ch.length;i++)D_.push(gdB64.a(await gdLee('repD',grLlave(m.id,i))));gdBaja(new Blob([JSON.stringify({fn:'rep1',m,D:D_})],{type:'application/octet-stream'}),`repeticion-${new Date(m.f).toISOString().slice(0,10)}-${m.id.slice(-5)}.fnrep`)}
 async function grMete(file){let o;try{o=JSON.parse(await file.text())}catch(e){}const m=o&&o.fn==='rep1'&&o.m;if(!m||!Array.isArray(o.D)||!Array.isArray(m.ch)||o.D.length!==m.ch.length||!o.D.length)throw new Error('Ese archivo no es una repetición de Frente Norte.');
- const q={id:'r'+Date.now()+'x',f:+m.f||Date.now(),v:String(m.v).slice(0,12),map:String(m.map),modo:String(m.modo).slice(0,60),dur:+m.dur||0,ch:m.ch.map(Number),b:0,me:m.me?1:0,img:/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.img)?m.img:'',fin:String(m.fin||'').slice(0,20),keep:1,de:1};const no=gdSirve(q);if(no)throw new Error('Esa repetición es de otra versión del mapa y no se puede ver aquí.');
+ const q={id:'r'+Date.now()+'x',f:+m.f||Date.now(),v:String(m.v).slice(0,12),map:String(m.map),mdef:String(m.mdef||'norte').slice(0,400000),modo:String(m.modo).slice(0,60),dur:+m.dur||0,ch:m.ch.map(Number),b:0,me:m.me?1:0,img:/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.img)?m.img:'',fin:String(m.fin||'').slice(0,20),keep:1,de:1};const no=gdSirve(q);if(no)throw new Error('Esa repetición es de otra versión del mapa y no se puede ver aquí.');
  const D_=o.D.map(t=>gdB64.de(t));q.b=D_.reduce((a,d)=>a+d.length,0);await gdTx(['reps','repD'],'readwrite',t=>{D_.forEach((d,i)=>t.objectStore('repD').put(d,grLlave(q.id,i)));t.objectStore('reps').put(q,q.id)})}
 
 // ---------- ventana de partidas y repeticiones
@@ -192,5 +196,5 @@ function gdInicio(){const d=document.createElement('div');d.id='gdBox';d.hidden=
  // al salir de una batalla se guarda sola y se cierra la grabación antes de cambiar de página
  {const f0=backToMenu;let ya=0;backToMenu=function(){if(ya)return;ya=1;const E=[];if(!REP){if(started&&gdPuede()&&GT>20)E.push(gdGuarda(1).catch(()=>{}));if(GRA)E.push(Promise.resolve(grFin()).catch(()=>{}))}if(!E.length)return f0();Promise.race([Promise.all(E),new Promise(r=>setTimeout(r,2500))]).then(f0)}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&gdPuede()&&GT-GDT>45)gdGuarda(1).catch(()=>{})});
- let a=null;try{a=JSON.parse(sessionStorage.getItem('fnAbre')||'null');sessionStorage.removeItem('fnAbre')}catch(e){}if(a)(a.p?gdCarga(a.p):grVer(a.r)).catch(e=>{REP=null;gdMuestra(a.p?'p':'r');gdDi(e.message,1)})}
+ let a=null;try{a=JSON.parse(sessionStorage.getItem('fnAbre')||'null');sessionStorage.removeItem('fnAbre')}catch(e){}if(a)(a.p?gdCarga(a.p,a.re):grVer(a.r,a.re)).catch(e=>{REP=null;gdMuestra(a.p?'p':'r');gdDi(e.message,1)})}
 if(!self.FNW)try{gdInicio()}catch(e){console.warn('guardado',e)}
