@@ -8,6 +8,8 @@ const GAMEDIR = () => DIR;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const FILES = new Set(['index.html', 'peerjs.min.js']);
 const zlib = require('zlib');
+let CLA = null; // clasificación del desafío semanal (clasificacion.js)
+try { CLA = require('./clasificacion.js').crear(__dirname); } catch (e) { console.log('Sin clasificación:', e.message); }
 let BAT = null; // batallas calculadas por el servidor (batalla.js); null si están apagadas
 const rooms = new Map(); // sala -> { host, guest }
 const roomOf = n => { n = String(n || 'general').toLowerCase().replace(/[^a-z0-9ñ_-]/g, '').slice(0, 20) || 'general'; if (!rooms.has(n)) rooms.set(n, { host: null, guest: null, max: 2, g: {} }); return [n, rooms.get(n)]; };
@@ -19,6 +21,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest, batalla: BAT ? BAT.estado() : null }));
   }
+  if (url === '/clasificacion' && CLA) return CLA.atender(req, res);
   if (url === '/version') {
     return fs.readFile(path.join(GAMEDIR(), 'index.html'), 'utf8', (err, txt) => {
       const m = !err && /GAMEVER\s*=\s*'([\d.]+)'/.exec(txt || '');
