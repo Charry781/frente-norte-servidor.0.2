@@ -2,7 +2,7 @@
 //  1) juega una batalla, la guarda, sigue 40 s; en otro proceso la carga y sigue 40 s con el mismo azar: los soldados deben quedar idénticos
 //  2) avisa si durante la batalla cambió alguna variable que no está en GDV (se guarda) ni en GDX (dibujo o cálculo que se rehace solo)
 const fs=require('fs'),vm=require('vm'),path=require('path'),os=require('os'),{spawnSync}=require('child_process');
-const GDX=new Set(`sel started cv g dpr last over paused mode drag mouse keys ME NETM DIF nav cst TG RG RKG VCOST TRG WG MAPD HQ DEP HSL VIL HSGL HSGM HCELL HCELLL HPORT HPORTL B3HS B3HSL HOCC
+const GDX=new Set(`HITN DEB CRI MZS sel started cv g dpr last over paused mode drag mouse keys ME NETM DIF nav cst TG RG RKG VCOST TRG WG MAPD HQ DEP HSL VIL HSGL HSGM HCELL HCELLL HPORT HPORTL B3HS B3HSL HOCC
  VOT VON VOW_ VOH_ VOC VOL VOI VLIST VALL UGC UGU UGOK UBI SQM USTN USTP LODF HBG TGNM TGNF TGL TNX PBD pb VPB VUFN PV PS sv sg cl sp_ sver AHF AHI SPP CVW OPN SHG SOB SOBT NAVD NAVDT NAVDV NAVV VBK VBK0 TJ TJB THR TMARK tStamp
  WEAR WEARD WEARV BASEV BG BGMC BPYR BGJ DMV DMK DMC TLAST TMADE TSC TCACHE GLX GLON ZCH ZLAST DMLAST CAMT CAMK FPST FPSN QL QUAL QLOCK QLS QST QSN QFT QFN QUP QDN RFT_ RFN_ RFU_ RSA RSC HUDZ MMR MMSQ
  PT SHK LASTU RAG KILM CBTM CFX CLKFX HFX SPOT SPOTN SPOTL SPOTC SND SB SBQ SBR RTXE RML RAL CRYT CRYQ NLAST ANIMT SUN WIND LIGHT NVF DNS NVL NVC_ NVT_ FVI FDI FGT FGS FGCV FGIM fT pKey VPOP VPK VPV ORDV HOVT ICR SILC LOWN SBK TSK TXC

@@ -93,7 +93,7 @@ var GRP=.25,GRC=20,GRMAX=10,GRMB=200e6,GRMIN=30;
 function grAbre(){GRA={id:'r'+Date.now(),t:0,ul:-1,clk:CLK,ch:[],t0:0,L:[],K:null,U:null,F:[],nl:NLOGV,b:0,img:'',net:null,f:Date.now(),n:0,modo:gdModo(),mdef:gdDef(),me:ME};gdLista('reps').then(async L=>{let b=0,n=0;for(const m of L){if(m.id===(GRA&&GRA.id))continue;if(m.dur<GRMIN){await gdBorraR(m.id);continue}if(m.keep)continue;b+=m.b;if(++n>=GRMAX||b>GRMB)await gdBorraR(m.id)}}).catch(()=>{})}
 function grTick(){try{grTick_()}catch(e){console.warn('repetición',e);if(GRA)GRA.fin='x'}}
 function grTick_(){if(REP||!started||TUT||self.FNW)return;if(!GRA){if(!GRON||over||WIN!=null&&!over)return;grAbre()}if(GRA.fin)return;const G=GRA,d=CLK-G.clk;G.clk=CLK;if(d>0&&d<2)G.t+=d;
- for(const f of F)if(!f._r){f._r=1;G.F.push([+G.t.toFixed(2),r1(f.x0),r1(f.y0),r1(f.x1),r1(f.y1),f.s,f.kind,+f.age.toFixed(2),+f.dur.toFixed(3),f.wk||0])}
+ for(const f of F)if(!f._r){f._r=1;G.F.push([+G.t.toFixed(2),r1(f.x0),r1(f.y0),r1(f.x1),r1(f.y1),f.s,f.kind,+f.age.toFixed(2),+f.dur.toFixed(3),f.wk||0,f.mz||0])}
  if(over){grFoto1(true);grFin();return}if(G.t-G.ul<GRP||d<=0&&G.ul>=0)return;if(NETM=='guest'&&!G.net)return;grFoto1()}
 function grFoto1(){const G=GRA,S=NETM=='guest'?Object.assign({},G.net):mkSnap(ME,null);if(!S||!S.U)return;G.net=null;for(const k of['t','F','TS','LQ','paused','WIN'])delete S[k];
  const full=!G.L.length,r=grDelta(G,S,full);r.t=+G.t.toFixed(2);G.ul=G.t;if(G.F.length){r.F=G.F;G.F=[]}const nn=Math.min(NLOGV-G.nl,NLOG.length,6);G.nl=NLOGV;if(nn>0)r.n=NLOG.slice(0,nn).reverse().map(e=>[e.t,e.ping||0]);
@@ -118,7 +118,7 @@ function repPon(X){const S=Object.assign({},X.K,{t:'s',F:[],U:X.L});guestApply(S
 // siguiente registro (puede estar en el trozo de al lado); undefined = todavía se está leyendo; null = no hay más
 function repSig(R_){const L=R_.C.get(R_.ci);if(!L)return undefined;if(R_.i+1<L.length)return[R_.ci,R_.i+1,L[R_.i+1]];if(R_.ci+1>=R_.m.ch.length)return null;const N=R_.C.get(R_.ci+1);if(!N){grLeeT(R_,R_.ci+1).catch(e=>{R_.err=e});return undefined}return[R_.ci+1,0,N[0]]}
 function repMira(R_){const n=repSig(R_);if(n===undefined){R_.B=undefined;return}R_.B=n?grMezcla(n[1]?R_.A:null,n[2]):null;R_.bn=n;if(n&&n[2].F)R_.F=n[2].F.slice()}
-var repTiro=(f,t)=>F.push({x0:f[1],y0:f[2],x1:f[3],y1:f[4],s:f[5],kind:f[6],age:f[7]+Math.max(0,t-f[0]),dur:f[8],wk:f[9]||null});
+var repTiro=(f,t)=>F.push({x0:f[1],y0:f[2],x1:f[3],y1:f[4],s:f[5],kind:f[6],age:f[7]+Math.max(0,t-f[0]),dur:f[8],wk:f[9]||null,mz:MZD[f[10]]?f[10]:null});
 function repTick(dt){const R_=REP;if(!R_||!R_.A)return;{const e=$('mload');if(R_.pausa||R_.esp||e&&!e.classList.contains('x')){repBar();return}}const d=dt*R_.v;if(R_.B===undefined)repMira(R_);
  if(R_.B===undefined){if(R_.err){flash2('⚠ '+R_.err.message);R_.pausa=paused=1;R_.err=null}repBar();return}
  let t=R_.t+d,ap=0,g=0;while(R_.B&&t>=R_.B.t&&g++<60){for(const f of R_.F)repTiro(f,t);R_.F=[];R_.A=R_.B;[R_.ci,R_.i]=R_.bn;ap=1;if(R_.A.r.n)for(const[x,p]of R_.A.r.n)flash2(x,p||undefined);repMira(R_);if(R_.B===undefined){t=R_.A.t;break}}
