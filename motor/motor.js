@@ -224,14 +224,15 @@ MN.sup=fn=>{if(!MN.on||g===MN.g)return fn();const u=g,t=u.getTransform();g=G3=MN
 const PTs=()=>{const z=cam.z,nt=1-LIGHT,far=Math.max(1,Math.sqrt(1.6/Math.max(.4,z)));let nl=0;for(const q of PT){if(!inV(q.x,q.y,(q.r||2)*3.5+4))continue;const e=q.l/q.L,I=1-e;
  switch(q.t){case'sm':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*2.2)*1.5,fa=Math.min(1,e*(q.L>1.5?6:3)),k=Math.pow(q.g,2.2)*.95;MN.par(0,q.x,q.y,2+q.r*.7+e*7,q.rot+e*.6,r,r,0,e,k,k*.985,k*.95,Math.min(1,q.al*fa*Math.pow(I,.8)*1.7));break}
  case'dst2':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*1.6)*1.5;MN.par(0,q.x,q.y,1+q.r*.4+e*2,q.rot||0,r,r,0,e*.8,.27,.2,.13,.72*Math.min(1,q.l/.35)*Math.pow(I,1.2));break}
- case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,.3,.23,.15,.6*I);break}
- case'mzs':{const c=Math.cos(q.a),s=Math.sin(q.a),L=q.len*.4*far*(1+e*.35),i=Math.pow(I,1.4);MN.par(1,q.x+c*L*.42,q.y+s*L*.42,3,q.a,L*.75,L*.2,2,0,12*i,6*i,2*i,1);MN.par(1,q.x+c*.2,q.y+s*.2,3,q.a,L*.4,L*.3,5,0,8*i,4.6*i,2*i,1);break}
+ case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();const c=[[.3,.23,.15],[.46,.44,.39],[.72,.8,.84]][q.c||0];MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,c[0],c[1],c[2],.6*I);break}
+ case'mzs':{const D=MZD[q.w]||MZD.fus,L=q.len*far*(1+e*.25),i=Math.pow(I,1.3),v=q.v||0;let n=0;for(const[a,l,w,b]of D.l)for(const sg of a?[-1,1]:[1]){const j=Math.sin(v*97+n*2.3),A=q.a+sg*a+j*.09,Z=L*l*(1+j*.16),c=Math.cos(A),s=Math.sin(A),k=i*b*Math.min(1,6/D.L)**.45;n++;MN.par(1,q.x+c*Z*.45,q.y+s*Z*.45,3,A+Math.PI,Z*.62,L*w*.62,2,0,6.4*k,2.35*k,.5*k,1)}
+  if(q.w!='sil'){const w=L*Math.max(.16,D.l[0][2]);MN.par(1,q.x+Math.cos(q.a)*w*.4,q.y+Math.sin(q.a)*w*.4,3,q.a,w*1.5,w*1.15,5,0,...[6,3.5,1.35].map(c=>c*i*Math.min(1,6/D.L)**.45),1)}break}
  case'flash':{const r=q.r*(1.2+e);MN.par(1,q.x,q.y,3,0,r*1.1,r*1.1,5,0,4.6*I,2.6*I,1.1*I,1);break}
  case'fire':{const r=q.r*(.75+e*.85);if(q.rot==null)q.rot=R(0,6.283);MN.par(1,q.x,q.y,2+e*3,q.rot,r,r,1,e,1,1,1,1);MN.par(1,q.x+Math.cos(q.rot)*r*.35,q.y+Math.sin(q.rot)*r*.35,3+e*4,q.rot+2,r*.75,r*.75,1,Math.min(1,e*1.15),1,1,1,1);break}
  case'ring':{const r=q.r*e/.88;MN.par(1,q.x,q.y,.5,0,r,r,3,0,.5*sunL()*I,.45*sunL()*I,.36*sunL()*I,.5);break}
  case'frag':{const v=Math.hypot(q.vx,q.vy)*.03;MN.par(1,q.x,q.y,2+Math.sin(e*3.14)*3,Math.atan2(q.vy,q.vx),v,.32,2,0,12*I,5*I,1.2*I,1);break}
- case'spk':MN.par(1,q.x,q.y,1,Math.atan2(q.vy||0,q.vx||1),.9,.2,2,0,9*I,6*I,2*I,1);break;
- case'deb':MN.par(0,q.x,q.y,.4+Math.sin(Math.min(1,e*1.1)*3.14)*7,q.l*9+q.x,q.r*.5,q.r*.32,4,0,.055,.042,.03,Math.min(1,I*4));break;
+ case'spk':MN.par(1,q.x,q.y,1+Math.sin(e*3.14)*2,Math.atan2(q.vy||0,q.vx||1),Math.min(1.7,.3+Math.hypot(q.vx||0,q.vy||0)*.016),.16,2,0,11*I,5.5*I,1.4*I,1);break;
+ case'deb':{const c=[[.055,.042,.03],[.27,.25,.22],[.7,.8,.86]][q.c||0];MN.par(0,q.x,q.y,.4+Math.sin(Math.min(1,e*1.1)*3.14)*Math.min(7,q.L*7),q.l*9+q.x,q.r*.5,q.r*.32,4,0,c[0],c[1],c[2],Math.min(1,I*4));break}
  case'bld':MN.par(0,q.x,q.y,.6+Math.sin(e*3.14)*1.5,q.x,q.r*.42,q.r*.42,4,0,.12,.008,.006,I*.9);break;
  case'lt':if(nl++<90){const b=(q.r>20?2.3:1.1)*I,r=q.r*(q.r>20?1.9:2.4);MN.luz(q.x,q.y,q.r>20?6:3.2,r,b*2.3,b*1.15,b*.42,q.r>20||nt>.5&&nl<12)}}}
  for(const k of SMK){if(k.dust){continue}if(!inV(k.x,k.y,k.r*2))continue;const T=k.T||32,age=T-k.t;if(age<(k.del||0))continue;const a=Math.min(1,k.t/9)*Math.min(1,(age-(k.del||0))/4);for(let i=0;i<9;i++){const an=i*2.4+k.x*.01,rr=k.r*(i?.3+.5*(i/9):0),x=k.x+Math.cos(an+k.t*.05)*rr,y=k.y+Math.sin(an+k.t*.05)*rr;MN.par(0,x,y,9+i*.6,an+k.t*.06*(i&1?1:-1),k.r*.78,k.r*.78,0,.3,.46,.47,.45,a*.52)}}};
