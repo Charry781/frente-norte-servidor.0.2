@@ -7312,7 +7312,7 @@ function TCT(t){if(!t||typeof t!='string'||!isT()||!/clic|ratón|mouse|cursor|Sh
  $('cmRs').onclick=()=>{if(!ask){ask=1;fill();return}ask=0;CMSV=cmNew();cmSave();fill()};
  addEventListener('keydown',e=>{if(e.key=='Escape'&&!B.hidden){B.hidden=true;e.stopPropagation()}},true);
  cmLoad();$('lobCmp').querySelector('small').textContent=CMSV.op>=CMO.length?'Completada':CMSV.bt?`Batalla ${CMSV.op+1} de ${CMO.length} · ${CMSV.r.length} soldados`:CMO.length+' batallas con soldados que ganan experiencia';
- let bk=0;try{bk=sessionStorage.getItem('fnCmp');sessionStorage.removeItem('fnCmp')}catch(e){}if(bk==1)show();else if(bk==2)msShow()})();
+ let bk=0;try{bk=sessionStorage.getItem('fnCmp');sessionStorage.removeItem('fnCmp')}catch(e){}if(bk==1)show();else if(bk==2)setTimeout(()=>msShow(),0)})();
 // ===== pantalla de misiones sueltas =====
 // miniatura de un mapa con sus ríos, bosques, caminos y pueblos, y los lugares de la misión
 function msMini(c,op){const m=MAPAS[op.mapa],w=c.width=600,h=c.height=360,x=c.getContext('2d'),k=w/W0,L=(P,W_,col)=>{x.strokeStyle=col;x.lineWidth=W_;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()};x.fillStyle='#4a5a36';x.fillRect(0,0,w,h);x.scale(k,k);x.lineCap=x.lineJoin='round';
