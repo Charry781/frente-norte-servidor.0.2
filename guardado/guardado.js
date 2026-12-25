@@ -4,7 +4,7 @@
 var GDV=('UID U F sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN CAN JTT JTM JTL LDTM LDM WX WXV WXH SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
  'CPT CPM CPN CPC CPA CPQ CPG CASH CFS CFN CMP CMSV FALL HACD HMS BDR BDF SMK GREN GRN_N SMKT PPT HMVL MSH SHL HSN LMID LAU LMT HTT TRT TRNN TZT TZNT TRN KITN WIRE FTT WCT NVB UPG UCD DRPS UPCT AISH LOOTT IQC AMST AMSN CAST BCOL CASN GTR BCN '+
  'POLV TWR ANT FORT SUPP FAC AAS HOSP MORT CSUP WALLS BLX DV FPV NET ATH PINGS ALT LOWSUP MNN MNSQ MNC MNT FXN DGT R2T CCN CCF MGO MBN HMGR HMC HMF HMT LDT LRT LD_ SQC SQCt CQN PIS TRA LTT LTV LTW LTB LTN LTC HACT SQT AMB ART RET FTM PSN RSN RSEN '+
- 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX FGA FGFULL AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT cam STC STT EWS DEC TRAN').split(' ');
+ 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX FGA FGFULL AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT cam STC STT EWS DEC TRAN FACX MINA MINQ MINT').split(' ');
 // objetos fijos del mapa y tablas: no se copian; se guarda la ruta para volver a apuntar al mismo objeto
 var GDA=()=>({HQ,DEP,VIL,HSL,MAPD,CMO,SLBC,K,WP,SQ,BASEP,WPMIN,REBW,PIST,NVP,HAW});
 // lo que cambia dentro de esos objetos fijos
@@ -84,7 +84,7 @@ async function gdCarga(id,re){if(started){try{sessionStorage.setItem('fnAbre',JS
  if(m.cmp){cmLoad();if(JSON.stringify(CMSV)!==m.cmp)throw new Error('Tu campaña avanzó después de guardar esta batalla. Para no perder ese avance, ya no se puede abrir.')}
  const S=JSON.parse(await gdUnz(z)),on=WX.on;gdAbre(S);WX.on=on;paused=1;$('p').textContent='Reanudar';GDT=GT;flash2('▶ Partida cargada y en pausa.'+(document.body.classList.contains('tch')?'':' Pulsa Espacio para seguir.'))}
 var gdLetrero=t=>{const e=document.querySelector('#mload .bTit');if(e)e.textContent=t.toUpperCase()};
-function gdAbre(S){ARN=0;CMPN=null;SBXN=S.R.SBX?1:0;DIF=S.R.DIF??DIF;U.length=0;startGame('ai');gdLetrero('Abriendo la partida');gdMeter(S);sbUi();clampCam()}
+function gdAbre(S){ARN=0;CMPN=null;SBXN=S.R.SBX?1:0;DIF=S.R.DIF??DIF;U.length=0;startGame('ai');gdLetrero('Abriendo la partida');gdMeter(S);sbUi();fcMenu();clampCam()}
 
 // ---------- repeticiones: se graba lo mismo que se envía a un invitado en línea, 4 veces por segundo y solo lo que cambió, en trozos de 20 s
 // que empiezan con un estado completo (así se puede saltar a cualquier momento). Se ven con el dibujo del invitado, sin simular nada.
@@ -134,7 +134,7 @@ function repCam(dt){const R_=REP;if(!R_.seg||!R_.A.r.c)return;const a=R_.A.r.c,b
 async function repIr(t){const R_=REP;if(!R_)return;const tk=R_.tk=(R_.tk||0)+1;t=Math.max(0,Math.min(R_.m.dur,t));R_.esp=1;let n=0;while(n+1<R_.m.ch.length&&R_.m.ch[n+1]<=t)n++;let L;try{L=await grLeeT(R_,n)}catch(e){R_.esp=0;flash2('⚠ '+e.message);return}if(REP!==R_||R_.tk!==tk)return;
  let X=grMezcla(null,L[0]),i=0;while(i+1<L.length&&L[i+1].t<=t)X=grMezcla(X,L[++i]);
  // se borra lo que quedó del momento anterior para que no aparezcan cuerpos ni explosiones falsas
- for(const w of WALLS)for(const c of w.ch)wlOff(c);WALLS=[];byId.clear();U.length=0;LASTU.clear();for(const Z of[REB,HMS,MIS,F,PT,DEC,RAG,GREN,PINGS,BLX,CFX,FPV,BODY,KILM])Z.length=0;CBTM.clear();for(const k in NLAST)delete NLAST[k];
+ for(const w of WALLS)for(const c of w.ch)wlOff(c);WALLS=[];byId.clear();U.length=0;LASTU.clear();MINA=[];for(const Z of[REB,HMS,MIS,F,PT,DEC,RAG,GREN,PINGS,BLX,CFX,FPV,BODY,KILM])Z.length=0;CBTM.clear();for(const k in NLAST)delete NLAST[k];
  for(const b of L[0].bd||[])BODY.push({x:b[0],y:b[1],a:b[2],s:b[3],k:b[4],t:99,rb:b[5]});
  R_.A=X;R_.ci=n;R_.i=i;R_.t=Math.max(t,X.t);R_.fin=0;R_.F=[];repPon(X);repMira(R_);R_.F=R_.F.filter(f=>f[0]>R_.t);repMueve();if(R_.seg)repCam(0);else if(!R_.cam1){R_.cam1=1;R_.seg=1;repCam(0);R_.seg=0}R_.esp=0;repBar(1)}
 function repUI(){const m=REP.m,b=document.createElement('div');b.id='repB';b.innerHTML=`<div class="rL"><button id="rpP" title="Espacio"></button><span id="rpT"></span><input id="rpS" type="range" min="0" max="${Math.max(1,m.dur)}" step=".1" value="0" aria-label="Momento de la repetición"><span id="rpD">${fmtT(m.dur)}</span></div><div class="rL"><span class="rG" id="rpV"></span><button id="rpA" title="Ver a todos o solo lo que tus tropas veían"></button><button id="rpC" title="Mover la cámara tú o seguir la que usaste en la partida"></button><button id="rpG"></button><button id="rpH" title="Tecla H">${document.body.classList.contains('tch')?'Ocultar panel':'Ocultar panel (H)'}</button><button id="rpX">Salir</button></div>`;document.body.appendChild(b);

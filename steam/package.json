@@ -1,0 +1,8 @@
+{
+  "name": "frente-norte-steam",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Arma la versión de Frente Norte para Steam",
+  "scripts": { "armar": "node armar.js" },
+  "devDependencies": { "@electron/packager": "20.3.1", "electron": "45.7.0" }
+}
