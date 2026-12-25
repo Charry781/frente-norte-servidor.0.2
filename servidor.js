@@ -8,6 +8,8 @@ const GAMEDIR = () => DIR;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const FILES = new Set(['index.html', 'peerjs.min.js']);
 const zlib = require('zlib');
+let CLA = null; // clasificación del desafío semanal (clasificacion.js)
+try { CLA = require('./clasificacion.js').crear(__dirname); } catch (e) { console.log('Sin clasificación:', e.message); }
 let BAT = null; // batallas calculadas por el servidor (batalla.js); null si están apagadas
 const rooms = new Map(); // sala -> { host, guest }
 const roomOf = n => { n = String(n || 'general').toLowerCase().replace(/[^a-z0-9ñ_-]/g, '').slice(0, 20) || 'general'; if (!rooms.has(n)) rooms.set(n, { host: null, guest: null, max: 2, g: {} }); return [n, rooms.get(n)]; };
@@ -19,6 +21,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify({ servidor: true, anfitrion: !!slots.host, invitado: slots.max === 4 ? Object.keys(slots.g).length >= 3 : !!slots.guest, batalla: BAT ? BAT.estado() : null }));
   }
+  if (url === '/clasificacion' && CLA) return CLA.atender(req, res);
   if (url === '/version') {
     return fs.readFile(path.join(GAMEDIR(), 'index.html'), 'utf8', (err, txt) => {
       const m = !err && /GAMEVER\s*=\s*'([\d.]+)'/.exec(txt || '');
@@ -99,9 +102,9 @@ server.on('upgrade', (req, sock) => {
       const want = msg.role === 'guest' ? 'guest' : 'host';
       if (want === 'host') {
         if (slots.host && slots.host !== sock) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'taken', error: 'Ya existe una partida con ese código.' })); slots = null; return; }
-        slots.max = msg.max === 4 ? 4 : 2; slots.g = {}; slots.started = 0;
+        slots.max = msg.max === 4 ? 4 : 2; slots.g = {}; slots.started = 0; slots.co = msg.co === 1; // cooperativo: se puede entrar con la partida empezada
         role = 'host'; slots.host = sock;
-        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el anfitrión (${slots.max === 4 ? '2 contra 2' : '1 contra 1'})`);
+        console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: se conectó el anfitrión (${slots.co ? 'cooperativo' : slots.max === 4 ? '2 contra 2' : '1 contra 1'})`);
         wsSend(sock, JSON.stringify({ t: 'srv', ok: 'host', max: slots.max }));
         if (slots.max === 2 && slots.guest) { wsSend(slots.host, JSON.stringify({ t: 'srv', start: 1 })); wsSend(slots.guest, JSON.stringify({ t: 'srv', start: 1 })); }
         return;
@@ -109,7 +112,7 @@ server.on('upgrade', (req, sock) => {
       if (!slots.host && msg.room) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'nohost', error: 'No existe una partida con ese código.' })); if (!slots.host && !slots.guest) rooms.delete(rname); slots = null; return; }
       if (slots.max === 4) {
         let id = 0; for (let i = 1; i <= 3; i++) if (!slots.g[i]) { id = i; break; }
-        if (!id || slots.started) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: slots.started ? 'Esa partida 2 contra 2 ya empezó.' : 'Esa sala ya tiene 4 jugadores.' })); slots = null; return; }
+        if (!id || slots.started && !slots.co) { wsSend(sock, JSON.stringify({ t: 'srv', code: 'full', error: slots.started && !slots.co ? 'Esa partida 2 contra 2 ya empezó.' : 'Esa sala ya tiene 4 jugadores.' })); slots = null; return; }
         role = 'guest'; gid = id; slots.g[id] = sock;
         console.log(`[${new Date().toLocaleTimeString()}] Sala ${rname}: entró el jugador ${id}`);
         wsSend(sock, JSON.stringify({ t: 'srv', ok: 'guest', id, max: 4 }));
