@@ -4209,22 +4209,29 @@ const RJN=24,RJQ=[RJD,RJD],RJX=new Float64Array(RJN);window.__rj=(s,q)=>{if(q&&q
 // parte del daño de la explosión que llega a d de distancia, metralla incluida
 const rjG=d=>d<RKL.sp?.78*(1-.5*d/RKL.sp):d<RKL.sp*2.3?.05*(1-(d-RKL.sp)/(RKL.sp*1.3)):0;
 // entradas: blanco, acierto y, para el punto de impacto y cuatro fallos típicos (a los lados y corto), lo que habría cerca de cada uno
-function rjIn(u,o,x){x.fill(0);const d=D(u,o)||1,V=o.k&&isV(o),ph=o.k?rkP(u,o,d):.6,ux=(o.x-u.x)/d,uy=(o.y-u.y)/d,l=V?(VDIM[o.k]||[6.5])[0]+2.5:4.5+d*.012,P=[];let cm=1e9;
- for(const[L,z]of[[1,0],[1.06,l],[1.06,-l],[.88,l],[.88,-l]]){const q=fly(o)?{x:o.x,y:o.y}:clipH(u.x,u.y,u.x+ux*d*L-uy*z,u.y+uy*d*L+ux*z);P.push(q);cm=Math.min(cm,Math.hypot(q.x-u.x,q.y-u.y))}
- let eh=0,em=0,fh=0,fm=0,n=0,mv=0,dh=30,dm=30,lt=9,low=0;const E=d+30;for(const e of uNear(u.x,u.y,E)){if(e.inside||e.k=='drn'||!(e.hp>0)||fly(e)||e===o)continue;const own=e.s===u.s;if(own&&e===u)continue;const r=V&&!own?1:inTr(e)?.25:e.hs!=null?.3:1;let q=Math.hypot(e.x-P[0].x,e.y-P[0].y),a=rjG(q)*r,b=0,m=q;for(let i=1;i<5;i++){const z=Math.hypot(e.x-P[i].x,e.y-P[i].y);b+=rjG(z)*r/4;if(z<m)m=z}
-  if(own){fh+=a;fm+=b;if(q<dh)dh=q;if(m<dm)dm=m;if(q<RKL.sp*2.3){n++;if(e.hp<50)low=1}if(e.mv&&q<17)mv++;const t=(e.x-u.x)*ux+(e.y-u.y)*uy;if(t>2&&t<d+14)lt=Math.min(lt,Math.abs((e.x-u.x)*uy-(e.y-u.y)*ux))}else{eh+=a;em+=b}}
+// 5.131.1: sin crear objetos y descartando de entrada a quien queda lejos de los cinco puntos (mismo resultado)
+const RJO=[[1,0],[1.06,1],[1.06,-1],[.88,1],[.88,-1]],RJP=[0,0,0,0,0],RJ2=(RKL.sp*2.3)**2;
+function rjIn(u,o,x){x.fill(0);const d=D(u,o)||1,V=o.k&&isV(o),ph=o.k?rkP(u,o,d):.6,ux=(o.x-u.x)/d,uy=(o.y-u.y)/d,l=V?(VDIM[o.k]||[6.5])[0]+2.5:4.5+d*.012,P=RJP,vu=fly(o);let cm=1e9,bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
+ for(let i=0;i<5;i++){const L=RJO[i][0],z=RJO[i][1]*l,q=P[i]=vu?(i?P[0]:{x:o.x,y:o.y}):clipH(u.x,u.y,u.x+ux*d*L-uy*z,u.y+uy*d*L+ux*z),c=Math.hypot(q.x-u.x,q.y-u.y);if(c<cm)cm=c;if(q.x<bx0)bx0=q.x;if(q.x>bx1)bx1=q.x;if(q.y<by0)by0=q.y;if(q.y>by1)by1=q.y}
+ let eh=0,em=0,fh=0,fm=0,n=0,mv=0,dh=30,dm=30,lt=9,low=0;const E=d+30,NB=uNear(u.x,u.y,E);for(let k=0;k<NB.length;k++){const e=NB[k],own=e.s===u.s,mg=own?30:RKL.sp*2.3,fr=e.x<bx0-mg||e.x>bx1+mg||e.y<by0-mg||e.y>by1+mg;if(fr&&!own)continue;
+  if(own&&!e.inside&&e.k!='drn'&&e!==u&&e.hp>0&&e!==o){const t=(e.x-u.x)*ux+(e.y-u.y)*uy;if(t>2&&t<d+14){const z=Math.abs((e.x-u.x)*uy-(e.y-u.y)*ux);if(z<lt&&!fly(e))lt=z}}
+  if(fr||e.inside||e.k=='drn'||!(e.hp>0)||e===o||e===u)continue;let q2=(e.x-P[0].x)**2+(e.y-P[0].y)**2,m2=q2;for(let i=1;i<5;i++){const z=(e.x-P[i].x)**2+(e.y-P[i].y)**2;if(z<m2)m2=z}if(!own&&m2>=RJ2||fly(e))continue;
+  const q=Math.sqrt(q2),m=Math.sqrt(m2);let a=0,b=0;if(m2<RJ2){const r=V&&!own?1:inTr(e)?.25:e.hs!=null?.3:1;a=rjG(q)*r;for(let i=1;i<5;i++)b+=rjG(Math.hypot(e.x-P[i].x,e.y-P[i].y))*r/4}
+  if(own){fh+=a;fm+=b;if(q<dh)dh=q;if(m<dm)dm=m;if(q<RKL.sp*2.3){n++;if(e.hp<50)low=1}if(e.mv&&q<17)mv++}else{eh+=a;em+=b}}
  let sm=0;for(let i=1;i<5;i++)sm+=rjG(Math.hypot(P[i].x-u.x,P[i].y-u.y))/4;let i=0;
  x[i++]=d/170;x[i++]=ph;x[i++]=V?1:0;x[i++]=o.k=='ifv'?1:0;x[i++]=o.k&&K[o.k]?o.hp/K[o.k].hp:1;x[i++]=o.mv?1:0;x[i++]=o.k&&!V&&inCov(o)?1:0;x[i++]=o.k&&!V&&inTr(o)?1:0;x[i++]=o.hs!=null?1:0;
  x[i++]=eh;x[i++]=em;x[i++]=fh;x[i++]=fm;x[i++]=rjG(Math.hypot(P[0].x-u.x,P[0].y-u.y));x[i++]=sm;x[i++]=dh/20;x[i++]=dm/20;x[i++]=Math.min(4,n)/3;x[i++]=Math.min(4,mv)/3;x[i++]=Math.hypot(P[0].x-o.x,P[0].y-o.y)>3?1:0;x[i++]=Math.min(30,cm)/20;x[i++]=lt/6;x[i++]=low;x[i++]=u.mv?1:0;return x}
 // daño esperado al enemigo y a los propios
 function rjNet(W,x){let a=x;const L=W.w.length;for(let l=0;l<L;l++){const w=W.w[l],b=W.b[l],n=b.length,m=a.length,o=W.t[l];let k=0;for(let j=0;j<n;j++){let s=b[j];for(let i=0;i<m;i++)s+=w[k++]*a[i];o[j]=l<L-1?(s>0?s:.05*s):s}a=o}return a}
-function rkOK(u,o){const q=RJQ[u.s];if(!q)return true;const id=o.id||0;if(CLK-u._rjT<.25&&u._rjI===id)return u._rjV;const x=rjIn(u,o,RJX);let v;
- const lej=x[15]*20>q.r&&x[16]*20>q.r*.6&&x[20]*20>q.r&&!rbEn(u,o.x,o.y).some(e=>e[0].s===u.s);
- if(!lej)v=false;else if(!q.net)v=true;else{const r=rjNet(q.net,x),f=Math.max(0,r[1]);v=o.k&&K[o.k]?r[0]-q.l*f>q.m:f<.06}
- u._rjT=CLK;u._rjI=id;u._rjV=v;if(!v)u._rjN=CLK;return v}
+// RJC recuerda la respuesta de las últimas parejas (tirador, blanco) un cuarto de segundo: quien compara varios blancos no la recalcula cada vez. nm=1: posición supuesta, sin memoria
+const RJC=new Float64Array(4096*4);
+function rkOK(u,o,nm){const q=RJQ[u.s];if(!q)return true;const id=o.id||0,k=nm||!id?-1:((u.id*61+id*7)&4095)*4;if(k<0){if(!nm&&CLK-u._rjT<.25&&u._rjI===id)return u._rjV}else if(RJC[k]===u.id&&RJC[k+1]===id&&CLK-RJC[k+2]<.25&&CLK>=RJC[k+2]){const v=RJC[k+3]>0;u._rjI=id;u._rjV=v;if(!v)u._rjN=CLK;return v}
+ let v;if(rbEn(u,o.x,o.y).some(e=>e[0].s===u.s))v=false;else{const x=rjIn(u,o,RJX);
+ if(!(x[15]*20>q.r&&x[16]*20>q.r*.6&&x[20]*20>q.r))v=false;else if(!q.net)v=true;else{const r=rjNet(q.net,x),f=Math.max(0,r[1]);v=o.k&&K[o.k]?r[0]-q.l*f>q.m:f<.06}}
+ if(k>=0){RJC[k]=u.id;RJC[k+1]=id;RJC[k+2]=CLK;RJC[k+3]=v?1:0}u._rjT=CLK;u._rjI=id;u._rjV=v;if(!v)u._rjN=CLK;return v}
 // si no puede disparar sin peligro, busca cerca otro ángulo desde el que sí
 function rkSitio(u,gd){if(!RJQ[u.s]||CLK-u._rjN>.8||CLK-u._rjM<4||u.cov||inTr(u)||!(u.am>0)||u.pis)return false;const o=UBI.get(u._rjI);if(!o||o.s===u.s||o.inside||!(o.hp>0))return false;u._rjM=CLK;const x0=u.x,y0=u.y,a0=R(0,6.283);let b=null,bs=-1e9;
- for(let i=0;i<9;i++){const a=a0+i*2.4,r=6+i*1.4,q={x:x0+Math.cos(a)*r,y:y0+Math.sin(a)*r};if(!okPt(q)||!gd(q)||hsAt(q)||ter(q)==4||!clr(q.x,q.y,o.x,o.y))continue;u.x=q.x;u.y=q.y;u._rjT=-9;const v=rkOK(u,o);u.x=x0;u.y=y0;if(!v)continue;const z=(inCov(q)?1:0)-Math.min(3,thAt(u.s,q))*.4-r/30;if(z>bs){bs=z;b=q}}
+ for(let i=0;i<9;i++){const a=a0+i*2.4,r=6+i*1.4,q={x:x0+Math.cos(a)*r,y:y0+Math.sin(a)*r};if(!okPt(q)||!gd(q)||hsAt(q)||ter(q)==4||!clr(q.x,q.y,o.x,o.y))continue;u.x=q.x;u.y=q.y;const v=rkOK(u,o,1);u.x=x0;u.y=y0;if(!v)continue;const z=(inCov(q)?1:0)-Math.min(3,thAt(u.s,q))*.4-r/30;if(z>bs){bs=z;b=q}}
  u._rjT=-9;if(!b)return false;u.cov=b;u.icov=1;u.covT=4;u.prone=0;u.run=Math.max(u.run||0,1.2);return true}
 // fuego amigo: un compañero que se cruza en la trayectoria hace estallar el cohete
 function rkCruce(u,f){const dx=f.x1-f.x0,dy=f.y1-f.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let b=L;for(const o of uNear(f.x0,f.y0,L+4)){if(o===u||o.s!==u.s||o.inside||o.k=='drn'||fly(o)||o.hs!=null||inTr(o)||o.prone>0||!(o.hp>0))continue;const t=(o.x-f.x0)*ux+(o.y-f.y0)*uy;if(t<2||t>b)continue;if(Math.abs((o.x-f.x0)*uy-(o.y-f.y0)*ux)<(isV(o)?2.2:.7))b=t}
@@ -4654,13 +4661,14 @@ function abPr(t,p,Q){if(!abVe(t,p))return 3+(t.fx!=null&&!clr(t.fx,t.fy,p.x,p.y)
 function abSpot(u,E,T){const Q=ABQ[u.s],e=E[0],FR=mFriends(u,Q.rad),L=[],ok=p=>p.x>4&&p.y>4&&p.x<W-4&&p.y<H-4&&okPt(p)&&!hsAt(p)&&!(u.guard&&gOut(u.guard,p)>20),d0=D(u,e),dx=(u.x-e.x)/(d0||1),dy=(u.y-e.y)/(d0||1);
  const N=T.filter(t=>D(t,u)<Q.r+80).slice(0,3),val=p=>{let m=9;for(const t of N){if(Math.hypot(t.x-p.x,t.y-p.y)<20)return-9;m=Math.min(m,abPr(t,p,Q))}return m},
   I=foeNear(u.x,u.y,150).filter(o=>o.s!=u.s&&o.k&&o.k!='drn'&&!isV(o)&&!o.inside&&o.hp>0&&D(o,u)<150&&vis(u.s,o)).sort((a,b)=>D(a,u)-D(b,u)).slice(0,2),
-  put=(p,b,h)=>{const r=Math.hypot(p.x-u.x,p.y-u.y);if(r>Q.rad*1.15)return;L.push({x:p.x,y:p.y,h,b:b-r/Q.dk+Math.max(-1,Math.min(1,(Math.hypot(p.x-e.x,p.y-e.y)-d0)/50))*.6-mCrowd(FR,p)*.5-Math.min(2,thAt(u.s,p))*.3})};
+  base=p=>{const r=Math.hypot(p.x-u.x,p.y-u.y);return r>Q.rad*1.15?-1e9:-r/Q.dk+Math.max(-1,Math.min(1,(Math.hypot(p.x-e.x,p.y-e.y)-d0)/50))*.6-mCrowd(FR,p)*.5-Math.min(2,thAt(u.s,p))*.3},put=(p,b,h)=>{const z=base(p);if(z>-1e8)L.push({x:p.x,y:p.y,h,b:b+z})};
  // puntos alrededor, detrás de las casas y detrás de los árboles
  const P=[],a0=(u.id*2.39996)%6.283;for(let i=0;i<34;i++){const a=a0+i*2.39996,r=5+(Q.rad-5)*Math.sqrt((i+.5)/34);P.push({x:u.x+Math.cos(a)*r,y:u.y+Math.sin(a)*r})}
  const HS=HSL.filter(H=>Math.abs(H.h.x-u.x)<Q.rad+10&&Math.abs(H.h.y-u.y)<Q.rad+10);
  for(const H of HS){const a=Math.atan2(H.h.y-e.y,H.h.x-e.x);for(const f of[0,.7,-.7])P.push({x:H.h.x+Math.cos(a+f)*(14+(u.id%3)*2),y:H.h.y+Math.sin(a+f)*(14+(u.id%3)*2)})}
  let n=0;for(const t of treesNear(u.x,u.y,34)){if(++n>14)break;const l=Math.hypot(t.x-e.x,t.y-e.y)||1,k=trunkR(t)+1.3;P.push({x:t.x+(t.x-e.x)/l*k,y:t.y+(t.y-e.y)/l*k})}
- for(const p of P){if(!ok(p))continue;const v=val(p);if(v>0)put(p,v+(I.some(o=>clr(p.x,p.y,o.x,o.y))?Q.pel:0))}
+ // 5.131.1: se prueban de mejor a peor según lo barato (distancia, amigos, peligro) y se deja de mirar cuando ninguno puede superar al mejor: mismo escondite, muchas menos líneas de vista
+ {const C=[],tope=Math.max(3.5,Q.tr,Q.arb,Q.bos)+Q.pel;for(const p of P){const z=base(p);if(z+tope>Q.min)C.push([z,p])}C.sort((a,b)=>b[0]-a[0]);let mj=Q.min;for(const[z,p]of C){if(z+tope<=mj)break;if(!ok(p))continue;const v=val(p);if(!(v>0)||v+z+Q.pel<=mj)continue;const b=v+z+(I.some(o=>clr(p.x,p.y,o.x,o.y))?Q.pel:0);if(b>mj)mj=b;L.push({x:p.x,y:p.y,h:undefined,b})}}
  {const q=trFree(u,Q.rad,q=>val(q)>0);if(q&&!(u.guard&&gOut(u.guard,q)>20))put(q,Math.max(Q.tr,val(q)))}
  if(HTY.includes(u.k))for(const H of HS){if(hsFree(H)<1||hsEnemy(H,u.s)||u.guard&&!gIn(u.guard,H.h,10))continue;const d=hsDoor(H,u);if(N.some(t=>D(t,H.h)<34))continue;put(d,Q.casa-(abVe(e,d)?.5:0),H.i)}
  let b=null,bs=Q.min;for(const p of L)if(p.b>bs){bs=p.b;b=p}if(b)return b;
@@ -4696,10 +4704,14 @@ function abU(u,T){const Q=ABQ[u.s],A=u.abQ;
  if(D(q,u)<2.2&&q.h==null){u._abC=CLK+1;u.duck=Math.max(u.duck||0,1)}
  if(u.smk>0&&D(q,u)>14)throwSmoke(u,E[0]);abGo(u,q,E[0]);
  if(u.s===ME&&u.sq&&!(HSN.ab>CLK)){HSN.ab=CLK+25;note(ME,`⚠ Blindado enemigo: tus soldados salen de su zona de tiro y ${q.h!=null?'se meten en una casa':inTr(q)?'se meten en una trinchera':q.far?'se alejan':'se esconden'} ${zona(ME,u.x,u.y)}. Volverán a lo suyo cuando pase el peligro.`,{x:u.x,y:u.y,t:7,T:7,c:'atk',l:'BLINDADO'})}}
-function abTick(dt){if(Math.floor(CLK*5)===Math.floor((CLK-dt)*5))return;const T=[[],[]];
+// los blindados se buscan 5 veces por segundo y los soldados se reparten entre los pasos, para que no decidan todos en el mismo
+let ABT=null,ABF=0;
+function abTick(dt){if(!ABT||Math.floor(CLK*5)!==Math.floor((CLK-dt)*5))ABT=abVeo();const T=ABT;ABF=(ABF+1)%6;
+ for(const u of U){if((u.id+ABF)%6)continue;if(!(u.abH>0)&&!u.abQ&&(u.s!==0&&u.s!==1||!T[u.s].length)||(u._abN||0)>CLK)continue;u._abN=CLK+.4+(u.id%5)*.06;if(!abOn(u.s)){if(u.abQ)abEnd(u,0);u.abH=0;continue}abU(u,T[u.s])}}
+function abVeo(){const T=[[],[]];
  for(const v of VLIST){if(v.k!='ifv'||v.s!==0&&v.s!==1)continue;const s=1-v.s;if(!abOn(s))continue;const n=vis(s,v)||!!uScan(v.x,v.y,ABQ[s].oir,o=>o.s===s&&!isV(o)&&o.k!='drn'&&!o.inside&&o.hp>0&&D(o,v)<ABQ[s].oir);
   if(n){v.abT=CLK;v.abX=v.x;v.abY=v.y}else if(!(CLK-(v.abT??-99)<ABQ[s].mem))continue;const m=Math.hypot(v.tx-v.x,v.ty-v.y)>8&&n,a=v.ang||0;T[s].push({id:v.id,x:v.abX,y:v.abY,n,fx:m?v.x+Math.cos(a)*28:null,fy:m?v.y+Math.sin(a)*28:null})}
- for(const u of U){if(!(u.abH>0)&&!u.abQ&&(u.s!==0&&u.s!==1||!T[u.s].length)||(u._abN||0)>CLK)continue;u._abN=CLK+.4+(u.id%5)*.06;if(!abOn(u.s)){if(u.abQ)abEnd(u,0);u.abH=0;continue}abU(u,T[u.s])}}
+ return T}
 // en cada paso: corre al escondite; ya escondido se queda agachado y solo dispara a infantería que tenga a la vista
 function abStep(u,k,w,dt){const A=u.abQ;if(!A||!(u.abH>CLK)||u.hs!=null||u.inside||u.carry||u.rescue||HUM(u.s)&&(u.mOrd??-99)>A.t0)return false;
  u.cov=null;u.sup=null;u.fl=null;u.fm=null;u.prone=0;const dr=A.h!=null;
@@ -5436,7 +5448,7 @@ function spotTick(){if(!started||paused||over)return;if(CLK<SPOTC){SPOT.clear();
 
 function fxScan(){HITN=0;for(const f of F){if(f.age>=0&&!f._sn){f._sn=1;try{sndF(f)}catch(e){}}if(f.age>=0&&!f._mz){f._mz=1;cbtAdd(f);if((f.kind=='b'||f.kind=='rk')&&(f.x0!=f.x1||f.y0!=f.y1))shotFX(f)}
  if(f.age>=f.dur&&!f._im){f._im=1;if(f.kind=='b'){if(f._tr&&Math.random()<.16){const a=Math.atan2(f.y1-f.y0,f.x1-f.x0)+R(-.9,.9),v=R(60,150);pAdd({t:'reb',x:f.x1,y:f.y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,L:R(.18,.45),s:f.s})}{const L=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;if(L>.5)hitFX(f.x1,f.y1,(f.x1-f.x0)/L,(f.y1-f.y0)/L,(MZD[f.mz||MZK[f.wk]]||MZD.fus).k,f.st)}impS(f);if(!f.st){if(SBR&&Math.random()<.05&&sOK())sbPlay('ric',f.x1,f.y1,.32,420,.01)}}else if(f.kind=='gr'||f.kind=='gx')boomFX(f.x1,f.y1,6);else if(f.kind=='mt')boomFX(f.x1,f.y1,16);else if(f.kind=='rk')boomFX(f.x1,f.y1,f.x0==f.x1&&f.y0==f.y1?8:10)}}}
-function stepFX(dt){for(const q of PT){q.l+=dt;if(q.vx!=null){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t=='deb'||q.t=='dust'||q.t=='spk'||q.t=='bld'){q.vx*=Math.pow(.02,dt);q.vy*=Math.pow(.02,dt)}if(q.t=='sm'){q.vx*=Math.pow(.3,dt);q.vy=q.vy*Math.pow(.3,dt)-.8*dt;q.x+=WIND.x*dt;q.y+=WIND.y*dt}if(q.t=='dust'){q.x+=WIND.x*dt*.6;q.y+=WIND.y*dt*.6}if(q.t=='dst2'){q.vx*=Math.pow(.04,dt);q.vy*=Math.pow(.04,dt);q.x+=WIND.x*dt*.5;q.y+=WIND.y*dt*.5}}}PT=PT.filter(q=>q.l<q.L);for(const d of DEC)d.t-=dt;DEC=DEC.filter(d=>d.t>0)}
+function stepFX(dt){const p02=Math.pow(.02,dt),p3=Math.pow(.3,dt),p04=Math.pow(.04,dt);for(const q of PT){q.l+=dt;if(q.vx!=null){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t=='deb'||q.t=='dust'||q.t=='spk'||q.t=='bld'){q.vx*=p02;q.vy*=p02}if(q.t=='sm'){q.vx*=p3;q.vy=q.vy*p3-.8*dt;q.x+=WIND.x*dt;q.y+=WIND.y*dt}if(q.t=='dust'){q.x+=WIND.x*dt*.6;q.y+=WIND.y*dt*.6}if(q.t=='dst2'){q.vx*=p04;q.vy*=p04;q.x+=WIND.x*dt*.5;q.y+=WIND.y*dt*.5}}}PT=PT.filter(q=>q.l<q.L);for(const d of DEC)d.t-=dt;DEC=DEC.filter(d=>d.t>0)}
 function drawWater(){if(cam.z<.7)return;const t=GT||0,vx0=cam.x-40,vy0=cam.y-40,vx1=cam.x+cv.clientWidth/cam.z+40,vy1=cam.y+cv.clientHeight/cam.z+40;g.save();g.lineCap='round';
  for(const r of MAPD.rivers){for(const o of[-.22,.05,.24]){g.strokeStyle=`rgba(225,245,242,${o==.05?.07:.1})`;g.lineWidth=o==.05?.9:.6;g.setLineDash(o==.05?[1.5,19,3,23]:[4,21,1.5,15]);g.lineDashOffset=-t*(o==.05?9:6);g.beginPath();let on=false;
   for(let i=0;i<r.length;i++){const p=r[i];if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1){on=false;continue}const q=r[Math.min(r.length-1,i+1)],a=Math.atan2(q.y-p.y,q.x-p.x),dx=-Math.sin(a)*p.w*o,dy=Math.cos(a)*p.w*o;if(!on){g.moveTo(p.x+dx,p.y+dy);on=true}else g.lineTo(p.x+dx,p.y+dy)}g.stroke()}}
@@ -7462,7 +7474,8 @@ Object.assign(F3,{
  pare(){const B=f3B();B.tubo([0,0,0],[0,0,4.6],.09,.09,6,'#8d9190',1);const P=(r,x)=>Array.from({length:8},(_,i)=>[x,Math.cos(i*.7854+.3927)*r,3.9+Math.sin(i*.7854+.3927)*r]);const a=P(.72,.1),b=P(.72,.24);B.cara(b,'#b02a22',[0,0,3.9]);B.cara(a,'#8d9190',[1,0,3.9]);for(let i=0;i<8;i++){const j=(i+1)%8;B.cara([a[i],a[j],b[j],b[i]],'#d8d4ca',[.17,0,3.9])}return[B.fin()]}});
 let VIO=null;function viObjs(){const X=viIdx();if(VIO&&VIO.X===X)return VIO;const G=new Map(),en=(q,s)=>{let k=1;while(k<q.s.length-1&&q.s[k]<s)k++;const a=q.P[k-1],b=q.P[k],l=q.s[k]-q.s[k-1]||1,t=(s-q.s[k-1])/l;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,a:Math.atan2(b.y-a.y,b.x-a.x)}},ED=[...MAPD.houses,...MAPD.blk,...MAPD.parks,...MAPD.gardens],agua=(x,y)=>{const i=Math.min(NH-1,Math.max(0,y/CH|0))*NW+Math.min(NW-1,Math.max(0,x/CW|0));return TG[i]==2};
  // libre: lejos de otros caminos, del agua, de edificios y de los cuarteles
- const libre=(x,y,q,m,ag)=>{for(const o of X.R){const r=o.r;if(o===q||x<r.bb[0]||y<r.bb[1]||x>r.bb[2]||y>r.bb[3])continue;for(let k=1;k<o.P.length;k++)if(segDist(x,y,o.P[k-1],o.P[k])<o.hw+m)return false}for(let k=1;k<q.P.length;k++)if(segDist(x,y,q.P[k-1],q.P[k])<q.hw+.5)return false;
+ const toca=(x,y,P,w)=>{for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];if(a.x<x-w&&b.x<x-w||a.x>x+w&&b.x>x+w||a.y<y-w&&b.y<y-w||a.y>y+w&&b.y>y+w)continue;if(segDist(x,y,a,b)<w)return true}return false};
+ const libre=(x,y,q,m,ag)=>{for(const o of X.R){const r=o.r;if(o===q||x<r.bb[0]||y<r.bb[1]||x>r.bb[2]||y>r.bb[3])continue;if(toca(x,y,o.P,o.hw+m))return false}if(toca(x,y,q.P,q.hw+.5))return false;
   if(!ag&&agua(x,y)||HQ.some(h=>Math.hypot(h.x-x,h.y-y)<95)||Math.abs(x-BASEP.x)<200&&Math.abs(y-BASEP.y)<140)return false;return!ED.some(h=>Math.abs(h.x-x)<60&&Math.abs(h.y-y)<60&&inRect(x,y,h,1.2))};
  const pon=(n,x,y,a,z)=>{const k=Math.floor(x/128)+','+Math.floor(y/128);let L=G.get(k);if(!L)G.set(k,L=[]);L.push({n,x,y,a,z})};
  for(const q of X.R){const T=q.s[q.s.length-1];if(q.ty=='calle')for(let s=14,i=0;s<T-6;s+=42,i++){const p=en(q,s),d=(i%2?1:-1)*(q.hw+1.55),x=p.x-Math.sin(p.a)*d,y=p.y+Math.cos(p.a)*d;if(libre(x,y,q,2.4))pon('farol',x,y,p.a+(d>0?-1:1)*Math.PI/2)}
@@ -7470,6 +7483,8 @@ let VIO=null;function viObjs(){const X=viIdx();if(VIO&&VIO.X===X)return VIO;cons
    for(const b of MAPD.bridges){if(b.t!='asf')continue;for(const[e,g]of[[b.pts[0],-1],[b.pts[b.pts.length-1],1]]){let bs=0,bd=1e9;q.P.forEach((p,i)=>{const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bd){bd=d;bs=q.s[i]}});if(bd>3)continue;for(let i=0;i<4;i++){const s=bs+g*(4.2+i*5);if(s<0||s>T)break;const p=en(q,s);for(const c of[-1,1]){const d=c*(q.hw+1.1),x=p.x-Math.sin(p.a)*d,y=p.y+Math.cos(p.a)*d;if(libre(x,y,q,3.5,1))pon('baranda',x,y,p.a+(c<0?Math.PI:0),5)}}}}}
   if(q.rk<4)for(const j of q.J){if(j.o.rk<3||j.o.rk<=q.rk)continue;const w=j.o.hw+4.2,l=q.hw+(q.ty=='calle'?3:1.6),x=j.x+j.nx*w-j.ny*l,y=j.y+j.ny*w+j.nx*l;if(libre(x,y,q,1.5))pon('pare',x,y,Math.atan2(j.ny,j.nx))}}
  return VIO={X,G}}
+// los postes, faroles y barandas se ubican en un rato libre del menú, no en el primer cuadro de la batalla
+{const f=()=>{try{viObjs()}catch(e){}};setTimeout(()=>window.requestIdleCallback?requestIdleCallback(f):f(),1200)}
 function viObj(){if(cam.z<(MN.on?1.5:QL?2.4:4))return;const G=viObjs().G,vw=cv.clientWidth/cam.z,vh=cv.clientHeight/cam.z,o={tol:M3MV?5:2};for(let y=Math.floor((cam.y-8)/128);y<=Math.floor((cam.y+vh+8)/128);y++)for(let x=Math.floor((cam.x-8)/128);x<=Math.floor((cam.x+vw+8)/128);x++){const L=G.get(x+','+y);if(L)for(const q of L)if((q.n[0]=='f'||cam.z>2.4)&&inV(q.x,q.y,6))f3Put(q,q.z?f3L(q.n,q.z):f3L(q.n),q.x,q.y,q.a,o)}}
 //</CALLES3D>
 // ---- árboles: copas en cuadros transparentes que se dibujan a varias alturas (cuesta lo mismo con 10 árboles que con 10.000)
@@ -7815,12 +7830,13 @@ MN.over=()=>{if(MN.on&&g!==MN.g){g=G3=MN.g;g.globalAlpha=1;g.globalCompositeOper
 // dibuja fn encima de los modelos aunque estemos en la capa de suelo
 MN.sup=fn=>{if(!MN.on||g===MN.g)return fn();const u=g,t=u.getTransform();g=G3=MN.g;g.save();g.setTransform(t);g.globalAlpha=u.globalAlpha;try{return fn()}finally{g.restore();g=G3=u}};
 // ---- efectos del juego -> partículas y luces
+const POL=[[.3,.23,.15],[.46,.44,.39],[.72,.8,.84]],PT0=[.27,.2,.13],PT1=[.085,.062,.042];
 const PTs=()=>{const z=cam.z,nt=1-LIGHT,far=Math.max(1,Math.sqrt(1.6/Math.max(.4,z)));let nl=0;for(const q of PT){if(!inV(q.x,q.y,(q.r||2)*3.5+4))continue;const e=q.l/q.L,I=1-e;
  switch(q.t){case'sm':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*2.2)*1.5,fa=Math.min(1,e*(q.L>1.5?6:3)),k=Math.pow(q.g,2.2)*.95;MN.par(0,q.x,q.y,2+q.r*.7+e*7,q.rot+e*.6,r,r,0,e,k,k*.985,k*.95,Math.min(1,q.al*fa*Math.pow(I,.8)*1.7));break}
- case'dst2':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*1.6)*1.5;MN.par(0,q.x,q.y,1+q.r*.4+e*2,q.rot||0,r,r,0,q.d?.2+e*.75:e*.8,...(q.d?[.085,.062,.042]:[.27,.2,.13]),(q.d?.82:.66)*Math.min(1,q.l/(q.d?.06:.35))*Math.pow(I,1.2));break}
- case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();const c=[[.3,.23,.15],[.46,.44,.39],[.72,.8,.84]][q.c||0];MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,c[0],c[1],c[2],.6*I);break}
+ case'dst2':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*1.6)*1.5;MN.par(0,q.x,q.y,1+q.r*.4+e*2,q.rot||0,r,r,0,q.d?.2+e*.75:e*.8,(q.d?PT1:PT0)[0],(q.d?PT1:PT0)[1],(q.d?PT1:PT0)[2],(q.d?.82:.66)*Math.min(1,q.l/(q.d?.06:.35))*Math.pow(I,1.2));break}
+ case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();const c=POL[q.c||0];MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,c[0],c[1],c[2],.6*I);break}
  case'mzs':{const D=MZD[q.w]||MZD.fus,L=q.len*far*(1+e*.25),i=Math.pow(I,1.3),v=q.v||0;let n=0;for(const[a,l,w,b]of D.l)for(const sg of a?[-1,1]:[1]){const j=Math.sin(v*97+n*2.3),A=q.a+sg*a+j*.09,Z=L*l*(1+j*.16),c=Math.cos(A),s=Math.sin(A),k=i*b*Math.min(1,6/D.L)**.45;n++;MN.par(1,q.x+c*Z*.45,q.y+s*Z*.45,3,A+Math.PI,Z*.62,L*w*.62,2,0,6.4*k,2.35*k,.5*k,1)}
-  if(q.w!='sil'){const w=L*Math.max(.16,D.l[0][2]);MN.par(1,q.x+Math.cos(q.a)*w*.4,q.y+Math.sin(q.a)*w*.4,3,q.a,w*1.5,w*1.15,5,0,...[6,3.5,1.35].map(c=>c*i*Math.min(1,6/D.L)**.45),1)}break}
+  if(q.w!='sil'){const w=L*Math.max(.16,D.l[0][2]),k=i*Math.min(1,6/D.L)**.45;MN.par(1,q.x+Math.cos(q.a)*w*.4,q.y+Math.sin(q.a)*w*.4,3,q.a,w*1.5,w*1.15,5,0,6*k,3.5*k,1.35*k,1)}break}
  case'flash':{const r=q.r*(1.2+e);MN.par(1,q.x,q.y,3,0,r*1.1,r*1.1,5,0,4.2*I,2.7*I,1.3*I,1);break}
  case'fire':{const r=q.r*(.75+e*.85);if(q.rot==null)q.rot=R(0,6.283);MN.par(1,q.x,q.y,2+e*3,q.rot,r,r,1,e,1,1,1,1);MN.par(1,q.x+Math.cos(q.rot)*r*.35,q.y+Math.sin(q.rot)*r*.35,3+e*4,q.rot+2,r*.75,r*.75,1,Math.min(1,e*1.15),1,1,1,1);break}
  case'ring':{const r=q.r*e/.88;MN.par(1,q.x,q.y,.5,0,r,r,3,0,.5*sunL()*I,.45*sunL()*I,.36*sunL()*I,q.c?.5:.16*(1-e));break}
@@ -7907,7 +7923,7 @@ function draw0(){M3MV=performance.now()-CAMT<200;try{fogTick()}catch(e){console.
  ANIMT=performance.now()/1000;try{arbPinta()}catch(e){ARBP.length=0;console.warn(e)}const shx=0,shy=0;g.setTransform(z,0,0,z,-cam.x*z+shx,-cam.y*z+shy);WTZ=z;WTX=-cam.x*z+shx;WTY=-cam.y*z+shy;m3Cam();
  TMADE=0;if(MN.on);else if(GLON)glBG(z,shx,shy);else bgDraw(z,shx,shy);g.setTransform(z,0,0,z,-cam.x*z+shx,-cam.y*z+shy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality=QL>=2?'high':'low';MN.sup(()=>drawMapLabels(g));
  
- if(!MN.on)drawWater();if(m3On())try{m3Trees();m3Low()}catch(e){console.error(e);M3ON=0}drawDecals();try{arbDib()}catch(e){console.warn(e)}drawBodies();drawTrenches();try{drawPark()}catch(e){}try{drawBases()}catch(e){}try{drawForts()}catch(e){}drawHouses();try{drawBodies(1)}catch(e){}drawWalls();drawEW();drawStructHP();drawDepots();drawMortars();HQ.forEach((h,i)=>{if(i!=ME&&!vis(ME,h))return;g.save();const HS=S3R&&S3['hq'+i];if(HS&&HS.im.naturalWidth){if(M4.ok)m4Dirt(h.x,h.y,31.5,31.5);if(m4One(h,'hq'+i,h.x,h.y,0))m3Up(8);else m3Stk(mip(HS.im,HS.ex*2),h.x-HS.ex,h.y-HS.top,HS.ex*2,HS.top+HS.bot,0,7,8);MN.sup(()=>hqFlag(h,i));m3Base()}else g.drawImage(HQSPR[i],h.x-32,h.y-32,64,64);g.strokeStyle=(i!=ME)?CR2:CB;g.lineWidth=Math.max(1.5,2/cam.z);g.setLineDash([6,4]);if(HS)g.globalAlpha=.55;g.beginPath();g.arc(h.x,h.y,HS?30.5:28,0,7);g.stroke();g.globalAlpha=1;g.restore();bar(h.x,h.y-(HS?43:40),h.hp/600,60)});
+ if(!MN.on)drawWater();if(m3On())try{m3Trees();m3Low()}catch(e){console.error(e);M3ON=0}drawDecals();try{arbDib()}catch(e){console.warn(e)}drawBodies();drawTrenches();try{drawPark()}catch(e){}try{drawBases()}catch(e){}try{drawForts()}catch(e){}drawHouses();try{drawBodies(1)}catch(e){}drawWalls();drawEW();drawStructHP();drawDepots();drawMortars();HQ.forEach((h,i)=>{if(!inV(h.x,h.y,70)||i!=ME&&!vis(ME,h))return;g.save();const HS=S3R&&S3['hq'+i];if(HS&&HS.im.naturalWidth){if(M4.ok)m4Dirt(h.x,h.y,31.5,31.5);if(m4One(h,'hq'+i,h.x,h.y,0,M3MV?{tol:6}:undefined))m3Up(8);else m3Stk(mip(HS.im,HS.ex*2),h.x-HS.ex,h.y-HS.top,HS.ex*2,HS.top+HS.bot,0,7,8);MN.sup(()=>hqFlag(h,i));m3Base()}else g.drawImage(HQSPR[i],h.x-32,h.y-32,64,64);g.strokeStyle=(i!=ME)?CR2:CB;g.lineWidth=Math.max(1.5,2/cam.z);g.setLineDash([6,4]);if(HS)g.globalAlpha=.55;g.beginPath();g.arc(h.x,h.y,HS?30.5:28,0,7);g.stroke();g.globalAlpha=1;g.restore();bar(h.x,h.y-(HS?43:40),h.hp/600,60)});
  g.lineCap='round';F.forEach(f=>{if(f.age<0||f.kind=='gx'||f.kind=='b'||f.kind=='rk'||f.kind=='mt')return;if(Math.max(f.x0,f.x1)<VW.x0-30||Math.min(f.x0,f.x1)>VW.x1+30||Math.max(f.y0,f.y1)<VW.y0-160||Math.min(f.y0,f.y1)>VW.y1+30)return;const L=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/L,uy=(f.y1-f.y0)/L,fr=Math.min(1,f.age/f.dur),hx=f.x0+ux*L*fr,hy=f.y0+uy*L*fr;
   if(f.kind=='fr'){if(f.age>f.dur)return;const e=f.age/f.dur;g.fillStyle=`rgba(255,${(220-120*e)|0},120,${1-e})`;for(let k=0;k<8;k++){const a=k*.785+f.x1;g.beginPath();g.arc(f.x1+Math.cos(a)*(1+e*5),f.y1+Math.sin(a)*(1+e*5),.45,0,7);g.fill()}return}
   if(f.age>f.dur)return;
@@ -8092,7 +8108,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[{v:'5.133.0',a:['Los soldados ya no quedan encima de los blindados ni de los demás vehículos: se apartan hasta que el cuerpo entero queda fuera, también cuando una casa les tapa la salida más corta','Los vehículos ya no se meten en las casas: resbalan a lo largo de la pared','Vale para tus tropas y para las enemigas'],q:[]},
- {v:'5.131.0',a:['El tanque pesado ya no dispara a la infantería, ni con el cañón ni con la ametralladora: pelea contra vehículos y estructuras. Si le ordenas atacar soldados, el juego te avisa','Los blindados pelean entre sí a mayor distancia: el ligero abre fuego hasta 520 m y el pesado hasta 625 m (antes 300 m los dos). Se ven de más lejos, también de noche, y se detienen o retroceden para no acabar pegados. Si les diste una orden, la cumplen primero','El cañón del tanque pesado daña de verdad a otros blindados: antes un error le quitaba casi todo el daño'],q:[]},
+ {v:'5.131.1',a:['Batallas grandes más fluidas: el cálculo de los lanzacohetes y de los soldados que se esconden de los blindados pesa mucho menos, y deciden igual','En PCs sin tarjeta gráfica, mover la cámara va mucho más suave: el cuartel ya no se redibuja cuando no se ve','Efectos y calles en 3D más livianos'],q:[]},{v:'5.131.0',a:['El tanque pesado ya no dispara a la infantería, ni con el cañón ni con la ametralladora: pelea contra vehículos y estructuras. Si le ordenas atacar soldados, el juego te avisa','Los blindados pelean entre sí a mayor distancia: el ligero abre fuego hasta 520 m y el pesado hasta 625 m (antes 300 m los dos). Se ven de más lejos, también de noche, y se detienen o retroceden para no acabar pegados. Si les diste una orden, la cumplen primero','El cañón del tanque pesado daña de verdad a otros blindados: antes un error le quitaba casi todo el daño'],q:[]},
 {v:'5.130.0',a:['Paredes de las casas más altas por dentro: tapan por completo a un soldado de pie (antes llegaban a la cintura)'],q:[]},
 {v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
  {v:'5.128.0',a:['Ante un blindado enemigo, los soldados salen de su zona de tiro y se esconden: dentro de casas o trincheras, detrás de casas o árboles, y si no hay nada cerca se alejan','Escondidos siguen los movimientos del blindado y le disparan a la infantería que lo acompaña; cuando pasa el peligro vuelven a lo que estaban haciendo','Los que llevan lanzacohetes se quedan a enfrentarlo. Si les das una orden, la cumplen primero'],q:[]},
@@ -9145,7 +9161,7 @@ function entInit(){ENT=entLoad();entUsa();const b=$('lbEnt');if(b)b.onclick=()=>
 var GDV=('UID VRPT U F RKI sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN EVQ CAN JTT JTM JTL LDTM LDM WX WXV WXH SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
  'CPT CPM CPN CPC CPA CPQ CPG CASH CFS CFN CMP CMSV FALL HACD HMS BDR BDF SMK GREN GRN_N SMKT PPT HMVL MSH SHL HSN LMID LAU LMT HTT TRT TRNN TZT TZNT TRN KITN WIRE FTT WCT NVB UPG UCD DRPS UPCT AISH LOOTT IQC AMST AMSN CAST BCOL CASN GTR BCN '+
  'POLV TWR ANT FORT SUPP FAC AAS HOSP MORT MQE CSUP WALLS BLX DV FPV NET ATH PINGS ALT LOWSUP MNN MNSQ MNC MNT FXN DGT R2T CCN CCF MGO MBN HMGR HMC HMF HMT LDT LRT LD_ SQC SQCt CQN PIS TRA LTT LTV LTW LTB LTN LTC HACT SQT AMB ART RET FTM PSN RSN RSEN '+
- 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT DAY0 cam STC STT EWS DEC TRAN ARB ARBH ARQ FACX MINA MINQ MINT').split(' ');
+ 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC ABT ABF GT DAY0 cam STC STT EWS DEC TRAN ARB ARBH ARQ FACX MINA MINQ MINT').split(' ');
 // objetos fijos del mapa y tablas: no se copian; se guarda la ruta para volver a apuntar al mismo objeto
 var GDA=()=>({HQ,DEP,VIL,HSL,MAPD,CMO,SLBC,K,WP,SQ,BASEP,WPMIN,REBW,PIST,NVP,HAW});
 // lo que cambia dentro de esos objetos fijos
