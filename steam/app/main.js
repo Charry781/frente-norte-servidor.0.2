@@ -60,6 +60,9 @@ async function revisarGPU() {
 
 let win = null, PORT = 0, SRV = null;
 
+// el juego siempre abre en pantalla completa; F11, la tecla F o el botón del juego la quitan y la ponen
+ipcMain.handle('fn-fs', () => { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); });
+const mostrar = () => { win.maximize(); win.show(); win.setFullScreen(true); cerrarSplash(); };
 ipcMain.handle('fn-lan', async () => {
   if (!SRV) return null;
   try {
@@ -104,8 +107,8 @@ async function crear() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false, additionalArguments: ['--fn-port=' + PORT] }
   });
   win.once('ready-to-show', () => { spSt('Cargando el campo de batalla…', .9); });
-  win.webContents.once('did-finish-load', () => { spSt('¡Listo!', 1); setTimeout(() => { win.maximize(); win.show(); cerrarSplash(); }, 400); });
-  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) { win.maximize(); win.show(); cerrarSplash(); } }, 20000);
+  win.webContents.once('did-finish-load', () => { spSt('¡Listo!', 1); setTimeout(() => { mostrar(); }, 400); });
+  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) { mostrar(); } }, 20000);
   win.on('page-title-updated', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('before-input-event', (e, i) => {
