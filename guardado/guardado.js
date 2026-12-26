@@ -1,7 +1,7 @@
 // ===== guardar la partida y repeticiones. Fuente: guardado/guardado.js (python3 guardado/armar.py la mete aquí; no editar esta parte a mano en index.html)
 // Partida guardada = copia de todas las variables de la batalla nombradas en GDV. Una variable nueva que cambie durante la batalla
 // (let o const) debe ir en GDV si importa al cargar, o en GDX si es dibujo o se recalcula sola. node guardado/prueba.js avisa si falta alguna.
-var GDV=('UID U F sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN CAN JTT JTM JTL LDTM LDM WX WXV WXH SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
+var GDV=('UID VRPT U F sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN CAN JTT JTM JTL LDTM LDM WX WXV WXH SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
  'CPT CPM CPN CPC CPA CPQ CPG CASH CFS CFN CMP CMSV FALL HACD HMS BDR BDF SMK GREN GRN_N SMKT PPT HMVL MSH SHL HSN LMID LAU LMT HTT TRT TRNN TZT TZNT TRN KITN WIRE FTT WCT NVB UPG UCD DRPS UPCT AISH LOOTT IQC AMST AMSN CAST BCOL CASN GTR BCN '+
  'POLV TWR ANT FORT SUPP FAC AAS HOSP MORT CSUP WALLS BLX DV FPV NET ATH PINGS ALT LOWSUP MNN MNSQ MNC MNT FXN DGT R2T CCN CCF MGO MBN HMGR HMC HMF HMT LDT LRT LD_ SQC SQCt CQN PIS TRA LTT LTV LTW LTB LTN LTC HACT SQT AMB ART RET FTM PSN RSN RSEN '+
  'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT cam STC STT EWS DEC TRAN FACX MINA MINQ MINT').split(' ');
@@ -69,7 +69,7 @@ var gdModo=()=>TUT?'Tutorial':CMP?`${CMP.free?'Misión':'Campaña'} · ${CMP.op.
 var GDT=0,GDO=0,GDW=[]; // GDW: esperan la próxima imagen ya dibujada
 function gdFoto(w){return new Promise(ok=>{const t=setTimeout(()=>ok(''),600);GDW.push(()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*cv.height/cv.width);gdPinta(c);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok('')}})})}
 function gdPinta(c){const x=c.getContext('2d');x.imageSmoothingQuality='high';if(GLON&&GLC.width)x.drawImage(GLC,0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height)}
-async function gdGuarda(auto){if(!gdPuede()||GDO)return false;GDO=1;try{const S=gdSacar(),raros=S.raros;delete S.raros;const txt=JSON.stringify(S),id=(auto?'auto':'p')+Date.now(),m={id,auto:auto?1:0,f:Date.now(),v:GAMEVER,map:gdMapa(),mdef:gdDef(),n:'',modo:gdModo(),gt:GT,tr:U.filter(u=>u.s==ME).length,en:STATS.lost[1-ME],cmp:CMP&&!CMP.free?JSON.stringify(CMSV):null};
+async function gdGuarda(auto){if(!gdPuede()||GDO)return false;GDO=1;try{simFin();/* termina el paso a medias del motor antes de copiar */const S=gdSacar(),raros=S.raros;delete S.raros;const txt=JSON.stringify(S),id=(auto?'auto':'p')+Date.now(),m={id,auto:auto?1:0,f:Date.now(),v:GAMEVER,map:gdMapa(),mdef:gdDef(),n:'',modo:gdModo(),gt:GT,tr:U.filter(u=>u.s==ME).length,en:STATS.lost[1-ME],cmp:CMP&&!CMP.free?JSON.stringify(CMSV):null};
   if(raros.length)console.warn('guardado: sin copiar',[...new Set(raros)].join(', '));m.img=await gdFoto(320);const z=await gdZip(txt);m.b=z.length;
   await gdTx(['partidas','partidaD'],'readwrite',t=>{t.objectStore('partidaD').put(z,id);t.objectStore('partidas').put(m,id)});GDT=GT;
   if(auto)for(const o of(await gdLista('partidas')).filter(o=>o.auto).slice(3))await gdBorraP(o.id);return true}finally{GDO=0}}
