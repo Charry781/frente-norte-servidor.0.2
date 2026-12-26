@@ -1,7 +1,7 @@
 // ===== guardar la partida y repeticiones. Fuente: guardado/guardado.js (python3 guardado/armar.py la mete aquí; no editar esta parte a mano en index.html)
 // Partida guardada = copia de todas las variables de la batalla nombradas en GDV. Una variable nueva que cambie durante la batalla
 // (let o const) debe ir en GDV si importa al cargar, o en GDX si es dibujo o se recalcula sola. node guardado/prueba.js avisa si falta alguna.
-var GDV=('UID VRPT U F RKI sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN EVQ CAN JTT JTM JTL LDTM LDM WX WXV SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
+var GDV=('UID VRPT U F RKI sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN EVQ CAN JTT JTM JTL LDTM LDM SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
  'CPT CPM CPN CPC CPA CPQ CPG CASH CFS CFN CMP CMSV FALL HACD HMS BDR BDF SMK GREN GRN_N SMKT PPT HMVL MSH SHL HSN LMID LAU LMT HTT TRT TRNN TZT TZNT TRN KITN WIRE FTT WCT NVB UPG UCD DRPS UPCT AISH LOOTT IQC AMST AMSN CAST BCOL CASN GTR BCN '+
  'POLV TWR ANT FORT SUPP FAC AAS HOSP MORT MQE CSUP WALLS BLX DV FPV NET ATH PINGS ALT LOWSUP MNN MNSQ MNC MNT FXN DGT R2T CCN CCF MGO MBN HMGR HMC HMF HMT LDT LRT LD_ SQC SQCt CQN PIS TRA LTT LTV LTW LTB LTN LTC HACT SQT AMB ART RET FTM PSN RSN RSEN '+
  'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC ABT ABF GT DAY0 cam STC STT EWS DEC TRAN ARB ARBH ARQ FACX MINA MINQ MINT').split(' ');
@@ -82,7 +82,7 @@ var gdSirve=m=>!gdOtro(m)&&m.map!==gdMapa()?'El mapa cambió con una actualizaci
 async function gdCarga(id,re){if(started){try{sessionStorage.setItem('fnAbre',JSON.stringify({p:id}))}catch(e){}backToMenu();return}
  const m=await gdLee('partidas',id),z=await gdLee('partidaD',id);if(!m||!z)throw new Error('Esa partida ya no está guardada.');if(gdOtro(m)){if(!re)return gdRe(m,{p:id});if(m.map!==gdMapa())throw new Error('No se pudo abrir el mapa de esta partida.')}const no=gdSirve(m);if(no)throw new Error(no);
  if(m.cmp){cmLoad();if(JSON.stringify(CMSV)!==m.cmp)throw new Error('Tu campaña avanzó después de guardar esta batalla. Para no perder ese avance, ya no se puede abrir.')}
- const S=JSON.parse(await gdUnz(z)),on=WX.on;gdAbre(S);WX.on=on;paused=1;$('p').textContent='Reanudar';GDT=GT;flash2('▶ Partida cargada y en pausa.'+(document.body.classList.contains('tch')?'':' Pulsa Espacio para seguir.'))}
+ const S=JSON.parse(await gdUnz(z));gdAbre(S);paused=1;$('p').textContent='Reanudar';GDT=GT;flash2('▶ Partida cargada y en pausa.'+(document.body.classList.contains('tch')?'':' Pulsa Espacio para seguir.'))}
 var gdLetrero=t=>{const e=document.querySelector('#mload .bTit');if(e)e.textContent=t.toUpperCase()};
 function gdAbre(S){ARN=0;CMPN=null;SBXN=S.R.SBX?1:0;DIF=S.R.DIF??DIF;U.length=0;startGame('ai');DAY0=0;/* las partidas viejas no traen DAY0 */gdLetrero('Abriendo la partida');gdMeter(S);sbUi();fcMenu();clampCam()}
 

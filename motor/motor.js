@@ -291,7 +291,7 @@ MN.flush=()=>{if(!MN.on)return;const t0=performance.now();MN.tri=0;try{
  const sk=vw.toFixed(2)+'|'+vh.toFixed(2)+'|'+QC.length+'|'+qh+'|'+MAPD.trees.length+'.'+ARBV+'|'+(cam.z*dpr<(MN.lv>1?2.6:4)),fix=SF.k===sk&&Math.abs(M3.x-SF.x)<mx&&Math.abs(M3.y-SF.y)<my&&Math.abs(sx-SF.sx)+Math.abs(sy-SF.sy)<.006&&MN.f-SF.f<900;
  if(!fix){SF.k=sk;SF.x=M3.x;SF.y=M3.y;SF.sx=sx;SF.sy=sy;SF.f=MN.f}sx=SF.sx;sy=SF.sy;
  CU={C:[M3.x,M3.y,2*z/w,-2*z/h],O:[2*M3.X/w-1,1-2*M3.Y/h,M3.D,Math.max(1e-4,M3.s)],S:[sx,sy,ex,ey],T:[ANIMT%3600,L,WIND.x,WIND.y],B:[SF.x,SF.y]};
- const wx=WX.k?WX.v:0,OSC=1-.34*L/* día más oscuro; la noche queda igual */,sC=mz([.11,.15,.27],mz([1.92,1.76,1.5],[2.3,1.34,.72],hot),L).map(v=>v*(1-.42*wx)*OSC),kC=mz([.055,.08,.15],mz([.3,.36,.46],[.3,.27,.34],hot),L).map(v=>v*(1+.12*wx)*OSC),bC=mz([.02,.02,.03],[.1,.09,.06],L);
+ const OSC=1-.34*L/* día más oscuro; la noche queda igual */,sC=mz([.11,.15,.27],mz([1.92,1.76,1.5],[2.3,1.34,.72],hot),L).map(v=>v*OSC),kC=mz([.055,.08,.15],mz([.3,.36,.46],[.3,.27,.34],hot),L).map(v=>v*OSC),bC=mz([.02,.02,.03],[.1,.09,.06],L);
  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
  solPrep();
  // 1. sombras
@@ -310,7 +310,7 @@ MN.flush=()=>{if(!MN.on)return;const t0=performance.now();MN.tri=0;try{
  {gl.stencilFunc(gl.EQUAL,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);gl.depthFunc(gl.GREATER);gl.depthMask(false);{const u=use('mal');bindT(u.tx,TX.ti,2,1);gl.uniform1f(u.uX,1);mallas(0);gl.uniform1f(u.uX,0)}if(SI){const u=use('sol');bindT(u.bn,TX.bn,1);gl.uniform1f(u.uX,1);for(const[kd,s,c]of SI.L){const M=solMesh(kd);gl.bindVertexArray(M.v);inst(SI.b,s*48,4,[4,4,4],48);gl.drawArraysInstanced(gl.TRIANGLES,0,M.n,c)}}gl.depthMask(true);gl.depthFunc(gl.LEQUAL)}
  gl.disable(gl.STENCIL_TEST);gl.disable(gl.DEPTH_TEST);
  // 3. luz
- const Q=[1/rw,1/rh];gl.bindFramebuffer(gl.FRAMEBUFFER,FB.h);{const u=use('luz');bindT(u.gA,TX.A,0);bindT(u.gN,TX.N,1);bindT(u.gD,TX.D,2);bindT(u.sm,TX.S,3);let nn=0;if(MN.night){gl.activeTexture(gl.TEXTURE4);TX.ng=cvTex(MN.night,0,TX.ng);nn=1}bindT(u.ng,TX.ng||TX.u,4);gl.uniform4f(u.uQ,...Q,lv>2?16:lv>1?10:5,lv>2?14:lv>1?9:lv>0?5:0);gl.uniform4f(u.uP,nn,1/TX.S.n,.5*L+.25*wx,1);gl.uniform3fv(u.sC,sC);gl.uniform3fv(u.kC,kC);gl.uniform3fv(u.bC,bC);fsq()}
+ const Q=[1/rw,1/rh];gl.bindFramebuffer(gl.FRAMEBUFFER,FB.h);{const u=use('luz');bindT(u.gA,TX.A,0);bindT(u.gN,TX.N,1);bindT(u.gD,TX.D,2);bindT(u.sm,TX.S,3);let nn=0;if(MN.night){gl.activeTexture(gl.TEXTURE4);TX.ng=cvTex(MN.night,0,TX.ng);nn=1}bindT(u.ng,TX.ng||TX.u,4);gl.uniform4f(u.uQ,...Q,lv>2?16:lv>1?10:5,lv>2?14:lv>1?9:lv>0?5:0);gl.uniform4f(u.uP,nn,1/TX.S.n,.5*L,1);gl.uniform3fv(u.sC,sC);gl.uniform3fv(u.kC,kC);gl.uniform3fv(u.bC,bC);fsq()}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);if(LZ.n){const u=use('pun');bindT(u.gA,TX.A,0);bindT(u.gN,TX.N,1);bindT(u.gD,TX.D,2);gl.uniform4f(u.uQ,...Q,0,0);bolsa('l',LZ)}
  // 4. partículas
  if(PA.n||PB.n){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);const u=use('par');bindT(u.gD,TX.D,0);bindT(u.pf,TX.pf,1);gl.uniform4f(u.uQ,...Q,0,0);gl.uniform3fv(u.sC,sC);gl.uniform3fv(u.kC,kC);gl.uniform1f(u.uE,1);bolsa('p',PA);bolsa('q',PB)}
@@ -319,7 +319,7 @@ MN.flush=()=>{if(!MN.on)return;const t0=performance.now();MN.tri=0;try{
  for(let i=0;i<MN.nb;i++){const s=i?TX['B'+(i-1)]:TX.H,d=TX['B'+i].s;gl.bindFramebuffer(gl.FRAMEBUFFER,FB['b'+i]);gl.viewport(0,0,...d);const u=use('baj');bindT(u.s,s,0);gl.uniform4f(u.uQ,.5/d[0],.5/d[1],i?0:1.25,0);fsq()}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=MN.nb-1;i>0;i--){const s=TX['B'+i],d=TX['B'+(i-1)].s;gl.bindFramebuffer(gl.FRAMEBUFFER,FB['b'+(i-1)]);gl.viewport(0,0,...d);const u=use('sub');bindT(u.s,s,0);gl.uniform4f(u.uQ,1/s.s[0],1/s.s[1],.8,0);fsq()}gl.disable(gl.BLEND);
  // 6. color final
- gl.bindFramebuffer(gl.FRAMEBUFFER,FB.f);gl.viewport(0,0,rw,rh);{const u=use('fin');bindT(u.s,TX.H,0);bindT(u.bl,TX.B0,1);bindT(u.gN,TX.N,2);gl.uniform4f(u.uQ,...Q,Math.max(1,Math.round(dpr*.9)),0);gl.uniform4f(u.uP,.2,1.02+.1*wx+.35*(1-L),1.02-.16*(1-L)-.2*wx,.5);gl.uniform3f(u.tn,1+.05*hot,1,1-.05*hot+.06*(1-L));const c=new Float32Array(24);PAL.forEach((s,i)=>{const n=parseInt(m4Hex(s).slice(1),16);c[i*3]=(n>>16&255)/255;c[i*3+1]=(n>>8&255)/255;c[i*3+2]=(n&255)/255});gl.uniform3fv(u.pal,c);fsq()}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,FB.f);gl.viewport(0,0,rw,rh);{const u=use('fin');bindT(u.s,TX.H,0);bindT(u.bl,TX.B0,1);bindT(u.gN,TX.N,2);gl.uniform4f(u.uQ,...Q,Math.max(1,Math.round(dpr*.9)),0);gl.uniform4f(u.uP,.2,1.02+.35*(1-L),1.02-.16*(1-L),.5);gl.uniform3f(u.tn,1+.05*hot,1,1-.05*hot+.06*(1-L));const c=new Float32Array(24);PAL.forEach((s,i)=>{const n=parseInt(m4Hex(s).slice(1),16);c[i*3]=(n>>16&255)/255;c[i*3+1]=(n>>8&255)/255;c[i*3+2]=(n&255)/255});gl.uniform3fv(u.pal,c);fsq()}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);{const u=use('faa');bindT(u.s,TX.F,0);gl.uniform4f(u.uQ,...Q,.22,0);fsq()}
  gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);if(cap.tq)tqFin();
  if(MN.f%240==0)for(const o of GEO)if(MN.f-o.f>900)drop(o);
