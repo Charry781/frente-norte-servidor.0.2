@@ -715,7 +715,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.126.0';
+const GAMEVER='5.126.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -7965,7 +7965,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.126.0',a:['Tú decides las extracciones: cuando una escuadra pide que la saquen aparece un recuadro con Aceptar, Rechazar y Ver, que lleva la cámara hasta ella','Ningún helicóptero ni vehículo sale a una extracción hasta que aceptas. Si rechazas, la escuadra sigue en combate y no insiste en 2 minutos','Tienes 30 segundos para responder; si no respondes no sale nadie y la escuadra puede volver a pedirlo'],q:['Extracciones que salían sin preguntarte']},
+const NEWS=[{v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
+ {v:'5.126.0',a:['Tú decides las extracciones: cuando una escuadra pide que la saquen aparece un recuadro con Aceptar, Rechazar y Ver, que lleva la cámara hasta ella','Ningún helicóptero ni vehículo sale a una extracción hasta que aceptas. Si rechazas, la escuadra sigue en combate y no insiste en 2 minutos','Tienes 30 segundos para responder; si no respondes no sale nadie y la escuadra puede volver a pedirlo'],q:['Extracciones que salían sin preguntarte']},
  {v:'5.125.0',a:['Los soldados tienen criterio con el lanzacohetes: antes de disparar miran si hay compañeros cerca del blanco, si una pared les tapa el tiro y si hay alguien detrás. Si es peligroso esperan, usan la pistola o buscan otro ángulo','Fuego amigo con los lanzacohetes: la explosión también hiere a los tuyos, y si estalla muy cerca puede matar al que disparó','El fuego que sale por detrás del lanzacohetes hace daño a quien esté a su espalda'],q:['De cerca, el lanzacohetes gastaba un cohete cuando en realidad disparaba la pistola']},
 {v:'5.124.0',a:['Cada partida empieza a una hora al azar: amanecer, mañana, mediodía, tarde, atardecer o noche. El reloj sigue desde ahí. También vale para sandbox, cooperativo, en línea y misiones','Las misiones nocturnas siguen siendo de noche; el tutorial y el desafío semanal conservan su hora fija para que sean iguales para todos','Al amanecer las sombras salen del lado por donde nace el sol'],q:[]},
  
@@ -9059,7 +9060,7 @@ function gdMeter(S){const L=S.N,O=new Array(L.length),T={Uint8Array,Int8Array,Ui
  for(const[i,o,sl,dq]of S.C){const h=HSL[i];if(!h)continue;for(const k in o)h[k]=v(o[k]);h.slots.forEach((s,j)=>s.id=sl[j]||null);h.doors.forEach((d,j)=>d.q=dq[j]||0)}
  for(const t of TRN)stampTr(t.pts);for(const e of STC.values())for(const[j]of e.C){nav[j]=1;cst[j]=0}
  for(const w of WALLS)for(const c of w.ch)if(c.on&&!c.dead)for(const[j]of c.cells||[]){WG[j]=1;nav[j]=1;cst[j]=0}
- NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);arbSync(1);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick();baseLay()}catch(e){console.warn(e)}NLOGV++}
+ NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);arbSync(1);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick()/* baseLay no: el suelo de las bases ya está hecho al abrir la página, y repetirlo añadía otra calle y otro estacionamiento */}catch(e){console.warn(e)}NLOGV++}
 // ---------- compresión y almacén (IndexedDB)
 var gdFlujo=async(b,F_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(F_)).arrayBuffer());
 var gdZip=async t=>{const b=new TextEncoder().encode(t);try{return await gdFlujo(b,new CompressionStream('gzip'))}catch(e){return b}};

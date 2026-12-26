@@ -51,7 +51,7 @@ function gdMeter(S){const L=S.N,O=new Array(L.length),T={Uint8Array,Int8Array,Ui
  for(const[i,o,sl,dq]of S.C){const h=HSL[i];if(!h)continue;for(const k in o)h[k]=v(o[k]);h.slots.forEach((s,j)=>s.id=sl[j]||null);h.doors.forEach((d,j)=>d.q=dq[j]||0)}
  for(const t of TRN)stampTr(t.pts);for(const e of STC.values())for(const[j]of e.C){nav[j]=1;cst[j]=0}
  for(const w of WALLS)for(const c of w.ch)if(c.on&&!c.dead)for(const[j]of c.cells||[]){WG[j]=1;nav[j]=1;cst[j]=0}
- NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);arbSync(1);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick();baseLay()}catch(e){console.warn(e)}NLOGV++}
+ NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);arbSync(1);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick()/* baseLay no: el suelo de las bases ya está hecho al abrir la página, y repetirlo añadía otra calle y otro estacionamiento */}catch(e){console.warn(e)}NLOGV++}
 // ---------- compresión y almacén (IndexedDB)
 var gdFlujo=async(b,F_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(F_)).arrayBuffer());
 var gdZip=async t=>{const b=new TextEncoder().encode(t);try{return await gdFlujo(b,new CompressionStream('gzip'))}catch(e){return b}};
