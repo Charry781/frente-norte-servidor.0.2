@@ -716,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.133.0';
+const GAMEVER='5.134.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2819,7 +2819,7 @@ const twFree=(H,sl)=>!sl.id||!U.some(o=>o.id==sl.id&&o.hs===H.i&&o.hp>0);
 const slotFree=(H,sl)=>sl.tw==null&&!sl.id||sl.tw==null&&!U.some(o=>o.id==sl.id&&o.hs===H.i&&o.hp>0);
 const hsFree=H=>H.slots.filter(sl=>slotFree(H,sl)).length-U.filter(o=>o.hgo===H.i&&o.hs==null).length;
 // defensa cercana desde una casa: si un enemigo se acerca, se asoman enseguida, cambian de ventana y le tiran ráfagas al más próximo. __cl(bando,null) la apaga
-const CLD={d:55,h:26,dn:.35,up:1.5,cd:.6,sw:.35},CLQ=[CLD,CLD];window.__cl=(s,q)=>{CLQ[s]=q===undefined?CLD:q};
+const CLD={d:115,h:26,dn:.28,up:1.8,cd:.6,sw:.35},CLQ=[CLD,CLD];window.__cl=(s,q)=>{CLQ[s]=q===undefined?CLD:q};
 function clNear(u,H){const q=CLQ[u.s];if(!q||u.k=='med'&&!WP[u.k])return 0;if((u._clT||0)>CLK&&u._clT<CLK+1)return u._clN||0;u._clT=CLK+.2;let b=1e9;for(const o of uNear(H.h.x,H.h.y,q.d+10)){if(o.s===u.s||!o.k||o.k=='drn'||o.inside||o.hp<=0||o.hs===u.hs||isV(o)&&u.k!='coh')continue;const d=D(o,H.h);if(d<b&&d<q.d+10&&(d<q.h||canSee(u,o)||vis(u.s,o)))b=d}return u._clN=b<q.d+10?Math.max(1,b):0}
 const inArc=(sl,o)=>Math.abs(((Math.atan2(o.y-sl.y,o.x-sl.x)-sl.a)%6.2832+9.4248)%6.2832-3.1416)<1.396;
 const hsDoor=(H,p)=>H.doors.reduce((a,b)=>D(a,p)<=D(b,p)?a:b);
@@ -8107,7 +8107,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.133.0',a:['Los soldados ya no quedan encima de los blindados ni de los demás vehículos: se apartan hasta que el cuerpo entero queda fuera, también cuando una casa les tapa la salida más corta','Los vehículos ya no se meten en las casas: resbalan a lo largo de la pared','Vale para tus tropas y para las enemigas'],q:[]},
+const NEWS=[{v:'5.134.0',a:['Defensa de casas entrenada: los de adentro reaccionan a enemigos más lejanos, se quedan más tiempo disparando y se agachan menos. En combates de prueba pierden cerca de una cuarta parte menos de gente','Vale también para el enemigo: para tomar una casa ocupada lleva más gente, humo o granadas'],q:[]},
+ {v:'5.133.0',a:['Los soldados ya no quedan encima de los blindados ni de los demás vehículos: se apartan hasta que el cuerpo entero queda fuera, también cuando una casa les tapa la salida más corta','Los vehículos ya no se meten en las casas: resbalan a lo largo de la pared','Vale para tus tropas y para las enemigas'],q:[]},
  {v:'5.131.1',a:['Batallas grandes más fluidas: el cálculo de los lanzacohetes y de los soldados que se esconden de los blindados pesa mucho menos, y deciden igual','En PCs sin tarjeta gráfica, mover la cámara va mucho más suave: el cuartel ya no se redibuja cuando no se ve','Efectos y calles en 3D más livianos'],q:[]},{v:'5.131.0',a:['El tanque pesado ya no dispara a la infantería, ni con el cañón ni con la ametralladora: pelea contra vehículos y estructuras. Si le ordenas atacar soldados, el juego te avisa','Los blindados pelean entre sí a mayor distancia: el ligero abre fuego hasta 520 m y el pesado hasta 625 m (antes 300 m los dos). Se ven de más lejos, también de noche, y se detienen o retroceden para no acabar pegados. Si les diste una orden, la cumplen primero','El cañón del tanque pesado daña de verdad a otros blindados: antes un error le quitaba casi todo el daño'],q:[]},
 {v:'5.130.0',a:['Paredes de las casas más altas por dentro: tapan por completo a un soldado de pie (antes llegaban a la cintura)'],q:[]},
 {v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
