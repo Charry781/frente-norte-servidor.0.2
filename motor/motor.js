@@ -35,14 +35,15 @@ const DEP='void main(){}';
 function shaders(){
  // ---- suelo: los cuadros del mapa, con relieve fino sacado de la propia textura y agua animada
  prog('sue','layout(location=0)in vec4 a0;out vec2 v;out vec2 p;void main(){v=a0.zw;p=a0.xy;gl_Position=proj(a0.xy,0.,0.);gl_Position.z=.999*gl_Position.w;}',GOUT+`in vec2 v;in vec2 p;uniform sampler2D s;uniform sampler2D wm;uniform vec4 uM;
- float lm(vec2 q){return dot(texture(s,q).rgb,vec3(.3,.59,.11));}
  void main(){vec3 c=texture(s,v).rgb;vec2 e=1./vec2(textureSize(s,0));float lod=max(1.,length(fwidth(v)/e));e*=lod;
-  float a=lm(v-vec2(e.x,0)),b=lm(v+vec2(e.x,0)),d=lm(v-vec2(0,e.y)),f=lm(v+vec2(0,e.y));vec2 g=vec2(a-b,d-f)*uM.z;
+  vec4 A=texture(s,v-vec2(e.x,0)),B=texture(s,v+vec2(e.x,0)),D=texture(s,v-vec2(0,e.y)),F=texture(s,v+vec2(0,e.y));const vec3 L=vec3(.3,.59,.11);vec2 g=clamp(vec2(dot(A.rgb-B.rgb,L),dot(D.rgb-F.rgb,L))*uM.z,-.8,.8);
+  // la transparencia del cuadro guarda la altura de las calles (viMN): 0,3 por unidad; el cuadro mide 128
+  g+=clamp(vec2(A.a-B.a,D.a-F.a)/(.3*256.*e),-1.4,1.4);
   float w=texture(wm,p/uM.xy).r;float n1=vno(p*.021),n2=vno(p*.09+7.);c*=.9+.2*mix(n1,n2,.45);
   c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.74)*vec3(1.,.97,.97);
   if(w>.5){float t=uT.x;vec2 q=p*.55;vec2 g1=vec2(vno(q+vec2(t*.55,t*.2))-vno(q+vec2(.35,0)+vec2(t*.55,t*.2)),vno(q+vec2(t*.55,t*.2))-vno(q+vec2(0,.35)+vec2(t*.55,t*.2)));q=p*1.7+11.;g1+=.6*vec2(vno(q-vec2(t*.8,t*.5))-vno(q+vec2(.35,0)-vec2(t*.8,t*.5)),vno(q-vec2(t*.8,t*.5))-vno(q+vec2(0,.35)-vec2(t*.8,t*.5)));
    put(mix(c,vec3(.13,.2,.2),.62),vec3(g1*.75,1.),.25,0.);return;}
-  put(c,vec3(clamp(g,-.8,.8),1.),1.,0.);}`);
+  put(c,vec3(g,1.),1.,0.);}`);
  // ---- lienzo de suelo
  prog('cap','out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;v=q;gl_Position=vec4(q*2.-1.,.998,1.);}','in vec2 v;uniform sampler2D s;layout(location=0)out vec4 oA;void main(){oA=texture(s,vec2(v.x,1.-v.y));if(oA.a<.004)discard;}');
  // ---- mallas
