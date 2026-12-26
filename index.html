@@ -716,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.129.0';
+const GAMEVER='5.130.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -6839,7 +6839,7 @@ function b3ghost(){if(!B3VIS.length)return;const z=1/cam.z;
   const col=u.s!=ME?'239,83,80':'100,181,246',r=isV(u)?((VDIM[u.k]||[5,3])[0]*.8):1.6;g.fillStyle=`rgba(${col},.28)`;g.strokeStyle=`rgba(${col},.85)`;g.lineWidth=Math.max(.25,.9*z);g.beginPath();g.arc(u.x,u.y,r,0,7);g.fill();g.stroke();
   if(sel.has(u)){g.strokeStyle='rgba(255,255,255,.7)';g.setLineDash([.8,.8]);g.beginPath();g.arc(u.x,u.y,r+1.2,0,7);g.stroke();g.setLineDash([])}}}
 // ===== interior 3D (4.48): paredes sólidas con grosor, cortadas a media altura para ver adentro; también frenan granadas
-const HCUT=3.4,HDOORW=3.2,HWINW=2.4,HSILL=1.5;
+const HCUT=5.4,HDOORW=3.2,HWINW=2.4,HSILL=1.5;
 function hsLay(H){if(H._lay)return H._lay;const h=H.h,w=h.w/2,d=h.h/2,c=Math.cos(h.a||0),sn=Math.sin(h.a||0),pcs=[],seg=[];
  const toL=p=>{const dx=p.x-h.x,dy=p.y-h.y;return[c*dx+sn*dy,-sn*dx+c*dy]},toW=(lx,ly)=>({x:h.x+c*lx-sn*ly,y:h.y+sn*lx+c*ly});
  // línea de pared alineada a un eje: de (ax,ay) a (bx,by), grosor t, aberturas [{c,w,z}] (z=0 puerta, z>0 ventana con antepecho)
@@ -8057,7 +8057,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
+const NEWS=[{v:'5.130.0',a:['Paredes de las casas más altas por dentro: tapan por completo a un soldado de pie (antes llegaban a la cintura)'],q:[]},
+{v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
  {v:'5.128.0',a:['Ante un blindado enemigo, los soldados salen de su zona de tiro y se esconden: dentro de casas o trincheras, detrás de casas o árboles, y si no hay nada cerca se alejan','Escondidos siguen los movimientos del blindado y le disparan a la infantería que lo acompaña; cuando pasa el peligro vuelven a lo que estaban haciendo','Los que llevan lanzacohetes se quedan a enfrentarlo. Si les das una orden, la cumplen primero'],q:[]},
 {v:'5.127.0',a:['El pedido de extracción aparece debajo de la hora, donde salían antes los avisos'],q:['Recuadro con la vida de la base enemiga, junto al reloj']},
  {v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
