@@ -4,5 +4,5 @@ const val = n => { const a = process.argv.find(x => x.startsWith(n + '=')); retu
 const port = +val('--fn-port') || 0;
 contextBridge.exposeInMainWorld('FN', {
   app: true, steam: true, port, home: port ? `http://127.0.0.1:${port}/` : null,
-  media: c => ipcRenderer.invoke('fn-media', c), lan: () => ipcRenderer.invoke('fn-lan')
+  media: c => ipcRenderer.invoke('fn-media', c), lan: () => ipcRenderer.invoke('fn-lan'), fs: () => ipcRenderer.invoke('fn-fs')
 });
