@@ -716,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.130.0';
+const GAMEVER='5.132.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -6337,7 +6337,7 @@ const cvOK=u=>u.hp>0&&!u.inside&&!u.veh&&!u.lim&&!u.guard&&!u.route&&u.board==nu
 // de dónde viene el fuego: dirección media de los enemigos a la vista, los más cercanos pesan más
 function cvTh(s,p,m,r=250){let x=0,y=0,n=0,nd=1e9,rk=0,ne=null;const E=[];for(const o of uNear(p.x,p.y,r)){if(o.s==s||!o.k||o.k=='drn'||o.inside||o.hp<=0||AMBP(o)||fly(o)||!WP[o.k]&&!isV(o))continue;const d=D(o,p);if(d>r||!vis(s,o))continue;E.push(o);if(o.k=='ifv'||o.k=='coh'&&o.am>0&&!o.pis&&d<200)rk++;if(d<nd){nd=d;ne=o}const w=1/(d+20);x+=(o.x-p.x)/d*w;y+=(o.y-p.y)/d*w;n++}
  if(!n)for(const u of m)if(u.inc){const d=D(u.inc,p)||1;x+=(u.inc.x-p.x)/d;y+=(u.inc.y-p.y)/d;n++;if(d<nd){nd=d;ne=u.inc}}return n?{o:ne,a:Math.atan2(y,x),n,nd,rk,E}:null}
-function cvSet(v,m,p,o){const c=cen(m);v.aas=Object.assign({cv:1,ph:0,x:p.x,y:p.y,ts:CLK+.01,t:0,pt:0,cT:CLK,ids:m.map(u=>u.id),ox:(v._vA||v).x,oy:(v._vA||v).y},o||{});v.guard=null;v.route=null;v.rearP=null;v.bay=null;v.p=null;
+function cvSet(v,m,p,o){const c=cen(m);v.aas=Object.assign({cv:1,ph:0,x:p.x,y:p.y,ts:CLK-.001,t:0,pt:0,cT:CLK,ids:m.map(u=>u.id),ox:(v._vA||v).x,oy:(v._vA||v).y},o||{});v.guard=null;v.route=null;v.rearP=null;v.bay=null;v.p=null;
  const T=cvTh(v.s,c,m),th=T?{x:T.o.x,y:T.o.y}:null,cn=m[0].sq&&MNC[m[0].sq];if(cn){cn.rcE=0;cn.asT=CLK+35;cn.cvW=CLK+32}
  // mientras llega: a cubierto y respondiendo al fuego
  for(const u of m){u.rcR=null;u.fm=null;u.mg=null;u.fl=null;u.rejoin=null;u.tx=u.x;u.ty=u.y;u.p=null;u.run=0;if(th&&!inCov(u)&&!u.cov){const q=coverFrom(u,th,12);if(q){u.cov=q;u.icov=1;u.covT=4}else u.prone=Math.max(u.prone||0,4)}const w=WP[u.k];if(th&&w&&u.k!='med'&&u.am>w.n*2&&D(u,th)<w.r*1.05)u.sup={x:th.x+R(-6,6),y:th.y+R(-6,6),t:R(3,5),rf:1}}}
@@ -6908,7 +6908,7 @@ function b3ghost(){if(!B3VIS.length)return;const z=1/cam.z;
   const col=u.s!=ME?'239,83,80':'100,181,246',r=isV(u)?((VDIM[u.k]||[5,3])[0]*.8):1.6;g.fillStyle=`rgba(${col},.28)`;g.strokeStyle=`rgba(${col},.85)`;g.lineWidth=Math.max(.25,.9*z);g.beginPath();g.arc(u.x,u.y,r,0,7);g.fill();g.stroke();
   if(sel.has(u)){g.strokeStyle='rgba(255,255,255,.7)';g.setLineDash([.8,.8]);g.beginPath();g.arc(u.x,u.y,r+1.2,0,7);g.stroke();g.setLineDash([])}}}
 // ===== interior 3D (4.48): paredes sólidas con grosor, cortadas a media altura para ver adentro; también frenan granadas
-const HCUT=3.4,HDOORW=3.2,HWINW=2.4,HSILL=1.5;
+const HCUT=5.4,HDOORW=3.2,HWINW=2.4,HSILL=1.5;
 function hsLay(H){if(H._lay)return H._lay;const h=H.h,w=h.w/2,d=h.h/2,c=Math.cos(h.a||0),sn=Math.sin(h.a||0),pcs=[],seg=[];
  const toL=p=>{const dx=p.x-h.x,dy=p.y-h.y;return[c*dx+sn*dy,-sn*dx+c*dy]},toW=(lx,ly)=>({x:h.x+c*lx-sn*ly,y:h.y+sn*lx+c*ly});
  // línea de pared alineada a un eje: de (ax,ay) a (bx,by), grosor t, aberturas [{c,w,z}] (z=0 puerta, z>0 ventana con antepecho)
@@ -8126,8 +8126,9 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.130.0',a:['Las escuadras que avanzan bajo fuego piden solas la cobertura de un blindado libre a menos de 480 m: va por ellas, se pone del lado del enemigo y siguen juntos hasta el destino que les diste','Los heridos, el médico y el de la radio suben primero; en una escuadra completa van cuatro dentro y cuatro a pie. Bajan al llegar o cuando el blindado se detiene a pelear','Los de a pie caminan en dos filas separadas detrás del blindado, de pie, a su paso y disparando en marcha. Si el fuego viene de costado se forman a lo largo del otro lado','El blindado vuelve a su puesto al terminar. No se usan los que tienen una orden tuya reciente, tropas a bordo o un área que proteger, y cualquier orden tuya lo cancela. El tanque pesado cubre, pero no lleva a nadie','El enemigo también lo hace'],q:['En el asalto tras el blindado, solo la primera fila quedaba cubierta del fuego']},
- {v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
+const NEWS=[{v:'5.132.0',a:['Las escuadras que avanzan bajo fuego piden solas la cobertura de un blindado libre a menos de 480 m: va por ellas, se pone del lado del enemigo y siguen juntos hasta el destino que les diste','Los heridos, el médico y el de la radio suben primero; en una escuadra completa van cuatro dentro y cuatro a pie. Bajan al llegar o cuando el blindado se detiene a pelear','Los de a pie caminan en dos filas separadas detrás del blindado, de pie, a su paso y disparando en marcha. Si el fuego viene de costado se forman a lo largo del otro lado','El blindado vuelve a su puesto al terminar. No se usan los que tienen una orden tuya reciente, tropas a bordo o un área que proteger, y cualquier orden tuya lo cancela. El tanque pesado cubre, pero no lleva a nadie','El enemigo también lo hace'],q:['En el asalto tras el blindado, solo la primera fila quedaba cubierta del fuego']},
+ {v:'5.130.0',a:['Paredes de las casas más altas por dentro: tapan por completo a un soldado de pie (antes llegaban a la cintura)'],q:[]},
+{v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
  {v:'5.128.0',a:['Ante un blindado enemigo, los soldados salen de su zona de tiro y se esconden: dentro de casas o trincheras, detrás de casas o árboles, y si no hay nada cerca se alejan','Escondidos siguen los movimientos del blindado y le disparan a la infantería que lo acompaña; cuando pasa el peligro vuelven a lo que estaban haciendo','Los que llevan lanzacohetes se quedan a enfrentarlo. Si les das una orden, la cumplen primero'],q:[]},
 {v:'5.127.0',a:['El pedido de extracción aparece debajo de la hora, donde salían antes los avisos'],q:['Recuadro con la vida de la base enemiga, junto al reloj']},
  {v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
