@@ -124,7 +124,7 @@ function repTick(dt){const R_=REP;if(!R_||!R_.A)return;{const e=$('mload');if(R_
  let t=R_.t+d,ap=0,g=0;while(R_.B&&t>=R_.B.t&&g++<60){for(const f of R_.F)repTiro(f,t);R_.F=[];R_.A=R_.B;[R_.ci,R_.i]=R_.bn;ap=1;if(R_.A.r.n)for(const[x,p]of R_.A.r.n)flash2(x,p||undefined);repMira(R_);if(R_.B===undefined){t=R_.A.t;break}}
  if(R_.B===null){t=Math.min(t,R_.A.t);if(!R_.fin){R_.fin=1;R_.pausa=1}}R_.t=t;if(ap)repPon(R_.A);
  for(let i=0;i<R_.F.length;){if(R_.F[i][0]<=t){repTiro(R_.F[i],t);R_.F.splice(i,1)}else i++}
- guestTick(d);for(const q of GREN)q.t+=d;try{wearTick()}catch(e){}repMueve();repCam(dt);if(R_.fin)paused=1;repBar()}
+ guestTick(d);try{wearTick()}catch(e){}repMueve();repCam(dt);if(R_.fin)paused=1;repBar()}
 // posición intermedia entre dos registros
 function repMueve(){const R_=REP,A=R_.A,B=R_.B;if(!A)return;const k=B?Math.max(0,Math.min(1,(R_.t-A.t)/Math.max(.01,B.t-A.t))):0,l=(o,a,b,S_)=>{if(!a||a.x==null)return;if(!b||b.x==null||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)>S_){o.x=a.x;o.y=a.y}else{o.x=a.x+(b.x-a.x)*k;o.y=a.y+(b.y-a.y)*k}};
  for(const u of U){const a=A.U.get(u.id),b=B&&B.U.get(u.id);l(u,a,b,140);if(u.dr&&a&&a.dr){if(u.dr===a.dr)u.dr=Object.assign({},a.dr);l(u.dr,a.dr,b&&b.dr,160)}}
