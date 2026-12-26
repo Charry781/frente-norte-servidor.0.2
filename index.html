@@ -708,7 +708,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.120.0';
+const GAMEVER='5.121.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -2772,6 +2772,9 @@ const hsAt=p=>{for(const H of hsNear(p.x,p.y))if(Math.abs(H.h.x-p.x)<14&&Math.ab
 const twFree=(H,sl)=>!sl.id||!U.some(o=>o.id==sl.id&&o.hs===H.i&&o.hp>0);
 const slotFree=(H,sl)=>sl.tw==null&&!sl.id||sl.tw==null&&!U.some(o=>o.id==sl.id&&o.hs===H.i&&o.hp>0);
 const hsFree=H=>H.slots.filter(sl=>slotFree(H,sl)).length-U.filter(o=>o.hgo===H.i&&o.hs==null).length;
+// defensa cercana desde una casa: si un enemigo se acerca, se asoman enseguida, cambian de ventana y le tiran ráfagas al más próximo. __cl(bando,null) la apaga
+const CLD={d:55,h:26,dn:.35,up:1.5,cd:.6,sw:.35},CLQ=[CLD,CLD];window.__cl=(s,q)=>{CLQ[s]=q===undefined?CLD:q};
+function clNear(u,H){const q=CLQ[u.s];if(!q||u.k=='med'&&!WP[u.k])return 0;if((u._clT||0)>CLK&&u._clT<CLK+1)return u._clN||0;u._clT=CLK+.2;let b=1e9;for(const o of uNear(H.h.x,H.h.y,q.d+10)){if(o.s===u.s||!o.k||o.k=='drn'||o.inside||o.hp<=0||o.hs===u.hs||isV(o)&&u.k!='coh')continue;const d=D(o,H.h);if(d<b&&d<q.d+10&&(d<q.h||canSee(u,o)||vis(u.s,o)))b=d}return u._clN=b<q.d+10?Math.max(1,b):0}
 const inArc=(sl,o)=>Math.abs(((Math.atan2(o.y-sl.y,o.x-sl.x)-sl.a)%6.2832+9.4248)%6.2832-3.1416)<1.396;
 const hsDoor=(H,p)=>H.doors.reduce((a,b)=>D(a,p)<=D(b,p)?a:b);
 function enterHouse(u,H,dr){dr=dr||H.door;const fr=H.slots.map((sl,j)=>[sl,j]).filter(([sl])=>slotFree(H,sl));u.hgo=null;if(!fr.length){note(u.s,'⚠ La casa ya está llena.');return}
@@ -2825,7 +2828,7 @@ window.__hd=(s,t)=>{t=t||HDT;Object.assign(HDQ[s],hdMk(t));WNS[s]=WNW.map((w,i)=
 const HDT=[0.269,0.641,-0.88,-0.744,-1.565,-0.522,0.439,-0.244,-0.84,-1.194,-1.563,-0.681,-1.464,0.122,0.616];__hd(0);__hd(1);
 // blancos posibles cerca de un punto: tropas y rebeldes (los rebeldes viven en su propia lista)
 const foeNear=(x,y,r)=>{if(!REB.length)return uNear(x,y,r);const q=REB.filter(o=>o.hp>0&&Math.abs(o.x-x)<r&&Math.abs(o.y-y)<r);return q.length?uNear(x,y,r).concat(q):uNear(x,y,r)};
-function wnFoes(u,H,w){const L=[];for(const o of foeNear(H.h.x,H.h.y,w.r+8))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(H.h,o)<w.r+8&&(canSee(u,o)||vis(u.s,o))&&!fly(o))L.push(o);if(L.length>8)L.sort((a,b)=>D(a,u)-D(b,u)).length=8;return L}
+function wnFoes(u,H,w){const L=[];for(const o of foeNear(H.h.x,H.h.y,w.r+8))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(H.h,o)<w.r+8&&(canSee(u,o)||vis(u.s,o)||u._clN>0&&CLQ[u.s]&&u._clT>CLK&&D(o,H.h)<CLQ[u.s].h)&&!fly(o))L.push(o);if(CLQ[u.s]&&u._clN>0&&u._clT>CLK){const N=L.filter(o=>D(o,H.h)<CLQ[u.s].d+10);if(N.length)return N.sort((a,b)=>D(a,u)-D(b,u)).slice(0,8)}if(L.length>8)L.sort((a,b)=>D(a,u)-D(b,u)).length=8;return L}
 function wnPick(u,H,w,E){const W=WNS[u.s]||WNW;let bj=-1,bs=-1e9,cs=-1e9;for(let j=0;j<H.slots.length;j++){const q=H.slots[j];if(q.inr||j!==u.sl&&(q.tw!=null?u._ht||window.__noTW===u.s||H.slots[q.tw].id===u.id||!twFree(H,q):!slotFree(H,q)))continue;let n=0,cl=0,ob=0,ex=0;
   for(const o of E){const d=D(q,o),a=Math.abs(((Math.atan2(o.y-q.y,o.x-q.x)-q.a)%6.2832+9.4248)%6.2832-3.1416),v=clr2(q.x,q.y,o.x,o.y,5,o.hs!=null?6:1.2);if(!v)continue;if(a<1.396&&d<w.r){n++;const c=1-d/w.r;if(c>cl){cl=c;ob=a/1.396}}else if(a<1.7)ex++}
   if(q.tw!=null&&!n&&j!==u.sl)continue;let mt=0;for(const o of H.slots)if(o!==q&&!o.inr&&o.id&&o.id!==u.id&&Math.cos(o.a-q.a)>.9&&!slotFree(H,o))mt++;
@@ -2857,23 +2860,23 @@ function hsTick(u,w,k,dt){const H=HSL[u.hs];if(!H){u.hs=null;return false}
  if(u.inc||u.supd>0||u.eng>0||u.alert>0)u._hq=CLK;if(u.hAuto&&!(u.hlk>CLK)&&CLK-u._hq>9&&!(u.rev>CLK)){u.hAuto=0;leaveHouse(u);u.rejoin=u.sq||null;return false}
  const PK=u.pk||(u.pk={up:0,t:R(0,.6),n:0});PK.t-=dt;const wn_=WNS[u.s]!==null,lb_=u._lbW>CLK&&!sl.inr,wp_=lb_||sl.inr||!sl.hd?sl:PK.up?(sl.t2&&H.slots[sl.t2].id?{x:sl.x+Math.sin(sl.a)*.5,y:sl.y-Math.cos(sl.a)*.5}:wn_&&u._ht&&!sl.door&&sl.tw==null?wnSide(sl,u._ht):sl):sl.hd,dd=hsWalk(u,H,wp_,k.sp*dt*SPD*(PK.up||sl.inr?.8:.95));u._hid=lb_||!sl.inr&&!PK.up&&dd<.8?1:0;
  u.tx=u.x;u.ty=u.y;u.p=null;u.fm=null;u.cov=null;u.prone=0;u.lie=0;u.sup=null;u.hsT=(u.hsT||0)-dt;
- const lk=u.hlk>CLK;
+ const nr0=clNear(u,H),CL=nr0?CLQ[u.s]:null,lk=u.hlk>CLK,sees=CL?o=>D(o,H.h)<CL.h||canSee(u,o)||vis(u.s,o):o=>canSee(u,o)||vis(u.s,o);if(CL){if(u.hsT>CL.sw)u.hsT=CL.sw;u.alert=Math.max(u.alert||0,3)}
  // herido bajo fuego en una ventana: se repliega a una habitación interior
  if(!sl.inr&&hsHurt(u)&&(u.inc||u.rev>CLK-3)&&(!lk||u.hp<(K[u.k]?K[u.k].hp:100)*.2)){const j=H.slots.findIndex(q=>q.inr&&slotFree(H,q));if(j>=0){hsSwap(u,H,j);u.hlk=0;if(u.s==ME&&!(HSN['r'+H.i]>CLK)){HSN['r'+H.i]=CLK+12;note(u.s,'🏠 Un herido se repliega al interior de la casa, lejos de las ventanas.')}return true}}
  if(sl.inr){u.duck=1;if(dd<.3)u.ang=sl.a;
   // a cubierto dentro: si está en condiciones y hay enemigos a la vista de una ventana libre, vuelve a asomarse
-  if(!lk&&w&&u.am>0&&!hsHurt(u)&&u.hsT<=0){u.hsT=2;let best=-1;for(let j=0;j<H.slots.length&&best<0;j++){const q=H.slots[j];if(q.inr||(q.tw!=null?window.__noTW===u.s||!twFree(H,q):!slotFree(H,q)))continue;if(foeNear(q.x,q.y,w.r).some(o=>o.s!=u.s&&o.hp>0&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&D(q,o)<w.r&&inArc(q,o)&&(canSee(u,o)||vis(u.s,o))&&clr2(q.x,q.y,o.x,o.y,5,o.hs!=null?6:1.2)))best=j}if(best>=0)hsSwap(u,H,best)}
+  if(!lk&&w&&u.am>0&&!hsHurt(u)&&u.hsT<=0){u.hsT=2;let best=-1;for(let j=0;j<H.slots.length&&best<0;j++){const q=H.slots[j];if(q.inr||(q.tw!=null?window.__noTW===u.s||!twFree(H,q):!slotFree(H,q)))continue;if(foeNear(q.x,q.y,w.r).some(o=>o.s!=u.s&&o.hp>0&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&D(q,o)<w.r&&inArc(q,o)&&sees(o)&&clr2(q.x,q.y,o.x,o.y,5,o.hs!=null?6:1.2)))best=j}if(best>=0)hsSwap(u,H,best)}
   return true}
  if(!w||u.am<=0){u.duck=1;u.ang=sl.a;return true}
  // busca blanco desde la ventana (4 veces por segundo: es la parte cara)
- if((u._htT=(u._htT||0)-dt)<=0||u._ht&&(u._ht.hp<=0||u._ht.inside)){u._htT=.25;const C=[];for(const o of foeNear(sl.x,sl.y,w.r))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(sl,o)<w.r&&(canSee(u,o)||vis(u.s,o))&&clr2(sl.x,sl.y,o.x,o.y,5,o.hs!=null?6:1.2)&&tgOK(u,w,o))C.push(o);
-  let tg=null,bs=-1e9;for(const o of C)if(inArc(sl,o)){const v=tgScore(u,w,o);if(v>bs){bs=v;tg=o}}u._ht=tg;
+ if((u._htT=(u._htT||0)-dt)<=0||u._ht&&(u._ht.hp<=0||u._ht.inside)){u._htT=.25;const C=[];for(const o of foeNear(sl.x,sl.y,w.r))if(o.s!=u.s&&o.k&&!o.inside&&o.k!='drn'&&o.hs!==u.hs&&o.hp>0&&D(sl,o)<w.r&&sees(o)&&clr2(sl.x,sl.y,o.x,o.y,5,o.hs!=null?6:1.2)&&tgOK(u,w,o))C.push(o);
+  let tg=null,bs=-1e9;for(const o of C)if(inArc(sl,o)){const v=CL&&!isV(o)&&D(o,sl)<CL.d?1e4-D(o,sl):tgScore(u,w,o);if(v>bs){bs=v;tg=o}}u._ht=tg;
   if(wn_){if(!lk&&u.hsT<=0){u.hsT=1.2+(u.id%5)*.12;const E=wnFoes(u,H,w);if(!E.length&&sl.tw!=null&&CLK-u._hq>6){const j=H.slots.findIndex(q=>!q.inr&&slotFree(H,q));if(j>=0){u.hsT=3;hsSwap(u,H,j);u._ht=null;return true}}if(E.length){const j=wnPick(u,H,w,E);if(j>=0){u.hsT=3*HDQ[u.s].sw;hsSwap(u,H,j);PK.up=0;PK.n=0;PK.t=R(.1,.4);u._ht=null;return true}}}}
   else if((!tg&&C.length||tg&&PK.n>=3&&u.inc)&&u.hsT<=0&&!lk){u.hsT=2.5;PK.n=0;const o=tg||C.sort((a,b)=>D(a,u)-D(b,u))[0],j=H.slots.findIndex((q,j)=>j!=u.sl&&!q.inr&&slotFree(H,q)&&inArc(q,o)&&clr2(q.x,q.y,o.x,o.y,5,1.2));if(j>=0){hsSwap(u,H,j);PK.up=0;PK.t=R(.2,.6);u._ht=null;return true}}}
  const tg=u._ht,hot=!!u.inc||u.supd>0;
  if(tg&&lbWin(u,sl,tg,w,PK))return true;
- if(tg){u.eng=2.5;if(PK.up){if(u.rl>0||PK.t<=0&&hot){PK.up=0;PK.t=R(.9,2)*(u.rl>0?1.2:1)*HDQ[u.s].dn;PK.n++;u.rev=Math.min(u.rev||0,CLK+.5)}}else if(PK.t<=0&&!(u.rl>0)){PK.up=1;PK.t=R(1.6,3.2)*HDQ[u.s].up}
-  u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.duck=PK.up?0:1;if(PK.up&&dd<.6&&u.cd<=0&&D(u,sl)<1.05){fire(u,tg,w);u.rev=CLK+2.5}}
+ if(tg){u.eng=2.5;if(PK.up){if(u.rl>0||PK.t<=0&&hot){PK.up=0;PK.t=R(.9,2)*(u.rl>0?1.2:1)*HDQ[u.s].dn*(CL?CL.dn:1);PK.n++;u.rev=Math.min(u.rev||0,CLK+.5)}}else if((PK.t<=0||CL&&PK.t>.7&&(PK.t=.7)<0)&&!(u.rl>0)){PK.up=1;PK.t=R(1.6,3.2)*HDQ[u.s].up*(CL?CL.up:1)}
+  u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.duck=PK.up?0:1;if(PK.up&&dd<.6&&u.cd<=0&&D(u,sl)<1.05){fire(u,tg,w);if(CL&&!w.sp&&D(tg,u)<CL.d)u.cd*=CL.cd;u.rev=CLK+2.5}}
  else{if(hot){PK.up=0;PK.t=Math.max(PK.t,.8)}else if(PK.t<=0){PK.up=PK.up?0:1;PK.t=PK.up?R(5,11):R(2,5)}u.ang=sl.a;u.duck=1}
  return true}
 // ===== limpiar área urbana (5.34.0): cada equipo revisa las casas de la zona una por una =====
@@ -7880,7 +7883,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.120.0',a:['El cuerpo de los soldados reacciona de verdad: si corren y reciben un tiro en la pierna se caen, se levantan y siguen cojeando un rato, más lentos','Una explosión cerca los lanza por el aire o los deja tirados en el piso, y después se incorporan: boca abajo empujan con los brazos, de espaldas primero se sientan','Al cruzar corriendo una trinchera, un cráter o el lugar de una explosión reciente pueden tropezar, y a veces se caen','El herido que arrastran o llevan a cuestas ya no va rígido: el cuerpo cuelga suelto y los brazos y las piernas siguen el movimiento'],q:['Batalla guardada que seguía distinta al cargarla, por los equipos de mortero']},
+const NEWS=[{v:'5.121.0',a:['Los soldados dentro de una casa ya no esperan a que el enemigo entre: si lo ven acercarse se asoman, cambian a la ventana que lo tiene a tiro y le disparan ráfagas al más cercano','Vale también para el enemigo: asaltar una casa ocupada cuesta más, conviene ir con más gente, humo o granadas'],q:[]},
+ {v:'5.120.0',a:['El cuerpo de los soldados reacciona de verdad: si corren y reciben un tiro en la pierna se caen, se levantan y siguen cojeando un rato, más lentos','Una explosión cerca los lanza por el aire o los deja tirados en el piso, y después se incorporan: boca abajo empujan con los brazos, de espaldas primero se sientan','Al cruzar corriendo una trinchera, un cráter o el lugar de una explosión reciente pueden tropezar, y a veces se caen','El herido que arrastran o llevan a cuestas ya no va rígido: el cuerpo cuelga suelto y los brazos y las piernas siguen el movimiento'],q:['Batalla guardada que seguía distinta al cargarla, por los equipos de mortero']},
  {v:'5.119.0',a:['Casas nuevas en los pueblos: de 2 pisos, de 2 pisos con azotea y caseta de escalera, y de 1 piso con azotea, escotilla y a veces escalera por fuera','Los soldados suben y bajan por las escaleras caminando y disparan desde el segundo piso y desde la azotea, cubiertos por el muro bajo','Asalto por pisos: quien despeja sube o baja por la escalera hasta el enemigo; entre pisos no se ven ni se disparan'],q:[]},
 {v:'5.118.0',a:['Los morteros automáticos eligen mejor el blanco y se adelantan a los que caminan: cerca de un 8 % más de daño por proyectil','El enemigo ahora sí usa morteros: los compra antes, los pone detrás de su frente y los adelanta con sus tropas. Dispersa a tus soldados o mételos en trincheras','En dificultad fácil el enemigo sigue comprando y usando el mortero como antes'],q:[]},
  {v:'5.117.0',a:['Las escuadras deciden juntas cómo pelear: aguantar y cubrir, avanzar, rodear, asaltar o replegarse, según lo que ven. En batallas de prueba tienen cerca de una cuarta parte menos de bajas','El enemigo compra sus tropas según lo que vio de tu ejército: si llevas blindados, trae más antitanques','Tus órdenes siguen mandando: la escuadra solo decide sola cuando no está cumpliendo una'],q:[]},
