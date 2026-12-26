@@ -169,3 +169,27 @@ Base mesh and textures generated with an AI image-to-3D tool (Meshy), then clean
 checked in Blender.
 If your platform requires disclosure of AI-generated content (for example Steam), this asset counts as
 AI-assisted.
+
+------------------------------------------------------------
+Sonidos de disparos: «The Free Firearm Sound Library» (Prepared SFX Library)
+------------------------------------------------------------
+Autores: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (et al.)
+Licencia: CC0 1.0 (dominio público, sin derechos reservados)
+Fuente: https://opengameart.org/content/the-free-firearm-sound-library
+Usado: recortes de AR-15, AK-47, 1911, Walther PPQ, Carl Gustav M45, PPSh,
+Mosin Nagant, Springfield 1917, Arisaka, Tikka T3, Savage 10, Benelli Nova
+y Charles Daly (comprimidos a Opus dentro de index.html).
+
+------------------------------------------------------------
+Sonidos de impactos en metal: «Metal Impact Sounds»
+------------------------------------------------------------
+Licencia: CC0 1.0
+Fuente: https://opengameart.org/content/metal-impact-sounds
+Usado: bing1, bong1, clink1, clink2, clink3, thud2, thud3.
+
+------------------------------------------------------------
+Sonidos de impactos: «Impacts/Gun/sfx» (Eldritch Grim)
+------------------------------------------------------------
+Licencia: CC0 1.0
+Fuente: https://opengameart.org/node/158704
+Usado: Impact 1, 2, 4, 5, 9, 10 e Impact Gun 4.
