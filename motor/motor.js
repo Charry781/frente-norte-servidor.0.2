@@ -190,6 +190,7 @@ const ARB=[];function mkArb(){for(let lo=0;lo<2;lo++)for(let v=0;v<3;v++){const 
   for(let i=0;i<5;i++){const a=i/5*6.283,b=(i+1)/5*6.283,q=.075,P=[[Math.cos(a)*q,Math.sin(a)*q,0],[Math.cos(b)*q,Math.sin(b)*q,0],[Math.cos(b)*q*.6,Math.sin(b)*q*.6,.6],[Math.cos(a)*q*.6,Math.sin(a)*q*.6,.6]];for(const j of[0,1,2,0,2,3])V.push(...P[j],0,P[j][0]*8,P[j][1]*8,.1,.7,.5,.985)}
   const A=new Float32Array(V);ARB[lo*3+v]=vao(()=>{gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW);for(const[l,n,o]of[[0,4,0],[1,4,16],[2,2,32]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o)}return A.length/10});GEO.delete(ARB[lo*3+v])}}
 const CH=256,ACH=new Map();let ACN=-1;
+MN.arbOff=(x,y)=>{const k=Math.floor(y/CH)*1000+Math.floor(x/CH),e=ACH.get(k);if(e){for(const p of e)if(p)gl.deleteBuffer(p.b);ACH.delete(k)}};
 function arbVis(m){if(ACN!==MAPD.trees.length){for(const o of ACH.values())for(const p of o)if(p)gl.deleteBuffer(p.b);ACH.clear();ACN=MAPD.trees.length}const L=[],x0=Math.max(0,Math.floor((VW.x0+20-m)/CH)),x1=Math.min(Math.ceil(W/CH)-1,Math.floor((VW.x1-20+m)/CH)),y0=Math.max(0,Math.floor((VW.y0+20-m)/CH)),y1=Math.min(Math.ceil(H/CH)-1,Math.floor((VW.y1-20+m)/CH));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=y*1000+x;let e=ACH.get(k);if(!e){const X=x*CH,Y=y*CH,g_=[[],[],[]];for(const t of treesIn({x0:X+10,y0:Y+10,x1:X+CH-10,y1:Y+CH-10})){if(t.x<X||t.x>=X+CH||t.y<Y||t.y>=Y+CH)continue;const r=m4Rn(t.x*3.1+t.y*1.7),f=r(),d=r(),b=.84+.24*r();g_[f*3|0].push(t.x,t.y,t.r*1.06,d*6.283,5.2+t.r*(.95+.5*r()),b*(.93+.16*d),b,b*(.88+.2*r()))}e=g_.map(a=>{if(!a.length)return null;const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return{b:q,n:a.length/8}});ACH.set(k,e)}L.push(e)}return L}
 // ---- edificios
@@ -209,7 +210,7 @@ function casa(h,tipo){let e=KH.get(h);if(e&&!e.dead){e.f=MN.f;return e}if(MN.cas
 let QM=new Map(),QS=[],QC=[],LZ=new Bag(12),PA=new Bag(12),PB=new Bag(12);const PAL=['#000000'];const ANI=new WeakMap();
 const palId=c=>{if(!c||c=='#000')return 0;let i=PAL.indexOf(c);if(i<0)i=PAL.length<8?PAL.push(c)-1:0;return i};
 MN.put=(L,x,y,ang,o)=>{const sc=o&&o.sc||1,al=o&&o.al!==undefined?o.al:1,vu=!!(o&&o.dx),li=vu?Math.max(0,(sc-1)/.28*26)+(o.dx==7?8:0):0,c=Math.cos(ang),s=Math.sin(ang),so=o&&o.f==1?2:o&&o.s===0||al<.7?1:0;for(const p of L){let e=QM.get(p.m);if(!e)QM.set(p.m,e=[new Bag(12),new Bag(12)]);const px=(p.x||0)*sc,py=(p.y||0)*sc,b=[x+c*px-s*py,y+s*px+c*py,(p.h||0)*sc,ang+(p.a||0),(p.s||1)*sc,li,M4.li*.92,al,0,0,0,0];if(so!=2)e[0].push(...b);if(so!=1)e[1].push(...b)}return true};
-MN.sol=(o,kd,tm,f,x,y,A,col,al,h0)=>{const now=ANIMT;let a=f,b=f,m=1;if(o&&typeof o=='object'){let s=ANI.get(o);if(!s)ANI.set(o,s={a:f,b:f,t:0});if(s.b!==f){const d=Math.abs(f-s.b)<2?.075:.13;s.a=now-s.t<s.d*.4?s.a:s.b;s.b=f;s.t=now;s.d=d}m=Math.min(1,(now-s.t)/(s.d||.1));a=s.a;b=s.b}const v=kd<4?kd:0,N=M4SD.n;QS.push(kd,x,y,A,M4U,v*N+a,v*N+b,m,tm,al,palId(col),h0||0,1.08)};
+MN.sol=(o,kd,tm,f,x,y,A,col,al,h0)=>{const now=ANIMT;let a=f,b=f,m=1;if(o&&typeof o=='object'){let s=ANI.get(o);if(!s)ANI.set(o,s={a:f,b:f,t:0});if(s.b!==f){const d=o._bd||(Math.abs(f-s.b)<2?.075:.13);s.a=now-s.t<s.d*.4?s.a:s.b;s.b=f;s.t=now;s.d=d}m=Math.min(1,(now-s.t)/(s.d||.1));a=s.a;b=s.b}const v=kd<4?kd:0,N=M4SD.n;QS.push(kd,x,y,A,M4U,v*N+a,v*N+b,m,tm,al,palId(col),h0||0,1.08)};
 MN.casa=(h,t)=>{const e=casa(h,t);if(e)QC.push(e);return!!e};
 MN.luz=(x,y,h,r,R,G,B,som,an,ab)=>{if(LZ.n<220&&inV(x,y,r))LZ.push(x,y,h,r,R,G,B,som?1:0,an||0,ab||0,MN.lv>2?14:9,0)};
 MN.par=(ad,x,y,h,rot,rx,ry,t,e,r,g_,b,a)=>(ad?PB:PA).push(x,y,h,rot,rx,ry,t,e,r,g_,b,a);
@@ -249,7 +250,7 @@ const PTs=()=>{const z=cam.z,nt=1-LIGHT,far=Math.max(1,Math.sqrt(1.6/Math.max(.4
  case'ring':{const r=q.r*e/.88;MN.par(1,q.x,q.y,.5,0,r,r,3,0,.5*sunL()*I,.45*sunL()*I,.36*sunL()*I,q.c?.5:.16*(1-e));break}
  case'frag':{const v=Math.hypot(q.vx,q.vy)*.014;MN.par(1,q.x,q.y,2+Math.sin(e*3.14)*3,Math.atan2(q.vy,q.vx),v,.32,2,0,12*I,5*I,1.2*I,1);break}
  case'spk':MN.par(1,q.x,q.y,1+Math.sin(e*3.14)*2,Math.atan2(q.vy||0,q.vx||1),Math.min(1.7,.3+Math.hypot(q.vx||0,q.vy||0)*.016),.16,2,0,11*I,5.5*I,1.4*I,1);break;
- case'deb':{const c=[[.055,.042,.03],[.27,.25,.22],[.7,.8,.86]][q.c||0];MN.par(0,q.x,q.y,.4+Math.sin(Math.min(1,e*1.1)*3.14)*Math.min(7,q.L*7),q.l*9+q.x,q.r*.5,q.r*.32,4,0,c[0],c[1],c[2],Math.min(1,I*4));break}
+ case'deb':{const c=[[.055,.042,.03],[.27,.25,.22],[.7,.8,.86],[.085,.13,.04]][q.c||0];MN.par(0,q.x,q.y,.4+Math.sin(Math.min(1,e*1.1)*3.14)*Math.min(7,q.L*7),q.l*9+q.x,q.r*.5,q.r*.32,4,0,c[0],c[1],c[2],Math.min(1,I*4));break}
  case'bld':MN.par(0,q.x,q.y,.6+Math.sin(e*3.14)*1.5,q.x,q.r*.42,q.r*.42,4,0,.12,.008,.006,I*.9);break;
  case'lt':if(nl++<90){const b=(q.r>20?2:.85)*I,r=q.r*(q.r>20?1.9:1.8);MN.luz(q.x,q.y,q.r>20?6:3.2,r,b*2.3,b*1.15,b*.42,q.r>20||nt>.5&&nl<12)}}}
  for(const k of SMK){if(k.dust){continue}if(!inV(k.x,k.y,k.r*2))continue;const T=k.T||32,age=T-k.t;if(age<(k.del||0))continue;const a=Math.min(1,k.t/9)*Math.min(1,(age-(k.del||0))/4);for(let i=0;i<9;i++){const an=i*2.4+k.x*.01,rr=k.r*(i?.3+.5*(i/9):0),x=k.x+Math.cos(an+k.t*.05)*rr,y=k.y+Math.sin(an+k.t*.05)*rr,c=.27+.045*(i%3);MN.par(0,x,y,9+i*.6,an+k.t*.06*(i&1?1:-1),k.r*.78,k.r*.78,0,.3,c,c*1.01,c*.97,a*.36)}}};
@@ -283,7 +284,7 @@ MN.flush=()=>{if(!MN.on)return;const t0=performance.now();MN.tri=0;try{
  // sol: el mismo del juego; de noche, la luna
  let sx=SUN.x*.78,sy=SUN.y*.78;const l=Math.hypot(sx,sy);if(l>1.7){sx*=1.7/l;sy*=1.7/l}sx+=(.62-sx)*(1-L);sy+=(.55-sy)*(1-L);
  const mx=vw*.12,my=vh*.12,ex=vw/2+16+mx,ey=vh/2+16+my;let qh=0;for(const e of QC)qh=(qh*31+(e.i||(e.i=++MN.ids)))|0;
- const sk=vw.toFixed(2)+'|'+vh.toFixed(2)+'|'+QC.length+'|'+qh+'|'+MAPD.trees.length+'|'+(cam.z*dpr<(MN.lv>1?2.6:4)),fix=SF.k===sk&&Math.abs(M3.x-SF.x)<mx&&Math.abs(M3.y-SF.y)<my&&Math.abs(sx-SF.sx)+Math.abs(sy-SF.sy)<.006&&MN.f-SF.f<900;
+ const sk=vw.toFixed(2)+'|'+vh.toFixed(2)+'|'+QC.length+'|'+qh+'|'+MAPD.trees.length+'.'+ARBV+'|'+(cam.z*dpr<(MN.lv>1?2.6:4)),fix=SF.k===sk&&Math.abs(M3.x-SF.x)<mx&&Math.abs(M3.y-SF.y)<my&&Math.abs(sx-SF.sx)+Math.abs(sy-SF.sy)<.006&&MN.f-SF.f<900;
  if(!fix){SF.k=sk;SF.x=M3.x;SF.y=M3.y;SF.sx=sx;SF.sy=sy;SF.f=MN.f}sx=SF.sx;sy=SF.sy;
  CU={C:[M3.x,M3.y,2*z/w,-2*z/h],O:[2*M3.X/w-1,1-2*M3.Y/h,M3.D,Math.max(1e-4,M3.s)],S:[sx,sy,ex,ey],T:[ANIMT%3600,L,WIND.x,WIND.y],B:[SF.x,SF.y]};
  const wx=WX.k?WX.v:0,OSC=1-.34*L/* día más oscuro; la noche queda igual */,sC=mz([.11,.15,.27],mz([1.92,1.76,1.5],[2.3,1.34,.72],hot),L).map(v=>v*(1-.42*wx)*OSC),kC=mz([.055,.08,.15],mz([.3,.36,.46],[.3,.27,.34],hot),L).map(v=>v*(1+.12*wx)*OSC),bC=mz([.02,.02,.03],[.1,.09,.06],L);

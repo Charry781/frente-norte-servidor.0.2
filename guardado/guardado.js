@@ -4,7 +4,7 @@
 var GDV=('UID VRPT U F RKI sup esup ai WIN STATS SURR DIF SBX SBXT sqn NOISE HEARD DRT DHN LRN LDZ CLK DOWN LAG BND SATJ SATCD EVT EVN CAN JTT JTM JTL LDTM LDM WX WXV WXH SQJC HEAL HWT HWN ENFC PADC PRKC MIS REB SQRB REBN BODY CPSEE '+
  'CPT CPM CPN CPC CPA CPQ CPG CASH CFS CFN CMP CMSV FALL HACD HMS BDR BDF SMK GREN GRN_N SMKT PPT HMVL MSH SHL HSN LMID LAU LMT HTT TRT TRNN TZT TZNT TRN KITN WIRE FTT WCT NVB UPG UCD DRPS UPCT AISH LOOTT IQC AMST AMSN CAST BCOL CASN GTR BCN '+
  'POLV TWR ANT FORT SUPP FAC AAS HOSP MORT CSUP WALLS BLX DV FPV NET ATH PINGS ALT LOWSUP MNN MNSQ MNC MNT FXN DGT R2T CCN CCF MGO MBN HMGR HMC HMF HMT LDT LRT LD_ SQC SQCt CQN PIS TRA LTT LTV LTW LTB LTN LTC HACT SQT AMB ART RET FTM PSN RSN RSEN '+
- 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT cam STC STT EWS DEC TRAN FACX MINA MINQ MINT').split(' ');
+ 'FLR SQTT aT CT CMS SNN CONT ePlan INT INTS HIC AIS PRT NVK NVLT AFT NLOG NLOGV PLN LXS LXV MEC HBQ BHT FEX AHT CBT NVT AIC AIP SGL SGAT GFM grpKey GPT RID MGID MG BH THS thT OPR OPC GT cam STC STT EWS DEC TRAN ARB ARBH ARQ FACX MINA MINQ MINT').split(' ');
 // objetos fijos del mapa y tablas: no se copian; se guarda la ruta para volver a apuntar al mismo objeto
 var GDA=()=>({HQ,DEP,VIL,HSL,MAPD,CMO,SLBC,K,WP,SQ,BASEP,WPMIN,REBW,PIST,NVP,HAW});
 // lo que cambia dentro de esos objetos fijos
@@ -51,7 +51,7 @@ function gdMeter(S){const L=S.N,O=new Array(L.length),T={Uint8Array,Int8Array,Ui
  for(const[i,o,sl,dq]of S.C){const h=HSL[i];if(!h)continue;for(const k in o)h[k]=v(o[k]);h.slots.forEach((s,j)=>s.id=sl[j]||null);h.doors.forEach((d,j)=>d.q=dq[j]||0)}
  for(const t of TRN)stampTr(t.pts);for(const e of STC.values())for(const[j]of e.C){nav[j]=1;cst[j]=0}
  for(const w of WALLS)for(const c of w.ch)if(c.on&&!c.dead)for(const[j]of c.cells||[]){WG[j]=1;nav[j]=1;cst[j]=0}
- NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick();baseLay()}catch(e){console.warn(e)}NLOGV++}
+ NAVV++;WEAR.length=0;for(const m of S.W||[])wearAdd(m);arbSync(1);sel.clear();LASTU.clear();try{NVF=1;DNS=-1;dayTick();baseLay()}catch(e){console.warn(e)}NLOGV++}
 // ---------- compresión y almacén (IndexedDB)
 var gdFlujo=async(b,F_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(F_)).arrayBuffer());
 var gdZip=async t=>{const b=new TextEncoder().encode(t);try{return await gdFlujo(b,new CompressionStream('gzip'))}catch(e){return b}};
