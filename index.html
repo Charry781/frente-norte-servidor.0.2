@@ -460,12 +460,13 @@ body.rep #nhDock,body.rep #ord,body.rep #mem,body.rep #nh,body.rep #bar,body.rep
 /* HUD suave (richi): menos color y menos opacidad para ver el campo de batalla; sin avisos bajo el reloj (quedan en la pestaña Avisos) */
 #feed{display:none!important}
 /* pedido de extracción: aceptar o rechazar */
-#evq{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:12;display:flex;flex-direction:column;gap:6px;width:min(330px,calc(100vw - 16px))}#evq[hidden]{display:none}
+/* va debajo del reloj, donde salían los avisos */
+#evq{position:fixed;right:10px;top:70px;z-index:12;display:flex;flex-direction:column;gap:6px;width:min(300px,calc((100vw - 24px)/var(--hz,1)))}#evq[hidden]{display:none}
 .eq{position:relative;box-sizing:border-box;padding:10px 12px 12px;background:rgba(10,13,11,.86);border:1px solid rgba(200,210,200,.16);color:#e8ece6;font:500 14px/1.3 'Barlow',sans-serif;display:grid;gap:3px}.eq b{font-weight:700;font-size:15px}.eq span{color:rgba(225,230,224,.8)}.eq div{display:flex;gap:6px;margin-top:7px}
 .eq button{flex:1;min-height:36px;font:700 14px 'Barlow',sans-serif;color:#eef2ec;background:rgba(255,255,255,.09);border:1px solid rgba(200,210,200,.2);border-radius:2px;cursor:pointer}.eq button[data-a="1"]{background:#3f7d42;border-color:#5aa05d}.eq button[data-a="v"]{flex:0 0 58px}.eq button:hover{filter:brightness(1.2)}
 .eq i{position:absolute;left:0;bottom:0;height:3px;background:rgba(200,215,200,.55);transition:width .25s linear}.eq.u i{background:#d9705f}
-body.tch #evq{top:calc(110px + env(safe-area-inset-top))}body.tch .eq button{min-height:44px}
-@media(max-height:480px){body.tch #evq{top:52px}.eq{padding:7px 10px 9px}.eq div{margin-top:4px}}
+@media(max-width:760px){#evq{top:58px;right:6px}}body.tch #evq{top:52px;right:calc(6px + env(safe-area-inset-right))}@media(max-width:760px){body.tch #evq{top:calc(106px/var(--hz,1))}}body.tch .eq button{min-height:44px}
+@media(max-height:480px){.eq{padding:7px 10px 9px}.eq div{margin-top:4px}}
 #nh{--nb:rgba(10,13,11,.5)!important;--nl:rgba(200,210,200,.1)!important}
 .nhP,#nhBox,.nhC{background-image:none!important;background-color:rgba(10,13,11,.5)!important;box-shadow:none!important}
 #nhL,#nhR,#ord,#mem{background-color:rgba(10,13,11,.5)!important;box-shadow:none!important}
@@ -715,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.126.1';
+const GAMEVER='5.127.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -6250,7 +6251,7 @@ let BHT=0;function baseHeal(dt){for(const h of HBQ)if((h.t-=dt)<=0){HOSP.push({s
   if(u.hp>=M*.92||u.eng>0||u.inc||u.resup||u.bld||u.board||u.guard||u.route||u.fm||u.carry||u.cas||u.mt||u.pmed||u.force>0||u.hs!=null||Math.hypot(u.tx-u.x,u.ty-u.y)>4||!inSlab(u,8)&&!HL.some(h=>h.s==u.s&&D(h,u)<75))continue;const h=HL.filter(a=>a.s==u.s&&D(a,u)<260).sort((a,b)=>D(a,u)-D(b,u))[0];if(!h||D(h,u)<(h.enf?17:27))continue;const a=(u.id*2.4)%2.6+.27,dr=hOut(h),rr=h.enf?9+u.id%3*2.4:19,q={x:h.x+Math.cos(a)*rr,y:Math.max(dr.y+1.5,h.y+Math.sin(a)*(h.enf?rr+2:22))};if(!okPt(q)){q.x=dr.x;q.y=dr.y+3}u.hBk={h:h.id,x:u.x,y:u.y,o:u.mOrd||0};u.tx=q.x;u.ty=q.y;u.p=null}}
 // ===== ajustes: tamaño de la interfaz y resolución del juego =====
 var HUDZ=1,RSC=0,RSA=1;try{HUDZ=Math.max(.7,Math.min(1.4,+localStorage.getItem('fnHud')||1));RSC=Math.max(0,Math.min(150,+localStorage.getItem('fnRes')||0))}catch(e){}
-function hudZoom(v){if(v!=null){HUDZ=Math.max(.7,Math.min(1.4,v));try{localStorage.setItem('fnHud',String(HUDZ))}catch(e){}}let st=$('hudZ');if(!st){st=document.createElement('style');st.id='hudZ';document.head.appendChild(st)}const z=HUDZ,i=1/z;document.documentElement.style.setProperty('--hz',z);st.textContent=z==1?'':`#nhClk,#feed,#nhL,#nhR,#mem,#ord,#nhDock,#tut{zoom:${z}}#nhDock{width:min(860px,calc(${100*i}vw - 2*var(--nhw) - 20px))!important}`}
+function hudZoom(v){if(v!=null){HUDZ=Math.max(.7,Math.min(1.4,v));try{localStorage.setItem('fnHud',String(HUDZ))}catch(e){}}let st=$('hudZ');if(!st){st=document.createElement('style');st.id='hudZ';document.head.appendChild(st)}const z=HUDZ,i=1/z;document.documentElement.style.setProperty('--hz',z);st.textContent=z==1?'':`#nhClk,#evq,#feed,#nhL,#nhR,#mem,#ord,#nhDock,#tut{zoom:${z}}#nhDock{width:min(860px,calc(${100*i}vw - 2*var(--nhw) - 20px))!important}`}
 function resSet(v){RSC=v;RSA=1;try{localStorage.setItem('fnRes',String(v))}catch(e){}rs();BG=null;gmSet()}
 const resTxt=()=>`${cv.width} × ${cv.height}`;
 const gpuTxt=()=>{const r=(GLC._rn||'').replace(/^ANGLE \(|\)$/g,'').replace(/Direct3D.*|vs_.*|OpenGL.*|0x[0-9a-f]+/gi,'').replace(/^[^,]+, /,'').replace(/[(,\s]+$/,'').trim();return GL?`${r||'compatible'} · aceleración activada`:/swift|llvm|basic|software/i.test(GLC._rn||'')?'sin tarjeta gráfica disponible: se usa el procesador':'dibujo compatible'};
@@ -7965,7 +7966,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
+const NEWS=[{v:'5.127.0',a:['El pedido de extracción aparece debajo de la hora, donde salían antes los avisos'],q:['Recuadro con la vida de la base enemiga, junto al reloj']},
+ {v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
  {v:'5.126.0',a:['Tú decides las extracciones: cuando una escuadra pide que la saquen aparece un recuadro con Aceptar, Rechazar y Ver, que lleva la cámara hasta ella','Ningún helicóptero ni vehículo sale a una extracción hasta que aceptas. Si rechazas, la escuadra sigue en combate y no insiste en 2 minutos','Tienes 30 segundos para responder; si no respondes no sale nadie y la escuadra puede volver a pedirlo'],q:['Extracciones que salían sin preguntarte']},
  {v:'5.125.0',a:['Los soldados tienen criterio con el lanzacohetes: antes de disparar miran si hay compañeros cerca del blanco, si una pared les tapa el tiro y si hay alguien detrás. Si es peligroso esperan, usan la pistola o buscan otro ángulo','Fuego amigo con los lanzacohetes: la explosión también hiere a los tuyos, y si estalla muy cerca puede matar al que disparó','El fuego que sale por detrás del lanzacohetes hace daño a quien esté a su espalda'],q:['De cerca, el lanzacohetes gastaba un cohete cuando en realidad disparaba la pistola']},
 {v:'5.124.0',a:['Cada partida empieza a una hora al azar: amanecer, mañana, mediodía, tarde, atardecer o noche. El reloj sigue desde ahí. También vale para sandbox, cooperativo, en línea y misiones','Las misiones nocturnas siguen siendo de noche; el tutorial y el desafío semanal conservan su hora fija para que sean iguales para todos','Al amanecer las sombras salen del lado por donde nace el sol'],q:[]},
@@ -8524,7 +8526,7 @@ var NHMAP=false,NHB=160;
 (function(){
  const body=document.body,nh=document.createElement('div');nh.id='nh';nh.hidden=true;
  nh.innerHTML=`<div class="nhP" id="nhTools"></div>
-<div class="nhP" id="nhClk"><div class="c"><span class="nhLbl">Hora</span><b id="nhHora">--:--</b></div><div class="c"><span class="nhLbl" id="nhAtL">Atardecer</span><b class="s" id="nhAt">--</b></div><div class="c"><span class="nhLbl">Partida</span><b class="s" id="nhGT">00:00</b></div><div class="c" title="Vida de tu cuartel general"><span class="nhLbl">Tu base</span><b class="s" id="nhB0" style="color:#8fdc7c">100 %</b></div><div class="c" title="Vida del cuartel general enemigo"><span class="nhLbl">Enemiga</span><b class="s" id="nhB1" style="color:#ff9a8f">100 %</b></div></div>
+<div class="nhP" id="nhClk"><div class="c"><span class="nhLbl">Hora</span><b id="nhHora">--:--</b></div><div class="c"><span class="nhLbl" id="nhAtL">Atardecer</span><b class="s" id="nhAt">--</b></div><div class="c"><span class="nhLbl">Partida</span><b class="s" id="nhGT">00:00</b></div><div class="c" title="Vida de tu cuartel general"><span class="nhLbl">Tu base</span><b class="s" id="nhB0" style="color:#8fdc7c">100 %</b></div></div>
 <div class="nhP" id="nhL"><div id="nhSelH"><b id="nhSelT">Sin selección</b><button id="nhSqB" hidden>Ver escuadrón</button></div><div class="nhE">Selecciona un escuadrón o un soldado para ver su estado. Clic en un soldado de la lista para verlo solo.</div></div>
 <div class="nhP" id="nhR"><span class="nhLbl" style="color:#9fc0ff">Órdenes</span><div class="nhE">Selecciona tropas o vehículos para darles órdenes.</div></div>
 <div class="nhP" id="nhDock"><div id="nhChips">
@@ -8564,7 +8566,7 @@ var NHMAP=false,NHB=160;
   const t=Math.floor(GT),c=Math.floor(dayT());setT('nhHora',hora(c));setT('nhGT',(t>=3600?Math.floor(t/3600)+':':'')+two(Math.floor(t/60)%60)+':'+two(t%60));
   if(c<900){setT('nhAtL','Atardecer');setT('nhAt','19:00 · en '+mmss(900-c))}else if(c<1080){setT('nhAtL','Anochece');setT('nhAt','21:00 · en '+mmss(1080-c))}else if(c<1980){setT('nhAtL','Amanecer');setT('nhAt','07:00 · en '+mmss(1980-c))}else{setT('nhAtL','Día pleno');setT('nhAt','09:00 · en '+mmss(DAYC-c))}
   let tr=0,vh=0;for(const u of U){if(u.s!=ME||u.hp<=0)continue;if(isV(u))vh++;else if(K[u.k]&&u.k!='drn')tr++}
-  nlogDraw();lxCards();lxDraw();setT('nhB0',Math.max(0,Math.ceil(HQ[ME].hp/6))+' %');setT('nhB1',Math.max(0,Math.ceil(HQ[1-ME].hp/6))+' %');setT('nhTr',tr);setT('nhVh',vh);setT('nhSup',Math.floor(sup));setT('nhRate','+100 en '+Math.ceil(RET[ME]||0)+' s');setT('nhCs',Math.floor(CSUP[ME]||0));setT('nhCash','$'+(CASH[ME]||0));
+  nlogDraw();lxCards();lxDraw();setT('nhB0',Math.max(0,Math.ceil(HQ[ME].hp/6))+' %');setT('nhTr',tr);setT('nhVh',vh);setT('nhSup',Math.floor(sup));setT('nhRate','+100 en '+Math.ceil(RET[ME]||0)+' s');setT('nhCs',Math.floor(CSUP[ME]||0));setT('nhCash','$'+(CASH[ME]||0));
   const us=[...sel].filter(u=>u.s==ME&&u.hp>0);body.classList.toggle('nhSel',us.length>0);let T='Sin selección',sq=false;
   if(us.length==1){const u=us[0];T=isV(u)?(vN(u)||'Vehículo'):'Tropa · '+(NM[u.k]||u.k);if(u.sq&&!isV(u))sq=U.some(o=>o!==u&&o.s==ME&&o.sq==u.sq&&o.hp>0&&!o.inside)}
   else if(us.length>1){const g=new Set(us.map(u=>u.sq||0));T=(g.size==1&&!g.has(0)?'Escuadrón':'Selección')+' · '+us.length+(us.length==1?' tropa':' tropas')}
