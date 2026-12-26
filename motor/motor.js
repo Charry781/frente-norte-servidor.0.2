@@ -242,12 +242,13 @@ MN.over=()=>{if(MN.on&&g!==MN.g){g=G3=MN.g;g.globalAlpha=1;g.globalCompositeOper
 // dibuja fn encima de los modelos aunque estemos en la capa de suelo
 MN.sup=fn=>{if(!MN.on||g===MN.g)return fn();const u=g,t=u.getTransform();g=G3=MN.g;g.save();g.setTransform(t);g.globalAlpha=u.globalAlpha;try{return fn()}finally{g.restore();g=G3=u}};
 // ---- efectos del juego -> partículas y luces
+const POL=[[.3,.23,.15],[.46,.44,.39],[.72,.8,.84]],PT0=[.27,.2,.13],PT1=[.085,.062,.042];
 const PTs=()=>{const z=cam.z,nt=1-LIGHT,far=Math.max(1,Math.sqrt(1.6/Math.max(.4,z)));let nl=0;for(const q of PT){if(!inV(q.x,q.y,(q.r||2)*3.5+4))continue;const e=q.l/q.L,I=1-e;
  switch(q.t){case'sm':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*2.2)*1.5,fa=Math.min(1,e*(q.L>1.5?6:3)),k=Math.pow(q.g,2.2)*.95;MN.par(0,q.x,q.y,2+q.r*.7+e*7,q.rot+e*.6,r,r,0,e,k,k*.985,k*.95,Math.min(1,q.al*fa*Math.pow(I,.8)*1.7));break}
- case'dst2':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*1.6)*1.5;MN.par(0,q.x,q.y,1+q.r*.4+e*2,q.rot||0,r,r,0,q.d?.2+e*.75:e*.8,...(q.d?[.085,.062,.042]:[.27,.2,.13]),(q.d?.82:.66)*Math.min(1,q.l/(q.d?.06:.35))*Math.pow(I,1.2));break}
- case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();const c=[[.3,.23,.15],[.46,.44,.39],[.72,.8,.84]][q.c||0];MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,c[0],c[1],c[2],.6*I);break}
+ case'dst2':{if(q.rot==null)q.rot=R(0,6.283);const r=q.r*(1+e*1.6)*1.5;MN.par(0,q.x,q.y,1+q.r*.4+e*2,q.rot||0,r,r,0,q.d?.2+e*.75:e*.8,(q.d?PT1:PT0)[0],(q.d?PT1:PT0)[1],(q.d?PT1:PT0)[2],(q.d?.82:.66)*Math.min(1,q.l/(q.d?.06:.35))*Math.pow(I,1.2));break}
+ case'dust':{const r=q.r*(1+e*1.5)*1.45;if(q._h==null)q._h=Math.random();const c=POL[q.c||0];MN.par(0,q.x,q.y,.6+e,q._h*6.28,r,r,0,e*.8,c[0],c[1],c[2],.6*I);break}
  case'mzs':{const D=MZD[q.w]||MZD.fus,L=q.len*far*(1+e*.25),i=Math.pow(I,1.3),v=q.v||0;let n=0;for(const[a,l,w,b]of D.l)for(const sg of a?[-1,1]:[1]){const j=Math.sin(v*97+n*2.3),A=q.a+sg*a+j*.09,Z=L*l*(1+j*.16),c=Math.cos(A),s=Math.sin(A),k=i*b*Math.min(1,6/D.L)**.45;n++;MN.par(1,q.x+c*Z*.45,q.y+s*Z*.45,3,A+Math.PI,Z*.62,L*w*.62,2,0,6.4*k,2.35*k,.5*k,1)}
-  if(q.w!='sil'){const w=L*Math.max(.16,D.l[0][2]);MN.par(1,q.x+Math.cos(q.a)*w*.4,q.y+Math.sin(q.a)*w*.4,3,q.a,w*1.5,w*1.15,5,0,...[6,3.5,1.35].map(c=>c*i*Math.min(1,6/D.L)**.45),1)}break}
+  if(q.w!='sil'){const w=L*Math.max(.16,D.l[0][2]),k=i*Math.min(1,6/D.L)**.45;MN.par(1,q.x+Math.cos(q.a)*w*.4,q.y+Math.sin(q.a)*w*.4,3,q.a,w*1.5,w*1.15,5,0,6*k,3.5*k,1.35*k,1)}break}
  case'flash':{const r=q.r*(1.2+e);MN.par(1,q.x,q.y,3,0,r*1.1,r*1.1,5,0,4.2*I,2.7*I,1.3*I,1);break}
  case'fire':{const r=q.r*(.75+e*.85);if(q.rot==null)q.rot=R(0,6.283);MN.par(1,q.x,q.y,2+e*3,q.rot,r,r,1,e,1,1,1,1);MN.par(1,q.x+Math.cos(q.rot)*r*.35,q.y+Math.sin(q.rot)*r*.35,3+e*4,q.rot+2,r*.75,r*.75,1,Math.min(1,e*1.15),1,1,1,1);break}
  case'ring':{const r=q.r*e/.88;MN.par(1,q.x,q.y,.5,0,r,r,3,0,.5*sunL()*I,.45*sunL()*I,.36*sunL()*I,q.c?.5:.16*(1-e));break}
