@@ -708,7 +708,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.110.0';
+const GAMEVER='5.110.1';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -722,7 +722,13 @@ const clr=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,L=Math.sqrt(dx*dx+dy*dy);if(L<
  const iw=1/CW,ih=1/CH,bx=x0*iw,by=y0*ih,sx=dx/n*iw,sy=dy/n*ih;for(let i=a;i<=b;i++){const fx=bx+sx*i,fy=by+sy*i;if(fx<0||fy<0)continue;const c=fx|0,r=fy|0;if(c>=NW||r>=NH)continue;const k=r*NW+c;if(TG[k]===2){const hc=HC?HC[k]:0;if(!hc)return 0;if(hc!==hl){hl=hc;if(hWallT(HSL[hc-1],x0,y0,x1,y1)<=1)return 0}continue}if(H_&&(i&3)===0&&H_[k]>h0+(h1-h0)*(i/n)+1)return 0}return 1};
 // línea de tiro estricta (4.44): sin atajo a corta distancia; s0/s1 = tramo libre en cada punta (más largo si el tirador está dentro de una casa, junto a la ventana)
 const clr2=(x0,y0,x1,y1,s0,s1)=>{const dx=x1-x0,dy=y1-y0,L=Math.sqrt(dx*dx+dy*dy);if(L<2.5)return 1;const HC=hCell();let hl=0;if(L>60&&!clr(x0,y0,x1,y1))return 0;const n=Math.ceil(L/1.5);for(let i=1;i<n;i++){const t=i/n,dd=t*L;if(dd<s0||L-dd<s1)continue;const c=Math.floor((x0+dx*t)/CW),r=Math.floor((y0+dy*t)/CH);if(c<0||r<0||c>=NW||r>=NH)continue;const k=r*NW+c;if(TG[k]==2){const hc=HC?HC[k]:0;if(!hc)return 0;if(hc!==hl){hl=hc;if(hWallT(HSL[hc-1],x0,y0,x1,y1)<=1)return 0}}}if(L<16&&hWallNear(x0,y0,x1,y1))return 0;return 1};
-const losUO=(u,o)=>fly(o)||clr2(u.x,u.y,o.x,o.y,u.hs!=null?6:1.2,o.hs!=null?6:(o.k?1.2:8));
+// 5.109.1: memoria de líneas: si los dos extremos siguen exactamente en el mismo punto, el resultado es el mismo y no se traza otra vez.
+// Cada casilla guarda x0,y0,x1,y1, tipo y hora; se olvida a los 0,7 s por si cambia el mapa
+const LMN=1<<15,LMD=new Float64Array(LMN*6).fill(NaN),LMR=new Uint8Array(LMN);
+const losM=(x0,y0,x1,y1,q,s0,s1)=>{const h=(Math.imul((x0*64)|0,73856093)^Math.imul((y0*64)|0,19349663)^Math.imul((x1*64)|0,83492791)^Math.imul((y1*64)|0,50331653)^q*7919),i=(h^h>>>15)&(LMN-1),k=i*6;
+ if(LMD[k]===x0&&LMD[k+1]===y0&&LMD[k+2]===x1&&LMD[k+3]===y1&&LMD[k+4]===q&&LMD[k+5]>CLK&&LMD[k+5]<=CLK+.7)return LMR[i];
+ const v=q?clr2(x0,y0,x1,y1,s0,s1):clr(x0,y0,x1,y1);LMD[k]=x0;LMD[k+1]=y0;LMD[k+2]=x1;LMD[k+3]=y1;LMD[k+4]=q;LMD[k+5]=CLK+.7;LMR[i]=v?1:0;return LMR[i]};
+const losUO=(u,o)=>{if(fly(o))return true;const s0=u.hs!=null?6:1.2,s1=o.hs!=null?6:o.k?1.2:8;return losM(u.x,u.y,o.x,o.y,1+(s0>2?1:0)+(s1>7?4:s1>2?2:0),s0,s1)};
 const trees=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,L=Math.sqrt(dx*dx+dy*dy),n=Math.max(1,Math.ceil(L/6));for(let i=Math.max(1,Math.ceil(8/(L/n)));i<n;i++){const t=i/n,c=Math.floor((x0+dx*t)/CW),r=Math.floor((y0+dy*t)/CH);if(c>=0&&r>=0&&c<NW&&r<NH&&TG[r*NW+c]==1)return 1}return 0};
 const inSec=(u,p)=>{if(!u.sec)return true;const a=Math.atan2(p.y-u.y,p.x-u.x);return Math.abs(((a-u.sec.a)%6.2832+9.4248)%6.2832-3.1416)<=u.sec.h};
 let DV=[];const CONC=45,hid=p=>!!p.k&&!isH(p)&&p.k!='drn'&&p.k!='uav'&&p.k!='mor'&&p.k!='fpv'&&p.k!='fp6'&&!(p.rev>CLK)&&ter(p)==1;
@@ -730,7 +736,8 @@ let DV=[];const CONC=45,hid=p=>!!p.k&&!isH(p)&&p.k!='drn'&&p.k!='uav'&&p.k!='mor
 // cada objetivo se recalcula en un momento distinto (según su id): antes tocaban todos en el mismo paso y ese paso pesaba el triple
 // en lo que no es un soldado (estructuras, drones) la memoria va oculta: guarda soldados y rompía el envío en línea y las repeticiones al pasarlo a texto
 const visC=p=>{const q=[-1,-1,0,0,0,0,false,false,null,null];if(p instanceof UNI)p._vc=q;else Object.defineProperty(p,'_vc',{value:q,writable:true,configurable:true});return q};
-const vis=(s,p)=>{if(REP&&REP.all)return true;const t=(CLK*10/LODF+(p.id&7)*.125)|0,c=p._vc;if(c&&c[s]===t&&Math.abs(c[s+2]-p.x)<2&&Math.abs(c[s+4]-p.y)<2)return c[s+6];const r=vis0(s,p),q=c||visC(p);q[s]=t;q[s+2]=p.x;q[s+4]=p.y;q[s+6]=r;return r};
+// 5.109.1: «no lo vemos» vale dos turnos (~0,2 s): es lo más caro, porque obliga a probar con todos los observadores cercanos
+const vis=(s,p)=>{if(REP&&REP.all)return true;const t=(CLK*10/LODF+(p.id&7)*.125)|0,c=p._vc;if(c&&(c[s]===t||c[s]===t-1&&!c[s+6])&&Math.abs(c[s+2]-p.x)<2&&Math.abs(c[s+4]-p.y)<2)return c[s+6];const r=vis0(s,p),q=c||visC(p);q[s]=t;q[s+2]=p.x;q[s+4]=p.y;q[s+6]=r;return r};
 // quien está en una casa sin haber disparado: se le ve de muy cerca, o si está asomado y hay línea directa a su ventana (WSI: desde otra casa, WSO: desde fuera)
 const WSI=95,WSO=42;
 const winSeen=(s,p)=>{const H=HSL[p.hs],sl=H&&H.slots[p.sl],up=!!sl&&!sl.inr&&!p._hid&&!p._hin&&D(p,sl)<1.6,nv=Math.max(NVF,.35);
@@ -1287,7 +1294,7 @@ function wearAdd(m){if(!started)return;if(m.x<0||m.y<0||m.x>W||m.y>H)return;if(m
  const e=(m.r||2)*1.8+(m.t=='tk'?Math.hypot(m.x1-m.x,m.y1-m.y):0)+2;for(let ty=Math.floor((m.y-e)/TS);ty<=Math.floor((m.y+e)/TS);ty++)for(let tx=Math.floor((m.x-e)/TS);tx<=Math.floor((m.x+e)/TS);tx++){const c=TCACHE.get(tx+','+ty);if(!c)continue;const x=c.getContext('2d');x.save();x.setTransform(TSC,0,0,TSC,-tx*TS*TSC,-ty*TS*TSC);wearMark(x,m);x.restore();c._v=(c._v||0)+1;const ox=tx*TS,oy=ty*TS;wDirt(c,(m.x-we-ox)*TSC,(m.y-we-oy)*TSC,(m.x+we-ox)*TSC,(m.y+we-oy)*TSC)}WEARD=1;WEARV++}
 // 5.100.2: zonas de un lienzo que cambiaron desde que se subió a la tarjeta gráfica. Antes una huella obligaba a subir otra vez el mapa entero (20 MB) cada 3 s
 function wDirt(c,x0,y0,x1,y1){if(!GLON)return;const L=c._d||(c._d=[]);x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(c.width,Math.ceil(x1));y1=Math.min(c.height,Math.ceil(y1));if(x1<=x0||y1<=y0)return;
- for(const q of L){const a=Math.min(q[0],x0),b=Math.min(q[1],y0),d=Math.max(q[2],x1),e=Math.max(q[3],y1);if(d-a<=256&&e-b<=256){q[0]=a;q[1]=b;q[2]=d;q[3]=e;return}}if(L.length<60)L.push([x0,y0,x1,y1]);else L.all=1}
+ for(const q of L){const a=Math.min(q[0],x0),b=Math.min(q[1],y0),d=Math.max(q[2],x1),e=Math.max(q[3],y1);if(d-a<=256&&e-b<=256){q[0]=a;q[1]=b;q[2]=d;q[3]=e;return}}if(L.length<240)L.push([x0,y0,x1,y1]);else L.all=1}
 function wearTick(){if(WEARD&&!(wearTick.t>CLK)){WEARD=0;wearTick.t=CLK+.5}
  for(const v of U){if(!isV(v)||v.inside)continue;if(isH(v)){v._tkx=null;continue}if(v._tkx==null){v._tkx=v.x;v._tky=v.y;continue}const d=Math.hypot(v.x-v._tkx,v.y-v._tky);if(d<3.5)continue;if(d<20&&!onRoad(v)){const[hx,hy]=VDIM[v.k]||[6,3];wearAdd({t:'tk',x:v._tkx,y:v._tky,x1:v.x,y1:v.y,hw:v.k=='moto'?0:hy*.75,tw:v.k=='ifv'?1.1:.6})}v._tkx=v.x;v._tky=v.y}}
 const BASEC=document.createElement('canvas');BASEC.width=Math.round(W/MS);BASEC.height=Math.round(H/MS);BASEC.getContext('2d').setTransform(1/MS,0,0,1/MS,0,0);paintAll(BASEC.getContext('2d'),null);
@@ -1340,7 +1347,7 @@ function glSize(){if(!GLX.p)return;const r=cv.getBoundingClientRect();if(GLC.wid
 function glBG(z,shx,shy){if(!glInit())return bgDraw(z,shx,shy);const gl=GL;GLX.f++;glSize();const cw=cv.width,ch=cv.height,aA=MN.on?0:GLX.aA;if(!MN.on){gl.viewport(0,0,cw,ch);gl.clearColor(.145,.176,.165,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(GLX.p)}gl.bindBuffer(gl.ARRAY_BUFFER,GLX.b);gl.enableVertexAttribArray(aA);gl.vertexAttribPointer(aA,4,gl.FLOAT,false,0,0);
  if(!MN.on)gl.uniform4f(GLX.uM,2*z/cw,-2*z/ch,2*(-cam.x*z+shx)/cw-1,1-2*(-cam.y*z+shy)/ch);gl.disable(gl.BLEND);
  // mapa base (versión reducida), se vuelve a subir cuando cambia el mapa o hay marcas nuevas (máximo cada 0,8 s y solo las zonas marcadas)
- let L=1;const bw=()=>baseLvl(L);while(bw().width>GLX.max&&L<3)L++;const B=baseLvl(L),now=performance.now();let bv=GLX.tx.get(B);const want=BASEV*1e6+WEARV;if(!bv||(bv.v!==want&&(BASEV!==GLX.bv||now-GLX.bt>800))){GLX.bv=BASEV;GLX.bt=now;glTex(B,want)}else bv.f=GLX.f;
+ let L=1;const bw=()=>baseLvl(L);while(bw().width>GLX.max&&L<3)L++;const B=baseLvl(L),now=performance.now();let bv=GLX.tx.get(B);const want=BASEV*1e6+WEARV;if(!bv||(bv.v!==want&&(BASEV!==GLX.bv||now-GLX.bt>800&&(cam.z<=.6||now-GLX.bt>12e4)))){GLX.bv=BASEV;GLX.bt=now;glTex(B,want)}else bv.f=GLX.f;
  glQuad(GLX.tx.get(B).t,0,0,W,H,0,0,1,1);
  // detalle por cuadros: con zoom medio y cercano
  if(cam.z>.6){const v={x0:cam.x,y0:cam.y,x1:cam.x+cv.clientWidth/cam.z,y1:cam.y+cv.clientHeight/cam.z},cx=(v.x0+v.x1)/2,cy=(v.y0+v.y1)/2;const L_=[],T0=performance.now(),TB=Math.min(QL==0?5:QL==1?8:12,Math.max(2.5,FHZ*.4)),UPM=FHZ<10?2:3;let mk=0;
@@ -1348,7 +1355,7 @@ function glBG(z,shx,shy){if(!glInit())return bgDraw(z,shx,shy);const gl=GL;GLX.f
   let up=0;for(const[tx,ty]of L_){const k=tx+','+ty;let t=TCACHE.get(k);if(t){TCACHE.delete(k);TCACHE.set(k,t)}else if(mk<4&&(mk==0||performance.now()-T0<TB)){t=makeTile(tx,ty);mk++;TMADE++}if(!t)continue;const e=GLX.tx.get(t),tv=t._v||0;let tex;if(e&&e.v===tv){tex=e.t;e.f=GLX.f}else if(up<UPM){up++;tex=glTex(t,tv)}else if(e){tex=e.t;e.f=GLX.f}else continue;
    glQuad(tex,tx*TS,ty*TS,Math.min(W,(tx+1)*TS),Math.min(H,(ty+1)*TS),0,0,Math.min(1,(W-tx*TS)/TS),Math.min(1,(H-ty*TS)/TS))}}
  // liberar texturas de cuadros que ya no están en la caché
- if(GLX.f%120==0){const keep=new Set(TCACHE.values());for(let l=1;l<4;l++)keep.add(baseLvl(l));for(const[c,e]of GLX.tx)if(!keep.has(c)&&GLX.f-e.f>60){gl.deleteTexture(e.t);GLX.tx.delete(c)}}}
+ if(GLX.f%120==0){const keep=new Set(TCACHE.values());for(let l=1;l<4;l++)if(BPYR[l])keep.add(BPYR[l].c);for(const[c,e]of GLX.tx)if(!keep.has(c)&&GLX.f-e.f>60){gl.deleteTexture(e.t);GLX.tx.delete(c)}}}
 function bgDraw(z,shx,shy){const M=96,cw=cv.width,ch=cv.height,w=cw+2*M,h=ch+2*M,ox=Math.round(cam.x*z)-M,oy=Math.round(cam.y*z)-M,now=performance.now();if(z!==ZLAST){ZLAST=z;ZCH=now}let B=BG;g.setTransform(1,0,0,1,0,0);
  const fresh=B&&B.w===w&&B.h===h&&B.dmv===DMV&&B.s3===S3R&&B.det===(cam.z>1.15);
  // zoom distinto: mientras cambia se estira la imagen anterior; cuando se queda quieto se repinta por franjas en 4 cuadros
@@ -1433,28 +1440,31 @@ function uPath(u){const T={x:u.tx,y:u.ty};if(isV(u)||u.k=='drn')return findPath(
  if(Hs&&Hs.doors.length){const dr=hsDoor(Hs,Ht?Ht.h:T);out=hPts(Hs,[...hsRoute(Hs,u,dr.din),dr.din,{x:dr.x,y:dr.y}]);st={x:dr.x,y:dr.y}}
  if(Ht&&Ht.doors.length){const dr=hsDoor(Ht,st);return out.concat(findPath(st.x,st.y,dr.x,dr.y),[{x:dr.x,y:dr.y}],hPts(Ht,[dr.din,...hsRoute(Ht,dr.din,T),T]))}
  return out.concat(findPath(st.x,st.y,T.x,T.y))}
-const AHF=[],AHI=[];
+const AHF=new Float64Array(1<<20),AHI=new Int32Array(1<<20),NBX=[-1,0,1,-1,1,-1,0,1],NBY=[-1,-1,-1,0,0,1,1,1];
 // marchas largas a pie de la IA enemiga (tus tropas siguen tu ruta de siempre): el terreno abierto (lejos de árboles, casas y rocas) cuesta más, así la ruta va por los bordes con cobertura
 // el mapa de terreno abierto se calcula una vez, de a pocas filas por paso (~1 ms) para no dar tirones; hasta que está listo se usan las rutas normales
-let OPN=null,CVW=0,OPR=0;const HWC=2.2; // con el costo de terreno abierto la estimación también sube; si no, la búsqueda recorre el mapa entero
+let OPN=null,CVW=0,OPR=0,OPG=null,OPGR=0;const HWC=2.2; // con el costo de terreno abierto la estimación también sube; si no, la búsqueda recorre el mapa entero
 const OPC=new Uint8Array(TWc*THc);
 function opnStep(){const t0=performance.now();while(OPR<THc){const r=OPR++;for(let c=0;c<TWc;c++){let k=0;for(let a=0;a<3&&k<2;a++)for(let b=0;b<3&&k<2;b++){const p={x:Math.min(W-1,(c+(a+.5)/3)*TC),y:Math.min(H-1,(r+(b+.5)/3)*TC)};if(ter(p)==1||nearH(p)||rockCov(p)||treesNear(p.x,p.y,4).length)k++}OPC[r*TWc+c]=k>1?1:0}if(performance.now()-t0>1)return}
- const G=new Float32Array(TWc*THc);for(let r=0;r<THc;r++)for(let c=0;c<TWc;c++){let d=3;for(let y=Math.max(0,r-2);y<=Math.min(THc-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(TWc-1,c+2);x++)if(OPC[y*TWc+x])d=Math.min(d,Math.max(Math.abs(x-c),Math.abs(y-r)));G[r*TWc+c]=d/3}OPN=G}
+ if(!OPG){OPG=new Float32Array(TWc*THc);OPGR=0}const G=OPG;for(;OPGR<THc;OPGR++){if(performance.now()-t0>1.5)return;const r=OPGR;for(let c=0;c<TWc;c++){let d=3;for(let y=Math.max(0,r-2);y<=Math.min(THc-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(TWc-1,c+2);x++)if(OPC[y*TWc+x])d=Math.min(d,Math.max(Math.abs(x-c),Math.abs(y-r)));G[r*TWc+c]=d/3}}OPN=G;OPG=null}
 function findPath(x0,y0,x1,y1){CVW=0;if(!PV&&PS>=0&&!HUM(PS)&&OPN&&Math.hypot(x1-x0,y1-y0)>120){CVW=window.__CVW??3}try{return findPath_(x0,y0,x1,y1)}finally{CVW=0}}
 function findPath_(x0,y0,x1,y1){
  const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return[];
  const si=s0[1]*NW+s0[0],gi=g0[1]*NW+g0[0],gx=g0[0],gy=g0[1];sver++;
  // trayecto corto y despejado: en línea recta, sin buscar
  if(!PV&&!VBK){const L=Math.hypot(x1-x0,y1-y0);if(L<90&&!nb_(x0,y0)&&!nb_(x1,y1)&&okSeg({x:x0,y:y0},{x:x1,y:y1},L/CW*.95))return[{x:x1,y:y1}]}
- let hn=0;const push=(f,i)=>{let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=i};
+ let hn=0;const push=(f,i)=>{if(hn>1048000)return;let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=i};
  const pop=()=>{const t=AHI[0],f=AHF[--hn],i=AHI[hn];let k=0;for(;;){let a=2*k+1;if(a>=hn)break;if(a+1<hn&&AHF[a+1]<AHF[a])a++;if(AHF[a]>=f)break;AHF[k]=AHF[a];AHI[k]=AHI[a];k=a}AHF[k]=f;AHI[k]=i;return t};
  const HW_=(Math.hypot(gx-s0[0],gy-s0[1])>140?1.6:Math.hypot(gx-s0[0],gy-s0[1])>60?1.2:.95)*(CVW?HWC:1),hf=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return HW_*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
  const tw=thW(),TT=PS<0?null:THR[PS],VC=PV?VCOST:null;sg[si]=0;sv[si]=sver;sp_[si]=-1;push(hf(s0[0],s0[1]),si);const PT=PV?null:hPorts();SPP.clear();let found=0,it=0,bI=si,bH=1e9;
- while(hn&&it++<140000){const i=pop();if(cl[i]==sver)continue;cl[i]=sver;if(i==gi){found=1;break}
-  const cx=i%NW,cy=(i/NW)|0;{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]||(VBK&&VBK[j]))continue;
-   if(dx&&dy&&(nav[cy*NW+x]||nav[y*NW+cx]))continue;
-   const ng=sg[i]+(dx&&dy?1.414:1)*(VC?VC[j]+(NAVD?NDP[NAVD[j]]:0):(cst[i]+cst[j])/2*(tw?1+tw*Math.min(4,TT[FC[j]]+LDZ[PS][FC[j]]*1.5)*(TRG[j]?.25:1)+(CVW?CVW*OPN[FC[j]]:0):1));if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.delete(j);push(ng+hf(x,y),j)}}
+ // 5.109.1: mismo recorrido y mismos costos que antes, con las cuentas que no cambian fuera del bucle
+ const VN_=VC?NAVD:null;
+ while(hn&&it++<140000){const i=pop();if(cl[i]===sver)continue;cl[i]=sver;if(i===gi){found=1;break}
+  const cy=(i/NW)|0,cx=i-cy*NW,gi_=sg[i],ci_=cst[i];{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
+  for(let n=0;n<8;n++){const dx=NBX[n],dy=NBY[n],x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]||VBK&&VBK[j])continue;
+   const dg=dx!==0&&dy!==0;if(dg&&(nav[cy*NW+x]||nav[y*NW+cx]))continue;
+   let c_;if(VC)c_=VC[j]+(VN_?NDP[VN_[j]]:0);else{c_=(ci_+cst[j])/2;if(tw){const F_=FC[j];c_*=1+tw*Math.min(4,TT[F_]+LDZ[PS][F_]*1.5)*(TRG[j]?.25:1)+(CVW?CVW*OPN[F_]:0)}}
+   const ng=gi_+(dg?1.414:1)*c_;if(sv[j]!==sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;if(SPP.size)SPP.delete(j);push(ng+hf(x,y),j)}}
   if(PT){const pl=PT.get(i);if(pl)for(const pp of pl){const j=pp.j;if(cl[j]==sver)continue;const ng=sg[i]+pp.c;if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.set(j,pp);push(ng+hf(j%NW,(j/NW)|0),j)}}}}
  if(!found&&bI==si)return[];const gE=found?gi:bI;
  const idx=[];for(let i=gE;i!=-1;i=sp_[i])idx.push(i);idx.reverse();
@@ -3986,9 +3996,11 @@ function tgOK(u,w,o){if(o.k=='amb'||AMBP(o))return false;const d=D(u,o);if(o.k&&
  if(!u.pis&&AMX(u)&&u.am<AMX(u)*.25&&o.k&&d>w.r*.7)return false;return true}
 // 4.60.0: elección de blanco más barata: primero lo que cuesta poco (distancia, sector, ¿lo ve la escuadra?), se puntúa y solo se comprueba
 // la línea de tiro (trazado de rayo) y el fuego amigo de los mejores, hasta encontrar uno válido. Mismo resultado que antes, muchas menos comprobaciones.
-const TGL=[];let TGNF=null;const TGNM=new Map();function tgPick(u,w,pb){const cs=TGL;cs.length=0;TGNM.clear();if(u.sq&&UGOK){for(const m of SQM.get(u.sq)||[])if(m!==u&&m.s==u.s&&m.ltg!=null&&m.eng>0)TGNM.set(m.ltg,(TGNM.get(m.ltg)||0)+1);TGNF=TGNM}else TGNF=null;try{const r0=w.r,ux=u.x,uy=u.y,ad=o=>{const dx=o.x-ux,dy=o.y-uy,rr=r0*(o.k=='drn'?.5:1);if(dx*dx+dy*dy<rr*rr&&inSec(u,o)&&canSee(u,o))cs.push([o,0])};
+const TGL=[],TGPO=[];let TGNF=null;const TGNM=new Map();function tgPick(u,w,pb){const cs=TGL;cs.length=0;let np=0;TGNM.clear();if(u.sq&&UGOK){for(const m of SQM.get(u.sq)||[])if(m!==u&&m.s==u.s&&m.ltg!=null&&m.eng>0)TGNM.set(m.ltg,(TGNM.get(m.ltg)||0)+1);TGNF=TGNM}else TGNF=null;try{const r0=w.r,ux=u.x,uy=u.y,ad=o=>{const dx=o.x-ux,dy=o.y-uy,rr=r0*(o.k=='drn'?.5:1);if(dx*dx+dy*dy<rr*rr&&inSec(u,o)&&canSee(u,o)){const q=TGPO[np]||(TGPO[np]=[null,0]);np++;q[0]=o;q[1]=0;cs.push(q)}};
  const nb=uNear(ux,uy,(pb||r0)+4);for(let i=0;i<nb.length;i++){const o=nb[i];if(o.s!=u.s&&!o.inside&&(!pb||D(u,o)<pb))ad(o)}ad(HQ[1-u.s]);
  if(w&&w.gr&&(u.gn??10)>0)for(const a of ANT)if(a.s!=u.s&&D(u,a)<w.gr.r+6)ad(a);for(const L of[FORT,SUPP,HOSP,POLV,MORT,FAC,AAS,EWS,BDF,REB])for(const a of L)if(a.s!=u.s)ad(a);
+ // 5.109.1: si no hay línea de tiro a nadie, no hace falta puntuar a todos
+ if(cs.length>1){let al=0;for(let i=0;i<cs.length;i++){const o=cs[i][0];if(o.k=='drn'||losUO(u,o)){al=1;break}}if(!al){cs.length=0;return undefined}}
  if(cs.length>1)for(const c of cs)c[1]=tgScore(u,w,c[0]); // con un solo candidato no hace falta puntuar
  }finally{TGNF=null}if(!cs.length)return undefined;if(cs.length>1)cs.sort((a,b)=>b[1]-a[1]);if(TBQ[u.s]&&!isV(u)){if(u._tbT>CLK)for(const c of cs)if(c[0].id===u._tbI){if(losUO(u,c[0])&&tgOK(u,w,c[0])){const o=c[0];cs.length=0;return o}break}const V=[];for(let i=0;i<cs.length&&V.length<9;i++){const o=cs[i][0];if((o.k=='drn'||losUO(u,o))&&tgOK(u,w,o))V.push(cs[i])}cs.length=0;return V.length?tbPick(u,w,V):undefined}for(let i=0;i<cs.length;i++){const o=cs[i][0];if((o.k=='drn'||losUO(u,o))&&tgOK(u,w,o)){cs.length=0;return o}}cs.length=0;return undefined}
 // red neuronal de puntería (14 entradas → 8 → 1), entrenada en autojuego con 7.000 duelos de 14 contra 14: corrige a qué enemigo conviene disparar.
@@ -4415,7 +4427,7 @@ function* stepG(dt){
   if(w&&u.am>0&&(!u.force||pb)){
    // el objetivo se reevalúa cada ~0,1 s (tiempo de reacción) o al instante si el actual deja de ser válido
    const c=u._tgC;let ok=false;if(u._tgN>CLK&&u._tgP===pb&&u._tgW===w){if(c===null)ok=true;else if(c&&c.hp>0&&!c.inside&&D(u,c)<w.r*(c.k=='drn'?.5:1)&&(!pb||D(u,c)<pb)&&canSee(u,c)&&(c.k=='drn'||losUO(u,c)))ok=true}
-   if(ok)tg=c;else{tg=tgPick(u,w,pb);u._tgC=tg||null;u._tgN=CLK+(.09+(u.id%5)*.008)*LODF;u._tgP=pb;u._tgW=w}}
+   if(ok)tg=c;else{tg=tgPick(u,w,pb);u._tgC=tg||null;u._tgN=CLK+((tg?.09:.15)+(u.id%5)*.008)*LODF;u._tgP=pb;u._tgW=w}}
   if(tg&&tg.k&&hid(u)&&u.k!='fra'&&u.k!='obs'&&!u.inc&&!(AMB[u.sq]>CLK)&&!u.force&&Math.hypot(u.tx-u.x,u.ty-u.y)<6&&D(u,tg)>Math.min(w.r*.55,60)){u.ang=Math.atan2(tg.y-u.y,tg.x-u.x);u.eng=Math.max(u.eng,1);u.ambush=1;tg=null}else u.ambush=0;
   if(!tg&&w&&w.gr&&u.am>0&&(u.gn??10)>0&&u.gcd<=0&&u.cd<=0&&!u.force){const o=uNear(u.x,u.y,w.gr.r+4).find(o=>o.s!=u.s&&o.k&&o.k!='drn'&&!o.inside&&D(u,o)<w.gr.r&&D(u,o)>=w.gr.min&&(canSee(u,o)||(u.inc&&Math.hypot(o.x-u.inc.x,o.y-u.inc.y)<15))&&!clr(u.x,u.y,o.x,o.y));if(o)fire(u,o,w)}
   if(!tg&&u.lkp&&w&&!u.sup&&!u.force&&!u.pis&&!u.cov&&!u.resup&&['inf','mg','gra'].includes(u.k)){const a=CLK-u.lkp.t;if(a>.8){if(a<5&&u.am>AMX(u)*.35&&D(u,u.lkp)<w.r&&Math.random()<.55&&U.some(o=>o.id==u.lkp.id)&&clr2(u.x,u.y,u.lkp.x,u.lkp.y,u.hs!=null?6:1.2,1.2))u.sup={x:u.lkp.x+R(-4,4),y:u.lkp.y+R(-4,4),t:R(1.5,3),rf:1};u.lkp=null}}
@@ -6741,6 +6753,8 @@ function f3Obj(h){if(!f3On())return false;if(h.r!=null&&!h.k){const v=h.v>=6?h.v
 function f3Low(){if(!f3On()||cam.z<1.2)return;for(const b of MAPD.bridges){let c=b._f3;if(!c){const P=b.pts;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}c=b._f3={x:(x0+x1)/2,y:(y0+y1)/2,r:Math.hypot(x1-x0,y1-y0)/2+b.w};c.P=P.map(p=>({x:p.x-c.x,y:p.y-c.y}));c.L=F3.puente(c.P,b.w,!(b.t=='asf'||b.t=='grav'))}if(inV(c.x,c.y,c.r))f3Fix(b,c.L,c.x,c.y,0)}
  for(const s of MAPD.sandbags)if(inV(s.x,s.y,s.r+2))f3Put(s,f3L('sacos',s.r),s.x,s.y,s.a);
  if(cam.z>2.2)for(const q of MAPD.gardens)if(inV(q.x,q.y,Math.max(q.w,q.h)/2))f3Fix(q,q._f3||(q._f3=F3.huerta(q)),q.x,q.y,q.a||0)}
+// huertas cercanas a la vista: se modelan en ratos libres, así al mover la cámara no hay que hacerlas de golpe
+{const ric=window.requestIdleCallback?f=>requestIdleCallback(f):f=>setTimeout(()=>f({timeRemaining:()=>5}),60),go=dl=>{try{if(f3On()&&started&&cam.z>1.2&&dl.timeRemaining()>3){const vw=cv.clientWidth/cam.z,vh=cv.clientHeight/cam.z,X=cam.x+vw/2,Y=cam.y+vh/2;let b=null,bd=1e9;for(const q of MAPD.gardens){if(q._f3)continue;const d=Math.max(Math.abs(q.x-X)/vw,Math.abs(q.y-Y)/vh);if(d<1.6&&d<bd){bd=d;b=q}}if(b)b._f3=F3.huerta(b)}}catch(e){return}setTimeout(()=>ric(go),120)};setTimeout(()=>ric(go),4000)}
 // objetos en vuelo: hm = altura máxima (con el dibujo clásico el lienzo se reserva para esa altura)
 function f3Fly(key,n,x,y,h,a,hm,o,li){if(!f3On())return false;const L=f3L(n);if(!MN.on&&!M4E.has(key))M4E.set(key,{H_:hm+L[0].m.g.H,R:L[0].m.g.R+.1,n:0,c:null,k:0});return f3Put(key,[{...L[0],h}],x,y,a,o,li||.95)}
 // cohetes, misiles y granadas de mortero: punta en (x,y)
@@ -7443,7 +7457,7 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.110.0',a:['Pasto de tonos más oscuros en todo el mapa','Todo el juego más oscuro de día: suelo, caminos, casas, árboles, tropas y vehículos'],q:[]},
+const NEWS=[{v:'5.110.1',a:['Batallas grandes más livianas: los soldados calculan menos veces a quién ven y a quién apuntan, con las mismas reglas de tiro','Rutas largas de vehículos y de la IA más rápidas de calcular','Menos tirones al mover la cámara: las huertas en 3D se preparan antes de que aparezcan'],q:[]},{v:'5.110.0',a:['Pasto de tonos más oscuros en todo el mapa','Todo el juego más oscuro de día: suelo, caminos, casas, árboles, tropas y vehículos'],q:[]},
  {v:'5.109.0',a:['Disparos con grabaciones reales de armas (pistola, subfusil, fusil, ametralladora, tirador y escopeta), cerca y a lo lejos','Impactos con grabaciones reales en metal, blindaje y paredes','Radio desesperada: cuando una escuadra tuya está bajo fuego muy fuerte se oye la voz quebrada, con disparos de fondo; y si machacas al enemigo cerca de la cámara, se oye su radio igual de desesperada'],q:[]},
  {v:'5.108.0',a:['Las granadas ahora son objetos de verdad: tienen peso y altura, y chocan, rebotan, ruedan y se frenan','Rebotan en paredes, techos, muros, contenedores, autos, vehículos, muros de sacos y troncos de árboles; a las casas solo entran por puertas y ventanas, y adentro rebotan de una habitación a otra','La que cae en un techo rueda hacia el alero, y la que cae en una trinchera se queda en el fondo','Los soldados calculan el rebote antes de lanzar y, si algo les tapa el tiro, la lanzan por arriba','Contenedores, muros y edificios protegen de la explosión de una granada a quien está detrás','Las granadas de humo de mano también chocan, y cada golpe suena'],q:['Las granadas que atravesaban contenedores, autos y vehículos como si fueran un dibujo']},
  {v:'5.107.0',a:['Blindado ligero nuevo, inspirado en el M2 Bradley: torre con cañón de 25 mm y lanzador TOW, miras, escotillas, rampa trasera, placas laterales y equipo cargado, con el camuflaje de cada bando'],q:[]},
