@@ -708,7 +708,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.105.0';
+const GAMEVER='5.106.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -6364,7 +6364,7 @@ const m4Top=(m,x,y)=>{const c=m.tp||(m.tp={}),k=x+','+y;if(c[k]!==undefined)retu
 const m4Mk=(m,x0,y0,x1,y1,col,s,ox)=>{const k='mk'+x0+y0+x1+y1+col+(s||1);return m4Pc(k+m.g.R,()=>{const h=m4Top(m,(x0+x1)/2/(s||1),(y0+y1)/2/(s||1))*(s||1);return{m:m4Box(x0,y0,Math.max(0,h-.25),x1,y1,h+.07,m4Hex(col))}})};
 const m4Hex=c=>{if(c[0]=='#')return c.length==4?'#'+[1,2,3].map(i=>c[i]+c[i]).join(''):c.slice(0,7);const q=c.match(/\d+/g);return'#'+q.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')};
 function m4Veh(u){if(!M4.ok||!M3ON)return false;const M=M4.m,en=u.s!=ME,i=en?1:0,a=u.ang||0,t=(u.tang??a)-a,B=(x0,y0,x1,y1,m,s,c)=>m4Mk(m,x0,y0,x1,y1,c||(en?CR3:CB3),s);let L;
- switch(u.k){case'ifv':{const m=M['ifv'+i];L=u.vr=='tnk'?[{m,s:1.1},B(-7,-.45,-6.2,.45,m,1.1),{m:M['tur'+i],x:.3,a:t,s:1.5},{...m4Pc('tnkb',()=>({m:m4Box(1.6,-.24,4.1,9.4,.24,4.6,'#33372c')})),x:.3,a:t}]:[{m,s:.95},B(-6.1,-.4,-5.4,.4,m,.95),{m:M['tur'+i],x:.6,a:t,s:.95}];break}
+ switch(u.k){case'ifv':{const m=M['ifv'+i];L=u.vr=='tnk'?[{m,s:1.1},B(-7,-.45,-6.2,.45,m,1.1),{m:M['tur'+i],x:.3,a:t,s:1.5},{...m4Pc('tnkb',()=>({m:m4Box(1.6,-.24,4.1,9.4,.24,4.6,'#33372c')})),x:.3,a:t}]:(()=>{const q=f3Brad(i);return q?[{m:q.c.m},B(-6.05,-.9,-5.6,.9,q.c.m),{m:q.t.m,x:.2,y:.35,a:t}]:[{m:0}]})();break}
  case'trk':{const m=M['trk'+i];L=[{m,s:.9},B(3,-1.6,3.5,1.6,m,.9)];if(u.cargo>0){const n=Math.max(1,Math.ceil(10*Math.min(1,u.cargo/TCAP))),c=u.ct=='c'?'#c2ae82':'#8a6a3e';L.push({...m4Pc('cg'+n+c,()=>({m:m4Box(-5.3,-.55,3,-5.3+.56*n,.55,3.5*.9+.35,c)})),k:n})}break}
  case'hmv':{if(u.vr=='tca'){const m=M['tec'+(1-i)],x=-VDIM.tec[0]*.45;L=[{m},B(3,-.5,3.5,.5,m),{m:M.mgT,x,h:Math.max(1.2,m4Top(m,x,0)),a:t,s:1.35}];break}const m=M['hmv'+i];L=[{m},B(-3.4,-1.7,-2.6,-1.1,m),{m:M.mgT,x:-.2,h:m4Top(m,-.2,0),a:t,s:1.05}];break}
  case'amb':L=[{m:M.amb},B(-4.4,-1.9,-3.5,-1.1,M.amb)];break;
@@ -6627,6 +6627,90 @@ function f3Low(){if(!f3On()||cam.z<1.2)return;for(const b of MAPD.bridges){let c
 function f3Fly(key,n,x,y,h,a,hm,o,li){if(!f3On())return false;const L=f3L(n);if(!MN.on&&!M4E.has(key))M4E.set(key,{H_:hm+L[0].m.g.H,R:L[0].m.g.R+.1,n:0,c:null,k:0});return f3Put(key,[{...L[0],h}],x,y,a,o,li||.95)}
 // cohetes, misiles y granadas de mortero: punta en (x,y)
 const f3Pj=(o,k,x,y,ux,uy,len)=>cam.z*len>7&&f3On()&&f3Put(o,[{...f3L(k)[0],s:len}],x,y,Math.atan2(uy,ux),{s:0},1);
+// <BRAD>
+// ===== blindado ligero, inspirado en el M2 Bradley: motor delante a la derecha, conductor a la izquierda, torre corrida a la derecha con cañón de 25 mm y lanzador TOW a la izquierda, y rampa atrás
+// i = 0 bando propio (verde), 1 enemigo (arena). El camuflaje es la textura de la torre anterior de cada bando; f3Cm marca las caras que la llevan
+const f3Cm='#010203',F3BR=[];
+function f3Brad(i){if(F3BR[i])return F3BR[i];const old=M4.m['tur'+i];if(!old)return null;const tx=old.t[0],base=i?'#a08c62':'#565d3d',osc=i?'#6b5b3e':'#33382a',mid=i?'#8a7751':'#474e33',NG='#1d1e1a',MT='#2d2e29',VD='#2b4048',LZ='#e9e2c4',C=f3Cm;
+ // termina una malla: pone el camuflaje proyectado desde arriba en las caras marcadas
+ const fin=B=>{const p=B.fin(),k=B.col(C),q=p.m,g=q.g,n=g.nv,u=new Float32Array(n),v=new Float32Array(n);if(k<q.c.length){q.c[k]=0xfefefe;q.t[k]=tx}for(let j=0;j<n;j++){u[j]=256+g.x[j]*5+g.h[j]*2;v[j]=256+g.y[j]*5+g.h[j]*3}// las chapas poco inclinadas miran casi hacia arriba para la luz: con el sol bajo, la rampa delantera se veía de otro color
+  for(let j=0;j<n;j++)if(g.nh[j]>.7){g.nx[j]*=.45;g.ny[j]*=.45}g.u=u;g.v=v;return p};
+ const kit=()=>{const B=f3B();
+  // caja con los cantos rebajados
+  B.cj=(x0,y0,h0,x1,y1,h1,s,b=.1,A=1)=>{const c=[(x0+x1)/2,(y0+y1)/2,(h0+h1)/2],h=h1-b,P=(d,z)=>[[x0+d,y0+d,z],[x1-d,y0+d,z],[x1-d,y1-d,z],[x0+d,y1-d,z]],a=P(0,h0),m=P(0,h),t=P(b,h1);B.cara(t,s,c,A);for(let j=0;j<4;j++){const o=(j+1)%4;B.cara([m[j],m[o],t[o],t[j]],s,c,A);B.cara([a[j],a[o],m[o],m[j]],s,c,[A*.5,A*.5,A*.9,A*.9])}};
+  // tronco: planta de abajo P0 a la altura h0, planta de arriba P1 a la altura h1
+  B.tr=(P0,h0,P1,h1,s,A=1,lo=.5)=>{const n=P0.length,c=[0,0,(h0+h1)/2];for(const p of P0){c[0]+=p[0]/n;c[1]+=p[1]/n}for(let j=0;j<n;j++){const o=(j+1)%n;B.cara([[...P0[j],h0],[...P0[o],h0],[...P1[o],h1],[...P1[j],h1]],s,c,[lo*A,lo*A,A,A])}B.cara(P1.map(p=>[...p,h1]),s,[c[0],c[1],h0-1],A)};
+  // escotilla redonda con marco, bisagra y tapa abombada
+  B.esc=(x,y,h,r,s,hg)=>{const R=(q,n=14)=>Array.from({length:n},(_,j)=>[x+Math.cos(j/n*6.2832)*q,y+Math.sin(j/n*6.2832)*q]);B.tr(R(r*1.16),h-.05,R(r*1.1),h+.07,osc,.85);B.tr(R(r),h+.05,R(r*.8),h+.2,s,1,.7);const c=Math.cos(hg),z=Math.sin(hg);B.box(x+c*r*1.05,y+z*r*1.05,h,h+.24,.28,.62,hg,MT);B.box(x-c*r*.35,y-z*r*.35,h+.18,h+.27,.09,.4,hg,NG)};
+  // bulto de lona atado
+  B.lona=(x,y,h,L,W,H,a,s)=>{B.bola(x,y,h,L/2,W/2,H,10,3,[s,f3T(s,.93),f3T(s,1.05)],0,a);const c=Math.cos(a),z=Math.sin(a);for(const k of[-.22,.22])B.box(x+c*k*L,y+z*k*L,h,h+H*.93,.07,W*.86,a,NG)};
+  return B};
+ // ---- casco
+ const B=kit();
+ for(const s of[-1,1]){const y0=s*2.35,y1=s*3.42,a=Math.min(y0,y1),b=Math.max(y0,y1);
+  // oruga: zapatas a la vista delante y detrás
+  B.cj(-6.0,a,.1,5.9,b,2.1,NG,.25,.7);for(const[x,h]of[[6.02,1.55],[6.18,1.2],[-6.1,1.45],[-6.24,1.1]])B.cj(x-.2,a+.04,h-.75,x+.16,b-.04,h,MT,.06,.9);
+  // guardabarros delantero y faldón con placas de blindaje reactivo
+  B.cara([[6.1,a,2.05],[6.1,b,2.05],[4.6,b,2.55],[4.6,a,2.55]],C,[5,s*2.8,0],[.8,.8,.95,.95]);B.cara([[6.1,a,2.05],[6.1,b,2.05],[6.1,b,1.75],[6.1,a,1.75]],osc,[5,s*2.8,1.9],.8);
+  B.cj(-6.1,Math.min(s*3.2,s*3.46),.85,5.2,Math.max(s*3.2,s*3.46),2.62,C,.05,.85);
+  for(let k=0;k<9;k++){const x=-5.75+k*1.18;B.cj(x,Math.min(s*3.42,s*3.68),1.0,x+1.08,Math.max(s*3.42,s*3.68),2.5,k%4==2?base:C,.09)}}
+ // cubierta, costados inclinados, frente en rampa y panza
+ const D=3.55,yt=2.55,yb=3.3,xf=3.3,xr=-6.15,O=[0,0,2];
+ for(const s of[-1,1]){for(let k=0;k<5;k++){const x0=xr+(xf-xr)*k/5,x1=xr+(xf-xr)*(k+1)/5;B.cara([[x0,s*yb,2.5],[x1,s*yb,2.5],[x1,s*yt,D],[x0,s*yt,D]],C,O,[.72,.72,1,1])}
+  B.cara([[xf,s*yb,2.5],[5.3,s*yb,2.5],[xf,s*yt,D]],C,O,[.7,.7,1])}
+ B.cara([[xr,-yt,D],[xf,-yt,D],[xf,yt,D],[xr,yt,D]],C,[0,0,0],1);
+ B.cara([[xf,-yt,D],[xf,yt,D],[5.3,yb,2.5],[5.3,-yb,2.5]],C,[0,0,0],[.88,.88,.8,.8]);
+ B.cara([[5.3,-2.4,2.5],[5.3,2.4,2.5],[6.45,2.4,1.75],[6.45,-2.4,1.75]],C,[0,0,0],[.78,.78,.68,.68]);B.cara([[6.45,-2.4,1.75],[6.45,2.4,1.75],[5.9,2.4,.7],[5.9,-2.4,.7]],mid,O,[.7,.7,.4,.4]);
+ // junta alrededor de la cubierta y suciedad junto a la torre
+ for(const s of[-1,1])B.box(-1.4,s*2.47,D,D+.05,9.3,.09,0,osc);B.box(xf-.06,0,D,D+.06,.1,5,0,osc);B.box(-2.75,0,D,D+.04,.08,5,0,osc);
+ {const n=20,P=(r,o)=>Array.from({length:n},(_,j)=>[.2+Math.cos(j/n*6.2832)*r,.35+Math.sin(j/n*6.2832)*r]);B.tr(P(2.32),D-.02,P(2.24),D+.13,osc,.7)}
+ // rompeolas plegado sobre la rampa delantera, con nervios
+ {const S=(x,y,e)=>[x,y,D-(x-xf)*(D-2.5)/(5.3-xf)+e];B.cara([S(3.75,-.55,.12),S(5.2,-.55,.12),S(5.2,2.2,.12),S(3.75,2.2,.12)],C,[0,0,0],.93);for(const y of[-.55,2.2])B.cara([S(3.75,y-.05,.16),S(5.2,y-.05,.16),S(5.2,y+.05,.16),S(3.75,y+.05,.16)],osc,[0,0,0],1);for(let k=0;k<5;k++){const y=-.15+k*.49;B.cara([S(3.9,y-.04,.17),S(5.05,y-.04,.17),S(5.05,y+.04,.17),S(3.9,y+.04,.17)],mid,[0,0,0],1)}for(const x of[3.75,5.2])B.cara([S(x-.05,-.55,.16),S(x+.05,-.55,.16),S(x+.05,2.2,.16),S(x-.05,2.2,.16)],osc,[0,0,0],1)}
+ // faros con su reja, ganchos de arrastre
+ for(const s of[-1,1]){B.cj(5.2,s*2.75-.32,2.3,5.62,s*2.75+.32,2.82,mid,.07);B.cj(5.6,s*2.75-.24,2.4,5.7,s*2.75+.24,2.74,LZ,.03);B.tubo([5.75,s*2.75-.4,2.2],[5.75,s*2.75-.4,2.95],.05,.05,5,NG,1);B.tubo([5.75,s*2.75+.4,2.2],[5.75,s*2.75+.4,2.95],.05,.05,5,NG,1);B.tubo([5.75,s*2.75-.4,2.95],[5.75,s*2.75+.4,2.95],.05,.05,5,NG);B.tubo([6.4,s*1.3,1.35],[6.72,s*1.3,1.3],.14,.1,7,NG,1)}
+ // conductor: escotilla y visores a la izquierda; rejillas del motor y escape a la derecha
+ B.esc(2.78,-1.5,D,.6,C,2.6);for(const a of[-.75,0,.75])B.box(2.78+Math.cos(a)*.98,-1.5+Math.sin(a)*.98,D-.1,D+.22,.2,.42,a,VD);
+ B.cj(2.5,.55,D-.05,xf-.12,2.35,D+.1,osc,.04);for(let k=0;k<6;k++)B.box(2.63+k*.105,1.45,D+.08,D+.16,.05,1.62,0,k%2?mid:NG);
+ B.cj(1.0,2.58,2.9,2.7,3.05,3.5,MT,.06);for(let k=0;k<7;k++)B.box(1.16+k*.22,2.82,3.48,3.55,.09,.38,0,NG);
+ // techo de carga abatible, rampa y puerta, cajones traseros
+ B.cj(-5.55,-1.45,D-.03,-3.1,1.45,D+.16,C,.06);for(const y of[-1.0,1.0]){B.box(-3.12,y,D,D+.27,.34,.4,0,MT);B.box(-5.3,y,D+.14,D+.24,.12,.45,0,NG)}B.box(-4.32,0,D+.14,D+.19,2.1,.07,0,osc);
+ B.cara([[xr,-yb,2.5],[xr,yb,2.5],[xr,yt,D],[xr,-yt,D]],C,O,[.7,.7,.95,.95]);B.cj(-6.38,-1.6,.8,-6.1,1.6,3.3,C,.06,.9);B.box(-6.4,.55,1.1,2.95,.06,1.1,0,osc);
+ for(const s of[-1,1]){B.cj(-6.62,s*2.35-.62,1.35,-6.12,s*2.35+.62,3.2,k0(s),.08);B.box(-6.38,s*2.35,3.18,3.25,.36,.1,0,NG);B.cj(-6.68,s*3.12-.12,2.5,-6.5,s*3.12+.12,2.75,'#7a2a20',.03)}
+ function k0(s){return s<0?C:base}
+ // carga del equipo: lonas, bidones, cable de arrastre y malla enrollada
+ const L=i?['#8d7d5c','#75694b','#98875f']:['#5d5a42','#46523a','#6a6348'];
+ B.lona(-4.9,2.0,D,1.7,.8,.5,.05,L[0]);B.lona(-3.4,-2.0,D,1.5,.78,.46,-.06,L[1]);B.lona(-5.35,-2.0,D,1.1,.8,.52,.1,L[2]);
+ for(const x of[-3.55,-3.05])B.cj(x-.2,1.68,D,x+.2,2.35,D+.62,mid,.08);
+ {const P=[[-2.4,-2.36],[-.6,-2.4],[1.3,-2.36],[1.72,-2.18],[1.3,-2.02],[-.6,-2.14],[-2.4,-2.12]];for(let k=0;k<6;k++)B.tubo([...P[k],D+.09],[...P[k+1],D+.09],.07,.07,5,'#3a3832')}
+ const casco=fin(B);
+ // ---- torre (centro de giro en 0,0)
+ const T=kit(),h0=D+.1,h1=5.1,P0=[[2.35,-.95],[2.35,.95],[1.35,2.0],[-1.75,2.05],[-2.45,1.35],[-2.45,-1.35],[-1.75,-2.05],[1.35,-2.0]],P1=[[1.75,-.8],[1.75,.8],[1.0,1.66],[-1.6,1.72],[-2.2,1.15],[-2.2,-1.15],[-1.6,-1.72],[1.0,-1.66]];
+ T.tr(P0,h0,P1,h1,C,1,.6);
+ // placas añadidas en las mejillas y los costados
+ for(const s of[-1,1]){for(let k=0;k<3;k++){const x=-1.5+k*.93;if(s<0&&k>0)continue;T.cj(x,s>0?1.86:-2.2,h0+.25,x+.85,s>0?2.2:-1.86,h1-.35,k==1?base:C,.08)}
+  // lanzahumos: cuatro tubos por lado
+  for(let k=0;k<4;k++){const a=s*(.35+k*.22),x=1.5-k*.13,y=s*(1.3+k*.16);T.tubo([x,y,h1-.45],[x+Math.cos(a)*.5,y+Math.sin(a)*.5,h1-.12],.12,.13,7,MT,1);T.box(x+Math.cos(a)*.5,y+Math.sin(a)*.5,h1-.13,h1-.07,.1,.1,a,'#0c0c0b')}}
+ // juntas del techo
+ T.box(-.35,.0,h1,h1+.04,3.4,.07,0,osc);T.box(.72,0,h1,h1+.04,.07,2.7,0,osc);
+ // cañón de 25 mm: mantelete, funda, tubo con freno de boca; ametralladora coaxial
+ T.cj(1.75,-.58,h0+.25,2.75,.62,h1-.22,C,.14);T.cj(2.7,-.34,h0+.42,3.15,.36,h1-.42,mid,.1);const gh=h0+.78;
+ T.tubo([3.0,0,gh],[4.4,0,gh],.23,.19,10,mid,1);T.tubo([4.4,0,gh],[6.75,0,gh],.135,.12,9,MT,1);for(const x of[3.4,3.75,4.1])T.tubo([x,0,gh],[x+.09,0,gh],.27,.27,10,NG,1);T.tubo([6.7,0,gh],[7.35,0,gh],.2,.2,9,NG,1);for(const x of[6.85,7.08])T.box(x,0,gh+.17,gh+.215,.09,.24,0,'#53534b');
+ T.tubo([2.7,.48,gh+.02],[3.75,.48,gh+.02],.075,.06,6,NG,1);
+ // lanzador TOW: caja de dos tubos en el costado izquierdo, con su brazo
+ T.cj(-.55,-2.35,h0+.55,.35,-1.75,h1-.25,MT,.08);T.cj(-1.35,-3.12,h0+.45,1.35,-2.26,h1+.12,C,.12);T.box(1.36,-2.69,h0+.5,h1+.02,.1,.82,0,osc);for(const h of[h0+.78,h0+1.2])T.tubo([1.38,-2.69,h],[1.46,-2.69,h],.18,.18,9,'#090909',1);for(const x of[-1.0,.0,1.0])T.box(x,-2.69,h1+.1,h1+.16,.09,.8,0,osc);T.box(-1.38,-2.69,h0+.6,h1,.1,.7,0,NG);
+ // miras: la del artillero delante, la independiente del jefe detrás
+ T.cj(.82,-1.3,h1-.05,1.55,-.35,h1+.52,mid,.1);T.box(1.55,-.83,h1+.1,h1+.42,.05,.62,0,VD);
+ T.tubo([-1.5,-.15,h1-.05],[-1.5,-.15,h1+.42],.42,.4,12,mid,1);T.cj(-1.82,-.5,h1+.4,-1.12,.2,h1+1.0,C,.12);T.box(-1.11,-.15,h1+.5,h1+.86,.05,.46,0,VD);
+ // escotillas del artillero (izquierda) y del jefe (derecha), con su anillo de visores
+ T.esc(-.3,-.92,h1,.55,C,3.14);T.esc(-.35,.88,h1,.62,C,3.14);for(let k=0;k<7;k++){const a=-1.9+k*.63;T.box(-.35+Math.cos(a)*.93,.88+Math.sin(a)*.93,h1-.04,h1+.2,.17,.34,a,VD)}
+ // cesta trasera con el equipo, antenas
+ for(const h of[h0+.35,h0+.85,h0+1.3]){T.tubo([-2.3,-1.5,h],[-3.5,-1.42,h],.05,.05,5,NG);T.tubo([-2.3,1.5,h],[-3.5,1.42,h],.05,.05,5,NG);T.tubo([-3.5,-1.42,h],[-3.5,1.42,h],.05,.05,5,NG)}for(const y of[-1.42,-.7,0,.7,1.42])T.tubo([-3.5,y,h0+.35],[-3.5,y,h0+1.3],.045,.045,5,NG,1);
+ T.box(-2.95,0,h0+.28,h0+.36,1.1,2.8,0,MT);T.lona(-2.95,-.78,h0+.4,1.05,1.2,.95,0,L[0]);T.lona(-2.92,.42,h0+.4,1.0,1.0,.8,.1,L[2]);T.cj(-3.3,.98,h0+.36,-2.6,1.36,h0+1.15,mid,.07);
+ for(const[y,l]of[[1.35,.5],[-1.35,-.4]]){T.tubo([-2.0,y,h1-.1],[-2.0,y,h1+.3],.12,.09,7,NG,1);T.tubo([-2.0,y,h1+.3],[-2.55,y+l*.5,h1+2.9],.035,.02,4,NG)}
+ return F3BR[i]={c:casco,t:fin(T)}}
+// imagen desde arriba para las tarjetas de compra
+function f3Foto(){const q=M4.ok&&f3Brad(0);if(!q)return null;const e={},l=M4.li;M4.li=1/(DK||1);try{m4Ren(e,[{m:q.c.m},{m:q.t.m,x:.2,y:.35}],0,0,0,1e4,26,6,7.8)}finally{M4.li=l}const c=document.createElement('canvas');c.width=26*14.6;c.height=26*7.8;c.getContext('2d').drawImage(e.c,-(e.ox+6.9)*-26,-(e.oy+3.9)*-26);c.naturalWidth=c.width;c.naturalHeight=c.height;return c}
+// </BRAD>
 //</FALTA3D>
 // ---- árboles: copas en cuadros transparentes que se dibujan a varias alturas (cuesta lo mismo con 10 árboles que con 10.000)
 const M3TL=[[0,3,.62],[0,5.4,.8],[1,8,1]];
@@ -7242,6 +7326,7 @@ if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
 const NEWS=[
+ {v:'5.106.0',a:['Blindado ligero nuevo, inspirado en el M2 Bradley: torre con cañón de 25 mm y lanzador TOW, miras, escotillas, rampa trasera, placas laterales y equipo cargado, con el camuflaje de cada bando'],q:[]},
  {v:'5.105.0',a:['Todo lo que seguía plano ahora tiene volumen real: hangares, torres de vigilancia, edificios en ruinas, muros, contenedores y vehículos quemados de la base abandonada','Rocas talladas, puentes con barandas (de madera y de hormigón), huertas con sus plantas y parapetos de sacos','Alambre de púas en rollos con piquetes, minas, granadas, bengalas con su paracaídas, cohetes, misiles y proyectiles de mortero en 3D','Los suministros que lanza el avión bajan bajo un paracaídas 3D que se achica al acercarse al suelo'],q:[]},{v:'5.104.1',a:['Menos tirones: los cráteres se preparan en el menú, no en plena batalla, donde cada uno nuevo frenaba el juego un instante','Las huellas y los cráteres ya no obligan a enviar otra vez el mapa entero a la tarjeta gráfica cada pocos segundos: se envía solo el trozo que cambió','Batallas grandes más livianas: visión, humo y elección de blanco hacen menos cálculos','Al mover la cámara, el mapa y las casas nuevas se preparan según la velocidad de tu pantalla'],q:[]},{v:'5.104.0',a:['Fogonazos más pequeños en todas las armas, los cañones y los tanques','Explosiones más realistas: un destello corto, poco fuego y mucha tierra oscura que salta en chorros desparejos, con humo y polvo que se va con el viento','Humo, tierra y fuego con volumen también en computadores sin tarjeta gráfica'],q:[]},{v:'5.103.0',a:['Al entrar en contacto las escuadras se abren más: los soldados dejan de pelear amontonados y buscan su propio sitio','Nadie se queda solo: el que pierde de vista a sus compañeros vuelve hacia la escuadra','Se mueven por turnos: unos cruzan mientras los demás cubren, y antes de cruzar miran al compañero que los cubre','El médico y el radio también guardan distancia, y al llegar con enemigos a la vista la formación es más abierta','Arreglado: un soldado que iba lejos a buscar munición podía frenar el juego'],q:[]},
  {v:'5.102.0',a:['Disparo a la libanesa: tus tropas y las enemigas sacan solo el arma y disparan sin asomar la cabeza, desde ventanas, puertas, esquinas, trincheras, muros, árboles y detrás de vehículos','Lo hacen solo si asomarse sería peor: heridos, con la moral quebrada o con varios enemigos disparándoles. Acierta muy poco, pero obliga al enemigo a agacharse un instante'],q:[]},
  {v:'5.101.0',a:['Cuerpos de trapo de verdad: al morir, el modelo 3D del soldado cae con peso, dobla rodillas, codos, cintura y cuello, choca con el suelo y las paredes, y queda tirado en la postura en que cayó, con su arma al lado','Cada caída es distinta: depende de cómo estaba parado, de si iba corriendo, de dónde le dieron y desde dónde','Las explosiones lanzan los cuerpos por el aire, y una segunda explosión cerca vuelve a mover a los que ya estaban tirados','Los heridos se desploman igual y se acomodan sin saltos hasta su postura de herido, ahora también en 3D','Los cuerpos conservan su postura al guardar y cargar la partida'],q:['La imagen fija del soldado muerto y el dibujo plano de palitos con que caía','Un brazo que se iba bajo tierra al lanzar granadas']},{v:'5.100.1',a:['El juego empieza siempre en pantalla completa. El programa de Windows abre así directamente; en el navegador entra con tu primer clic, porque no deja hacerlo solo','En el navegador, Esc abre la pausa sin quitar la pantalla completa. Para quitarla usa F o «Pantalla completa» en Ajustes; en el programa también sirve F11'],q:[]},{v:'5.100.0',a:['Los vehículos se dañan por etapas y se nota a la vista: impactos en la carrocería, humo blanco si están muy dañados y humo negro si están a punto de fallar','Camiones, motos, camionetas antidrón y camionetas artilladas ya no explotan por los disparos: pierden velocidad, quedan inutilizados y en llamas, y la tropa que llevaban baja','Terminado el combate, tus soldados e ingenieros cercanos reparan solos los vehículos dañados e inutilizados. También puedes mandarlos con clic derecho sobre el vehículo. Los soldados lo dejan andando (70 %) y los ingenieros como nuevo','Un vehículo inutilizado sirve de cobertura, y se pierde del todo si lo alcanza una explosión fuerte o si nadie lo repara en 7 minutos'],q:['La barra de vida de los vehículos de tierra']},{v:'5.99.3',a:['Impactos con sonido propio: las balas suenan a metal grueso en el blindado, a chapa en camiones y Humvee (a veces se rompe un vidrio), a golpe y astillas en las paredes y a tierra cerca de la cámara','Los cañonazos contra vehículos suenan con un golpe metálico enorme','Disparos: eco entre las casas cuando se dispara dentro de un pueblo, y vainas cayendo también de fusiles y subfusiles cerca','Radio: pitido de fin de transmisión, estática e interferencia antes de algunos avisos, aviso de baja con voz agitada y charla lejana entrecortada de otras unidades durante el combate'],q:[]},
@@ -7829,7 +7914,7 @@ try{baseLay()}catch(e){console.warn(e)}
 // ===== 4.95.0: HUD más militar: imagen de cada unidad en sus tarjetas =====
 (function(){
  const PC={},VK={tnk:'ifv0',tca:'tec1',tec:'tec0',trk:'trk0',ifv:'ifv0',hmv:'hmv0',moto:'moto0',amb:'amb',heli:'heli',h2:'h2',ha:'ha',hvy:'hvy',sar:'tecg'};
- const VI={};function vImg(k){const key=VK[k]||(S3D[k+'0']?k+'0':k);if(!S3D[key])return null;if(!VI[key]){const im=new Image();im.src=S3D[key].u;VI[key]=im}return VI[key].complete&&VI[key].naturalWidth?VI[key]:null}
+ const VI={};function vImg(k){if(k=='ifv'){if(!VI.brad)VI.brad=f3Foto();if(VI.brad)return VI.brad;if(performance.now()<30000)return null/* espera al modelo; si no carga, usa el dibujo anterior */}const key=VK[k]||(S3D[k+'0']?k+'0':k);if(!S3D[key])return null;if(!VI[key]){const im=new Image();im.src=S3D[key].u;VI[key]=im}return VI[key].complete&&VI[key].naturalWidth?VI[key]:null}
  function bg(x,w,h){const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#26301f');gr.addColorStop(1,'#151b12');x.fillStyle=gr;x.fillRect(0,0,w,h);x.strokeStyle='rgba(200,220,170,.07)';x.lineWidth=1;for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,h);x.stroke()}for(let j=0;j<h;j+=16){x.beginPath();x.moveTo(0,j+.5);x.lineTo(w,j+.5);x.stroke()}}
  // devuelve la imagen (dataURL) o null si los dibujos aún no cargan
  function pic(id,ms,veh){if(PC[id])return PC[id];const W=400,H=80,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');bg(x,W,H);x.imageSmoothingQuality='high';
