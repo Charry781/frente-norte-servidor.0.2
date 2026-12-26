@@ -80,7 +80,7 @@ function shaders(){
  prog('arbS',TV+'out vec2 v;void main(){vec2 p;float h;vec3 n;tr(p,h,n);v=a2;gl_Position=sproj(p,h,0.);}','in vec2 v;uniform sampler2D s;void main(){if(texture(s,v).a<.3)discard;}');
  // ---- pasto: matas de hojas que nacen donde el suelo es verde
  prog('pas',`uniform vec4 uG;uniform vec4 uM;uniform sampler2D bs;uniform sampler2D ug;out vec3 c;out vec3 n;void main(){int t=gl_VertexID/3,j=gl_VertexID%3;int nx=int(uG.w);vec2 cel=uG.xy+vec2(gl_InstanceID%nx,gl_InstanceID/nx)*uG.z;float r=hash(cel*1.37+.5),r2=hash(cel*2.11+9.);vec2 p=cel+vec2(r,r2)*uG.z;vec3 g=textureLod(bs,p/uM.xy,0.).rgb;float v=vno(p*.05)*.7+vno(p*.21)*.3;
-  vec2 sv=proj(p,0.,0.).xy*.5+.5;float ok=step(textureLod(ug,vec2(sv.x,1.-sv.y),0.).a,.55)*step(g.r*1.03,g.g)*step(g.b*1.12,g.g)*step(.3,v)*step(.16,g.g);float a=r*6.28+float(t)*2.1,H_=(.55+.75*r2)*ok*uM.w;vec2 d=vec2(cos(a),sin(a));vec2 sd=vec2(-d.y,d.x)*.085*ok;float wv=sin(uT.x*2.1+p.x*.23+p.y*.17)*.5+.5;vec2 q=p+(j==0?-sd:j==1?sd:d*(.45+.3*r)*ok+uT.zw*(.04+.07*wv)*ok);float h=j==2?H_:.0;float gl=dot(g,vec3(.3,.59,.11));g=mix(vec3(gl),g,.74);c=g*(j==2?1.1+.2*r:.84)*vec3(1.,1.02,.94);n=vec3(d*.35,1.);gl_Position=proj(q,h,0.);}`,
+  vec2 sv=proj(p,0.,0.).xy*.5+.5;float ok=step(textureLod(ug,vec2(sv.x,1.-sv.y),0.).a,.55)*step(g.r*1.03,g.g)*step(g.b*1.12,g.g)*step(.3,v)*step(.12,g.g);float a=r*6.28+float(t)*2.1,H_=(.55+.75*r2)*ok*uM.w;vec2 d=vec2(cos(a),sin(a));vec2 sd=vec2(-d.y,d.x)*.085*ok;float wv=sin(uT.x*2.1+p.x*.23+p.y*.17)*.5+.5;vec2 q=p+(j==0?-sd:j==1?sd:d*(.45+.3*r)*ok+uT.zw*(.04+.07*wv)*ok);float h=j==2?H_:.0;float gl=dot(g,vec3(.3,.59,.11));g=mix(vec3(gl),g,.74);c=g*(j==2?1.1+.2*r:.84)*vec3(1.,1.02,.94);n=vec3(d*.35,1.);gl_Position=proj(q,h,0.);}`,
  GOUT+'in vec3 c;in vec3 n;void main(){put(c,n,.6,0.);}');
  // ---- luz del sol y del cielo, sombras suaves y oclusión
  prog('luz',FSQ,`in vec2 v;uniform sampler2D gA;uniform sampler2D gN;uniform sampler2D gD;uniform sampler2DShadow sm;uniform sampler2D ng;uniform vec3 sC;uniform vec3 kC;uniform vec3 bC;uniform vec4 uQ;uniform vec4 uP;out vec4 o;
@@ -287,7 +287,7 @@ MN.flush=()=>{if(!MN.on)return;const t0=performance.now();MN.tri=0;try{
  const sk=vw.toFixed(2)+'|'+vh.toFixed(2)+'|'+QC.length+'|'+qh+'|'+MAPD.trees.length+'.'+ARBV+'|'+(cam.z*dpr<(MN.lv>1?2.6:4)),fix=SF.k===sk&&Math.abs(M3.x-SF.x)<mx&&Math.abs(M3.y-SF.y)<my&&Math.abs(sx-SF.sx)+Math.abs(sy-SF.sy)<.006&&MN.f-SF.f<900;
  if(!fix){SF.k=sk;SF.x=M3.x;SF.y=M3.y;SF.sx=sx;SF.sy=sy;SF.f=MN.f}sx=SF.sx;sy=SF.sy;
  CU={C:[M3.x,M3.y,2*z/w,-2*z/h],O:[2*M3.X/w-1,1-2*M3.Y/h,M3.D,Math.max(1e-4,M3.s)],S:[sx,sy,ex,ey],T:[ANIMT%3600,L,WIND.x,WIND.y],B:[SF.x,SF.y]};
- const wx=WX.k?WX.v:0,sC=mz([.11,.15,.27],mz([1.92,1.76,1.5],[2.3,1.34,.72],hot),L).map(v=>v*(1-.42*wx)),kC=mz([.055,.08,.15],mz([.3,.36,.46],[.3,.27,.34],hot),L).map(v=>v*(1+.12*wx)),bC=mz([.02,.02,.03],[.1,.09,.06],L);
+ const wx=WX.k?WX.v:0,OSC=1-.34*L/* día más oscuro; la noche queda igual */,sC=mz([.11,.15,.27],mz([1.92,1.76,1.5],[2.3,1.34,.72],hot),L).map(v=>v*(1-.42*wx)*OSC),kC=mz([.055,.08,.15],mz([.3,.36,.46],[.3,.27,.34],hot),L).map(v=>v*(1+.12*wx)*OSC),bC=mz([.02,.02,.03],[.1,.09,.06],L);
  gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
  solPrep();
  // 1. sombras
