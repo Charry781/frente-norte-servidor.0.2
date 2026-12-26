@@ -716,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.128.0';
+const GAMEVER='5.129.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -3636,6 +3636,24 @@ function trailS(F,u){const t=F.trail;let acc=0,best=1e9,bs=0;for(let i=t.length-
 function fmReord(F,ms,L){const f=ms.filter(o=>o!==L&&!o.inside).sort((a,b)=>a.fi-b.fi);if(f.length<2)return;const S=new Map(f.map(o=>[o,trailS(F,o)])),fis=f.map(o=>o.fi);
  for(let k=0;k<f.length;k++)for(let i=0;i+1<f.length;i++)if(S.get(f[i])>S.get(f[i+1])+4){const t=f[i];f[i]=f[i+1];f[i+1]=t}f.forEach((o,i)=>{if(o.fi!==fis[i]){o.fi=fis[i];o.fpt=0}})}
 function trailPt(F,dist){const t=F.trail;let acc=0;for(let i=t.length-1;i>0;i--){const a=t[i],b=t[i-1],L=Math.hypot(a.x-b.x,a.y-b.y);if(acc+L>=dist){const r=(dist-acc)/L;return{x:a.x+(b.x-a.x)*r,y:a.y+(b.y-a.y)*r}}acc+=L}return t[0]}
+// ===== avanzar de pared en pared: si el líder se para a disparar entre casas, los que no ven a nadie no se quedan en la calle; __ww(bando,null) lo apaga =====
+const WWD={p:1,e:1.2,r:34,l:45,f:1,w:2,h:5},WWQ=[WWD,WWD];window.__ww=(s,q)=>{WWQ[s]=q===undefined?WWD:q};
+const RTM=[null,null],RTT=[-9,-9];
+// celdas pegadas a una pared
+// celdas de muro de las casas
+let RTW=null;function rtWall(){RTW=new Uint8Array(NW*NH);for(let i=0;i<NW*NH;i++)if(nav[i]||hsAt({x:(i%NW+.5)*CW,y:(((i/NW)|0)+.5)*CH}))RTW[i]=1}
+let RTN=null,RTNV=null;function rtNear(){if(RTN&&RTNV===HSL)return RTN;RTNV=HSL;rtWall();RTN=new Uint8Array(NW*NH);const r=Math.max(1,Math.round(3/CW));for(let y=r;y<NH-r;y++)for(let x=r;x<NW-r;x++){const i=y*NW+x;if(!RTW[i])continue;for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)RTN[i+b*NW+a]=1}return RTN}
+// a la vista de qué enemigos conocidos queda cada celda (rayos desde cada uno, las paredes los cortan)
+function rtMap(s){rtNear();if(RTM[s]&&CLK-RTT[s]<3&&CLK>=RTT[s])return RTM[s];RTT[s]=CLK;const M=RTM[s]||(RTM[s]=new Float32Array(NW*NH)),old=M._c||[];for(const i of old)M[i]=0;const C=M._c=[],st=rtMap.st||(rtMap.st=new Uint32Array(NW*NH));let L=thrList(s).filter(o=>!fly(o));if(L.length>8)L=L.sort((a,b)=>(vis(s,b)?1:0)-(vis(s,a)?1:0)).slice(0,8);for(const o of L){const id=rtMap.n=(rtMap.n||0)+1,r=Math.min(160,WP[o.k].r),wt=o.k=='mg'||o.k=='ifv'||o.k=='hmv'?1.5:1;for(let a=0;a<190;a++){const ca=Math.cos(a*.0330694),sa=Math.sin(a*.0330694);let att=1;for(let d=5;d<=r;d+=CW*.9){const x=o.x+ca*d,y=o.y+sa*d;if(x<0||y<0||x>=W||y>=H)break;const i=((y/CH)|0)*NW+((x/CW)|0),t=TG[i];if((t==2||RTW[i]||WG[i])&&d>7)break;if(t==1){att*=.96;if(att<.2)break}if(st[i]===id)continue;st[i]=id;if(!M[i])C.push(i);M[i]+=wt*att*(1-.5*d/r)}}}M._n=L.length;return M}
+
+// mejor sitio pegado a una pared: hacia el objetivo, poco a la vista y cerca de la escuadra
+function wwPick(u,L,T,F,q){const M=rtMap(u.s),N=rtNear(),d0=D(u,T),cx=nc(u.x),cy=nr(u.y),R=Math.ceil(q.r/CW),here=(RTW[cy*NW+cx]?0:M[cy*NW+cx])||0,near=N[cy*NW+cx];let b=null,bs=near?-q.e*here+.15:-q.e*here-.5;const O=F.m.filter(o=>o!==u&&o.hp>0),E=thrList(u.s);
+ for(let k=0;k<46;k++){const a=Math.random()*6.283,r=5+Math.random()*(q.r-5),x=u.x+Math.cos(a)*r,y=u.y+Math.sin(a)*r;if(x<8||y<8||x>W-8||y>H-8)continue;const j=nr(y)*NW+nc(x);if(!N[j]||RTW[j]||nav[j])continue;const p={x,y},pr=(d0-D(p,T))/q.r;if(q.p&&pr<-.25||D(p,L)>q.l)continue;let c=0;for(const o of O){const g=o._ww||o;if(Math.hypot(g.x-x,g.y-y)<3.2)c=1}if(c)continue;let s=q.p*pr-q.e*M[j]-.12*r/q.r;if(q.f&&E.length){let v=1e9;for(const o of E)v=Math.min(v,D(p,o));if(v<30)s-=(30-v)/30}if(s>bs){bs=s;b=p}}return b}
+function wwStep(u,k,dt,F,L,ms){const q=WWQ[u.s];if(!q||isV(u)||u.k=='drn'||u.hs!=null||u.hgo!=null)return false;if(!urb(u)||u.eng>0||u.inc||u.supd>0||u._tgC||u.run>0||!(CLK-(L._stT||0)>q.w)&&!u._ww||L.hs==null&&!(L.eng>0)&&!L.inc&&!(L.supd>0)&&CLK-(L._stT||0)<8){u._ww=null;return false}
+ const T=F.slots[u.fi];if(!T||D(u,T)<14){u._ww=null;return false}let g=u._ww;
+ if(!g||CLK>g.t){if((u._wwT||0)>CLK)return !!g;u._wwT=CLK+1+Math.random()*.6;let n=0,a=0;for(const o of ms){if(o===u||o.hs!=null)continue;n++;if(o._ww&&D(o,o._ww)>2)a++}if(a>=Math.max(1,Math.ceil(n*.5)))return !!g;const p=wwPick(u,L,T,F,q);if(!p){if(g)g.t=CLK+2;return !!g}g=u._ww={x:p.x,y:p.y,t:CLK+q.h+Math.random()*3};u.p=null}
+ if(D(u,g)<1.4){u.p=null;u.tx=u.x;u.ty=u.y;return true}
+ u.tx=g.x;u.ty=g.y;move(u,k,dt);return true}
 function stepMove(u,k,dt){if(u.fm&&(u.resup||u.bld||u.guard||u.sup||u.rescue||u.carry))u.fm=null;if((u.rescue||u.carry)&&u.k=='med'&&!u.ambC)rescue(u,k,dt);const F=u.fm;if(u.fm!==u._fmO){u._fmO=u.fm;u._fmW=u.fm&&!u.inc&&!(u.eng>0)&&!(u.run>0)?CLK+(u.fi?.15+.75*((u.id*.618034)%1):gesJefe(u)):0}if(u.psx&&(u.fm||Math.hypot(u.tx-u.x,u.ty-u.y)>1))hmUp(u);if((u._fmW>CLK&&!u.inc||u._upT>CLK)&&!isV(u))return; // cada uno arranca cuando reacciona, no todos a la vez
  if(!F)return move(u,k,dt);
  let L=F.lead;if(!L||L.hp<=0||!U.includes(L)||L.fm!==F){const al=F.m.filter(o=>o.hp>0&&U.includes(o)&&o.fm===F).sort((a,b)=>a.id-b.id);if(!al.length){u.fm=null;return move(u,k,dt)}L=F.lead=al[0];L.p=null}
@@ -3643,6 +3661,7 @@ function stepMove(u,k,dt){if(u.fm&&(u.resup||u.bld||u.guard||u.sup||u.rescue||u.
  if(L===u){if(done){if(members.every(o=>D(o,F.slots[o.fi])<2.5))members.forEach(o=>{o.fm=null;o.tx=F.slots[o.fi].x;o.ty=F.slots[o.fi].y});return}
   F.go=Math.max(0,(F.go||0)-dt);if(!F.go&&members.some(o=>o!==u&&!o.inside&&D(o,u)>(urb(u)?o.fi*FP.fs*F.k:slotOff(o.fi,F.k).b)+16)){F.wait=(F.wait||0)+dt;if(F.wait<2)return;F.go=3}F.wait=0;if((F.ro=(F.ro||0)-dt)<=0){F.ro=1;if(urb(u))fmReord(F,members,u)}
   u.tx=F.slots[u.fi].x;u.ty=F.slots[u.fi].y;move(u,k,dt);const t=F.trail,l=t[t.length-1];if(Math.hypot(u.x-l.x,u.y-l.y)>1.2){t.push({x:u.x,y:u.y});if(t.length>500)t.shift()}return}
+ if(!done&&wwStep(u,k,dt,F,L,members))return;
  if(done||D(u,L)>60){const q=done?F.slots[u.fi]:L;u.tx=q.x;u.ty=q.y;return move(u,k,dt)}
  const back=trailPt(F,6),h=Math.hypot(L.x-back.x,L.y-back.y)>1?Math.atan2(L.y-back.y,L.x-back.x):F.h,fx=Math.cos(h),fy=Math.sin(h),o=slotOff(u.fi,F.k);
  let q={x:L.x-fx*o.b-fy*o.l,y:L.y-fy*o.b+fx*o.l};
@@ -8038,7 +8057,8 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.128.0',a:['Ante un blindado enemigo, los soldados salen de su zona de tiro y se esconden: dentro de casas o trincheras, detrás de casas o árboles, y si no hay nada cerca se alejan','Escondidos siguen los movimientos del blindado y le disparan a la infantería que lo acompaña; cuando pasa el peligro vuelven a lo que estaban haciendo','Los que llevan lanzacohetes se quedan a enfrentarlo. Si les das una orden, la cumplen primero'],q:[]},
+const NEWS=[{v:'5.129.0',a:['Entre las casas, cuando el líder se detiene a disparar, los que no ven a nadie ya no se quedan tanto rato quietos en la calle: avanzan por turnos de pared en pared hacia el destino','Vale para tus tropas y para las enemigas'],q:[]},
+ {v:'5.128.0',a:['Ante un blindado enemigo, los soldados salen de su zona de tiro y se esconden: dentro de casas o trincheras, detrás de casas o árboles, y si no hay nada cerca se alejan','Escondidos siguen los movimientos del blindado y le disparan a la infantería que lo acompaña; cuando pasa el peligro vuelven a lo que estaban haciendo','Los que llevan lanzacohetes se quedan a enfrentarlo. Si les das una orden, la cumplen primero'],q:[]},
 {v:'5.127.0',a:['El pedido de extracción aparece debajo de la hora, donde salían antes los avisos'],q:['Recuadro con la vida de la base enemiga, junto al reloj']},
  {v:'5.126.1',a:['Las partidas guardadas siguen igual al cargarlas: antes la base ganaba una calle y un estacionamiento repetidos, y eso cambiaba el andar de los vehículos'],q:[]},
  {v:'5.126.0',a:['Tú decides las extracciones: cuando una escuadra pide que la saquen aparece un recuadro con Aceptar, Rechazar y Ver, que lleva la cámara hasta ella','Ningún helicóptero ni vehículo sale a una extracción hasta que aceptas. Si rechazas, la escuadra sigue en combate y no insiste en 2 minutos','Tienes 30 segundos para responder; si no respondes no sale nadie y la escuadra puede volver a pedirlo'],q:['Extracciones que salían sin preguntarte']},
