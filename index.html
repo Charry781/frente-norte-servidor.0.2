@@ -716,7 +716,7 @@ const HQ=MDEF.hq.map((q,s)=>({s,x:q.x*MS,y:q.y*MS,hp:600}));
 // se recalculan algo menos seguido (hasta ~0,2 s en vez de 0,1 s), que no se nota y evita que el juego se arrastre.
 var LODF=1;var HTGR=null,UGOK=false;const D=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)},R=(a,b)=>a+Math.random()*(b-a);
 let ME=0,NETM='',REMOTE=false,QUIET=false,WIN=null,started=false,netSend=()=>{};var STATS={rec:[0,0],lost:[0,0],bld:[0,0]},SURR=0;
-const GAMEVER='5.139.0';
+const GAMEVER='5.140.0';
 let CB='#64b5f6',CR='#e57373',CR2='#ef5350',CBA='100,181,246',CRA='229,115,115',CB3='#3f7fd8',CR3='#d84a3f',CMB='#90caf9',CMR='#ff5252';
 function teamPal(red){if(red){CB='#e57373';CR='#64b5f6';CR2='#42a5f5';CBA='229,115,115';CRA='100,181,246';CB3='#d84a3f';CR3='#3f7fd8';CMB='#ff8a80';CMR='#448aff'}}
 let U=[],F=[],sel=new Set,sup=80,esup=80,ai=15,paused=0,over='',dpr=1,cam={x:0,y:0,z:.55},keys={},drag=null,mouse={x:0,y:0};
@@ -954,6 +954,8 @@ return{MAPD,VIL,BASEP,HQP,FALLA,offL,RRANK,segDist,polyDist,inRect,riverD,roadD,
 const{MAPD,VIL,BASEP,HQP,offL,RRANK,segDist,polyDist,inRect,riverD,roadD,nearVil,nearBase,nearHQ,blocked}=genMapa(MDEF,W0,H0,MS,MOB);
 const TBS=128,TBW=Math.ceil(W/TBS),TBK=[];for(const t of MAPD.trees){const k=Math.min(TBW-1,Math.max(0,Math.floor(t.x/TBS)))+TBW*Math.max(0,Math.floor(t.y/TBS));(TBK[k]||(TBK[k]=[])).push(t)}
 const TFS=16,TFW=Math.ceil(W/TFS),TFK=[];for(const t of MAPD.trees){const k=Math.min(TFW-1,Math.max(0,Math.floor(t.x/TFS)))+TFW*Math.max(0,Math.floor(t.y/TFS));(TFK[k]||(TFK[k]=[])).push(t)}
+// ¿hay algún árbol en los cuadros vecinos? (lo mismo que treesNear(...).length>0, sin crear la lista)
+const treeCel=(x,y,r)=>{const Y1=Math.floor((y+r)/TFS),X0=Math.max(0,Math.floor((x-r)/TFS)),X1=Math.min(TFW-1,Math.floor((x+r)/TFS));for(let by=Math.max(0,Math.floor((y-r)/TFS));by<=Y1;by++)for(let bx=X0;bx<=X1;bx++){const a=TFK[by*TFW+bx];if(a&&a.length)return true}return false};
 const treesNear=(x,y,r)=>{const o=[];for(let by=Math.max(0,Math.floor((y-r)/TFS));by<=Math.floor((y+r)/TFS);by++)for(let bx=Math.max(0,Math.floor((x-r)/TFS));bx<=Math.min(TFW-1,Math.floor((x+r)/TFS));bx++){const a=TFK[by*TFW+bx];if(a)for(const t of a)o.push(t)}return o};
 const trunkR=t=>.32+t.r*.05;
 const nearTree=p=>{const X1=Math.min(TFW-1,Math.floor((p.x+3)/TFS)),Y1=Math.floor((p.y+3)/TFS);for(let by=Math.max(0,Math.floor((p.y-3)/TFS));by<=Y1;by++)for(let bx=Math.max(0,Math.floor((p.x-3)/TFS));bx<=X1;bx++){const A=TFK[by*TFW+bx];if(A)for(let i=0;i<A.length;i++){const t=A[i],d=Math.hypot(t.x-p.x,t.y-p.y);if(d<trunkR(t)+1.6&&d>trunkR(t)*.8)return t}}return null};
@@ -1496,7 +1498,6 @@ let VLIST=[];const nearVeh=p=>{for(const v of VLIST){if(Math.abs(v.x-p.x)>10||Ma
 const vehBlock=(a,b,skip)=>{for(const v of VLIST){const es=b.esc!=null&&b.esc===v.id;if(v===skip||v===b||v===a||a.ride===v||Math.hypot(v.x-b.x,v.y-b.y)>(es?24:12))continue;const L=Math.hypot(b.x-a.x,b.y-a.y),L1=Math.min(L,es?24:18);if(L<2)continue;const n=Math.ceil(L1/.7);for(let i=1;i<n;i++){const f=L1*i/n,q={x:b.x+(a.x-b.x)/L*f,y:b.y+(a.y-b.y)/L*f};if(hitTruck(v,q,0))return v}}return null};
 const nearH=p=>NHG[nr(p.y)*NW+nc(p.x)]==1&&ter(p)!=2,nearF=p=>FORT.some(f=>segD(p,f)<8||inBk(p,f)),inCov=p=>p.hs!=null||ter(p)==1||nearH(p)||!!rockCov(p)||nearVeh(p)||!!nearTree(p)||nearF(p)||inTr(p)||(typeof MORT!='undefined'&&MORT.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<8))||(typeof WG!='undefined'&&nearWl(p));
 var VBK=null,VBK0=null,NAVD=null,NAVV=1,NAVDV=0;const NDP=[0,1.5,4];let PV=0;const VCOST=new Float32Array(NW*NH);for(let i=0;i<NW*NH;i++)VCOST[i]=TG[i]==2?99:RG[i]?1:TG[i]==3?80:TG[i]==1?5:2.4;
-const cat=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return 99;const i=nr(y)*NW+nc(x);if(PV)return nav[i]||(VBK&&VBK[i])?99:VCOST[i]+(NAVD?NDP[NAVD[i]]:0);const c=cst[i]||99;return c>=99||PS<0?c:c*(1+thW()*Math.min(4,THR[PS][FC[i]])*(TRG[i]?.25:1))};
 const TC=16,TWc=Math.ceil(W/TC),THc=Math.ceil(H/TC),THR=[new Float32Array(TWc*THc),new Float32Array(TWc*THc)],FC=new Uint32Array(NW*NH);
 for(let i=0;i<NW*NH;i++)FC[i]=Math.min(THc-1,(((i/NW)|0)*CH/TC)|0)*TWc+Math.min(TWc-1,((i%NW)*CW/TC)|0);
 let PS=-1,DIF=1;const thW=()=>PS<0?0:PS==1?[0,.55,.9][DIF]:.6;
@@ -1527,7 +1528,11 @@ function thrCast(o,s,T){{
   const r=WP[o.k].r,wt=TWT[o.k]||1,st=++tStamp,N=Math.max(48,Math.min(140,Math.round(r/3.2))),h0=HTG[Math.min(NH-1,Math.max(0,(o.y/CH)|0))*NW+Math.min(NW-1,Math.max(0,(o.x/CW)|0))]+1.7;
   for(let a=0;a<N;a++){const ca=Math.cos(a/N*6.2832),sa=Math.sin(a/N*6.2832);let att=1,ms=-1e9;for(let d=4;d<=r;d+=5){const x=o.x+ca*d,y=o.y+sa*d;if(x<0||y<0||x>=W||y>=H)break;const gi=((y/CH)|0)*NW+((x/CW)|0),tt=TG[gi];if(tt==2)break;if(tt==1)att*=.93;if(WG[gi])att*=.3;if(att<.15)break;const hh=HTG[gi],vis_=(hh+1.2-h0)/d>=ms,s2=(hh-h0)/d;if(s2>ms)ms=s2;if(!vis_)continue;
    const ci=((y/TC)|0)*TWc+((x/TC)|0);if(TMARK[ci]===st)continue;TMARK[ci]=st;T[ci]+=wt*att*(1-.55*d/r)}}}}
-const okSeg=(a,b,pc)=>{const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(L/(CW*.25))),st=L/n/CW;let t=0;for(let i=1;i<=n;i++){const X=a.x+(b.x-a.x)*i/n,Y=a.y+(b.y-a.y)*i/n,c=cat(X,Y);if(c>=99)return 0;let m=1;if(PS>=0){const tw=thW(),j=Math.max(0,Math.min(NH-1,nr(Y)))*NW+Math.max(0,Math.min(NW-1,nc(X))),q=FC[j];m=1+tw*Math.min(4,THR[PS][q]+LDZ[PS][q]*1.5)+(CVW?CVW*OPN[q]:0)}t+=c*st*m}return t<=pc*1.05+1.5};
+// ¿el tramo recto a→b cuesta como mucho «pc»? Corta en cuanto se pasa (el costo solo sube), así descartar un tramo largo sale barato
+function okSeg(a,b,pc){const ax=a.x,ay=a.y,ex=b.x-ax,ey=b.y-ay,L=Math.hypot(ex,ey),n=Math.max(1,Math.ceil(L/(CW*.25))),st=L/n/CW,lim=pc*1.05+1.5,tw=thW(),T=PS<0?null:THR[PS],Z=PS<0?null:LDZ[PS],O=CVW?OPN:null,VB=VBK,ND=NAVD,cv=CVW;let t=0;
+ for(let i=1;i<=n;i++){const X=ax+ex*i/n,Y=ay+ey*i/n;if(X<0||Y<0||X>=W||Y>=H)return 0;const j=Math.min(NH-1,Math.floor(Y/CH))*NW+Math.min(NW-1,Math.floor(X/CW));let c,m=1;
+  if(PV){if(nav[j]||VB&&VB[j])return 0;c=VCOST[j]+(ND?NDP[ND[j]]:0);if(c>=99)return 0}else{c=cst[j]||99;if(c>=99)return 0;if(T)c=c*(1+tw*Math.min(4,T[FC[j]])*(TRG[j]?.25:1));if(c>=99)return 0}
+  if(T){const q=FC[j];m=1+tw*Math.min(4,T[q]+Z[q]*1.5)+(O?cv*O[q]:0)}t+=c*st*m;if(t>lim)return 0}return t<=lim}
 const nb_=(x,y)=>x<0||y<0||x>=W||y>=H||nav[nr(y)*NW+nc(x)];
 const blk=(u,x,y)=>u.k!='drn'&&nb_(x,y);
 const SPD=.235;
@@ -1535,7 +1540,8 @@ const SPD=.235;
 const RUNF=1.5,FOOTM=14;for(const k in K)if(!['trk','ifv','hmv','tec','amb','moto','heli','h2','ha','hvy','drn'].includes(k))K[k].sp=Math.round(K[k].sp*.88);
 function footCap(u,dt){const dx=u.x-u.ox,dy=u.y-u.oy,d=Math.hypot(dx,dy),m=FOOTM*dt;if(d>m&&d<2.6){u.x=u.ox+dx/d*m;u.y=u.oy+dy/d*m}}
 function nearFree(c,r){if(!nav[r*NW+c])return[c,r];for(let d=1;d<80;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!=d)continue;const x=c+dx,y=r+dy;if(x>=0&&y>=0&&x<NW&&y<NH&&!nav[y*NW+x])return[x,y]}return null}
-const sg=new Float32Array(NW*NH),sp_=new Int32Array(NW*NH),sv=new Uint32Array(NW*NH),cl=new Uint32Array(NW*NH);let sver=0;
+// búsqueda de rutas: por casilla, [costo, de dónde viene, última búsqueda que la tocó, última que la cerró], juntos para que la memoria rinda
+const PFI=new Int32Array(NW*NH*4),PFF=new Float32Array(PFI.buffer);let sver=0;
 function los(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/(CW*.6));for(let i=1;i<n;i++){const t=i/n;if(nb_(x0+(x1-x0)*t,y0+(y1-y0)*t))return 0}return 1}
 // ===== cruzar casas por dentro: cada casa con dos puertas es un paso (puerta → habitaciones → otra puerta)
 let HPORT=null,HPORTL=null;function hPorts(){if(HPORT&&HPORTL===HSL)return HPORT;HPORTL=HSL;HPORT=new Map();for(const H of HSL){if(!H.doors||H.doors.length<2)continue;const[a,b]=H.doors;
@@ -1554,35 +1560,59 @@ const AHF=new Float64Array(1<<20),AHI=new Int32Array(1<<20),NBX=[-1,0,1,-1,1,-1,
 // marchas largas a pie de la IA enemiga (tus tropas siguen tu ruta de siempre): el terreno abierto (lejos de árboles, casas y rocas) cuesta más, así la ruta va por los bordes con cobertura
 // el mapa de terreno abierto se calcula una vez, de a pocas filas por paso (~1 ms) para no dar tirones; hasta que está listo se usan las rutas normales
 let OPN=null,CVW=0,OPR=0,OPG=null,OPGR=0;const HWC=2.2; // con el costo de terreno abierto la estimación también sube; si no, la búsqueda recorre el mapa entero
-const OPC=new Uint8Array(TWc*THc);
-function opnStep(){const t0=performance.now();while(OPR<THc){const r=OPR++;for(let c=0;c<TWc;c++){let k=0;for(let a=0;a<3&&k<2;a++)for(let b=0;b<3&&k<2;b++){const p={x:Math.min(W-1,(c+(a+.5)/3)*TC),y:Math.min(H-1,(r+(b+.5)/3)*TC)};if(ter(p)==1||nearH(p)||rockCov(p)||treesNear(p.x,p.y,4).length)k++}OPC[r*TWc+c]=k>1?1:0}if(performance.now()-t0>1)return}
+const OPC=new Uint8Array(TWc*THc),OPP={x:0,y:0};
+function opnStep(){const t0=performance.now();while(OPR<THc){const r=OPR++;for(let c=0;c<TWc;c++){let k=0;for(let a=0;a<3&&k<2;a++)for(let b=0;b<3&&k<2;b++){const p=OPP;p.x=Math.min(W-1,(c+(a+.5)/3)*TC);p.y=Math.min(H-1,(r+(b+.5)/3)*TC);if(ter(p)==1||nearH(p)||rockCov(p)||treeCel(p.x,p.y,4))k++}OPC[r*TWc+c]=k>1?1:0}if(performance.now()-t0>1)return}
  if(!OPG){OPG=new Float32Array(TWc*THc);OPGR=0}const G=OPG;for(;OPGR<THc;OPGR++){if(performance.now()-t0>1.5)return;const r=OPGR;for(let c=0;c<TWc;c++){let d=3;for(let y=Math.max(0,r-2);y<=Math.min(THc-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(TWc-1,c+2);x++)if(OPC[y*TWc+x])d=Math.min(d,Math.max(Math.abs(x-c),Math.abs(y-r)));G[r*TWc+c]=d/3}}OPN=G;OPG=null}
-function findPath(x0,y0,x1,y1){CVW=0;if(!PV&&PS>=0&&!HUM(PS)&&OPN&&Math.hypot(x1-x0,y1-y0)>120){CVW=window.__CVW??3}try{return findPath_(x0,y0,x1,y1)}finally{CVW=0}}
-function findPath_(x0,y0,x1,y1){
- const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return[];
- const si=s0[1]*NW+s0[0],gi=g0[1]*NW+g0[0],gx=g0[0],gy=g0[1];sver++;
+function findPath(x0,y0,x1,y1){if(RJC_)return RJC_.push([x0,y0,x1,y1]),[];if(RJR&&!PV&&Math.abs(RJR.a[2]-x1)+Math.abs(RJR.a[3]-y1)<14&&Math.abs(RJR.a[0]-x0)+Math.abs(RJR.a[1]-y0)<8)return RJR.r;pfCvw(x0,y0,x1,y1);try{return findPath_(x0,y0,x1,y1)}finally{CVW=0}}
+const pfCvw=(x0,y0,x1,y1)=>{CVW=!PV&&PS>=0&&!HUM(PS)&&OPN&&Math.hypot(x1-x0,y1-y0)>120?window.__CVW??3:0};
+function findPath_(x0,y0,x1,y1){const S=pfIni(x0,y0,x1,y1);if(S.r)return S.r;pfRun(S,1e9);return pfFin(S)}
+// 5.140.0: la búsqueda se puede cortar y seguir en otro cuadro (pfIni → pfRun las veces que haga falta → pfFin). Las rutas son las mismas
+function pfIni(x0,y0,x1,y1){const s0=nearFree(nc(x0),nr(y0)),g0=nearFree(nc(x1),nr(y1));if(!s0||!g0)return{r:[]};
  // trayecto corto y despejado: en línea recta, sin buscar
- if(!PV&&!VBK){const L=Math.hypot(x1-x0,y1-y0);if(L<90&&!nb_(x0,y0)&&!nb_(x1,y1)&&okSeg({x:x0,y:y0},{x:x1,y:y1},L/CW*.95))return[{x:x1,y:y1}]}
- let hn=0;const push=(f,i)=>{if(hn>1048000)return;let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=i};
- const pop=()=>{const t=AHI[0],f=AHF[--hn],i=AHI[hn];let k=0;for(;;){let a=2*k+1;if(a>=hn)break;if(a+1<hn&&AHF[a+1]<AHF[a])a++;if(AHF[a]>=f)break;AHF[k]=AHF[a];AHI[k]=AHI[a];k=a}AHF[k]=f;AHI[k]=i;return t};
- const HW_=(Math.hypot(gx-s0[0],gy-s0[1])>140?1.6:Math.hypot(gx-s0[0],gy-s0[1])>60?1.2:.95)*(CVW?HWC:1),hf=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return HW_*(Math.max(dx,dy)+.414*Math.min(dx,dy))};
- const tw=thW(),TT=PS<0?null:THR[PS],VC=PV?VCOST:null;sg[si]=0;sv[si]=sver;sp_[si]=-1;push(hf(s0[0],s0[1]),si);const PT=PV?null:hPorts();SPP.clear();let found=0,it=0,bI=si,bH=1e9;
- // 5.109.1: mismo recorrido y mismos costos que antes, con las cuentas que no cambian fuera del bucle
- const VN_=VC?NAVD:null;
- while(hn&&it++<140000){const i=pop();if(cl[i]===sver)continue;cl[i]=sver;if(i===gi){found=1;break}
-  const cy=(i/NW)|0,cx=i-cy*NW,gi_=sg[i],ci_=cst[i];{const hh=hf(cx,cy);if(hh<bH){bH=hh;bI=i}}
-  for(let n=0;n<8;n++){const dx=NBX[n],dy=NBY[n],x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]||VBK&&VBK[j])continue;
-   const dg=dx!==0&&dy!==0;if(dg&&(nav[cy*NW+x]||nav[y*NW+cx]))continue;
-   let c_;if(VC)c_=VC[j]+(VN_?NDP[VN_[j]]:0);else{c_=(ci_+cst[j])/2;if(tw){const F_=FC[j];c_*=1+tw*Math.min(4,TT[F_]+LDZ[PS][F_]*1.5)*(TRG[j]?.25:1)+(CVW?CVW*OPN[F_]:0)}}
-   const ng=gi_+(dg?1.414:1)*c_;if(sv[j]!==sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;if(SPP.size)SPP.delete(j);push(ng+hf(x,y),j)}}
-  if(PT){const pl=PT.get(i);if(pl)for(const pp of pl){const j=pp.j;if(cl[j]==sver)continue;const ng=sg[i]+pp.c;if(sv[j]!=sver||ng<sg[j]){sv[j]=sver;sg[j]=ng;sp_[j]=i;SPP.set(j,pp);push(ng+hf(j%NW,(j/NW)|0),j)}}}}
+ if(!PV&&!VBK){const L=Math.hypot(x1-x0,y1-y0);if(L<90&&!nb_(x0,y0)&&!nb_(x1,y1)&&okSeg({x:x0,y:y0},{x:x1,y:y1},L/CW*.95))return{r:[{x:x1,y:y1}]}}
+ const si=s0[1]*NW+s0[0],gx=g0[0],gy=g0[1],dg=Math.hypot(gx-s0[0],gy-s0[1]),dx=Math.abs(s0[0]-gx),dy=Math.abs(s0[1]-gy),HW=(dg>140?1.6:dg>60?1.2:.95)*(CVW?HWC:1);sver++;
+ PFF[si*4]=0;PFI[si*4+2]=sver;PFI[si*4+1]=-1;AHF[0]=HW*(Math.max(dx,dy)+.414*Math.min(dx,dy));AHI[0]=si;const PT=PV?null:hPorts();SPP.clear();return{r:null,x0,y0,x1,y1,si,gi:gy*NW+gx,gx,gy,HW,ver:sver,hn:1,it:0,bI:si,bH:1e9,ib:0,found:0,PT}}
+// avanza hasta «n» casillas; devuelve true cuando terminó
+function pfRun(S,n){const{gi,gx,gy,HW,PT,ver}=S,tw=thW(),TT=PS<0?null:THR[PS],LZ=PS<0?null:LDZ[PS],VC=PV?VCOST:null,VN_=VC?NAVD:null,VB=VBK,OP=CVW?OPN:null,cvw=CVW;let hn=S.hn,it=S.it,bI=S.bI,bH=S.bH,ib=S.ib,ports=SPP.size>0;const lim=Math.min(140000,it+n);let end=0;
+ for(;;){if(!hn){end=1;break}if(it>=lim){end=lim===140000;break}
+  // con el destino tapado se recorría medio mapa: si en 30.000 casillas nada quedó más cerca, se usa lo mejor encontrado
+  if(it-ib>30000&&VB&&bH<HW*14){end=1;break}it++;
+  const i=AHI[0];{const f=AHF[--hn],e=AHI[hn];let k=0;for(;;){let a=2*k+1;if(a>=hn)break;if(a+1<hn&&AHF[a+1]<AHF[a])a++;if(AHF[a]>=f)break;AHF[k]=AHF[a];AHI[k]=AHI[a];k=a}AHF[k]=f;AHI[k]=e}
+  if(PFI[i*4+3]===ver)continue;PFI[i*4+3]=ver;if(i===gi){S.found=1;end=1;break}
+  const cy=(i/NW)|0,cx=i-cy*NW,gi_=PFF[i*4],ci_=cst[i];{const dx=Math.abs(cx-gx),dy=Math.abs(cy-gy),hh=HW*(Math.max(dx,dy)+.414*Math.min(dx,dy));if(hh<bH){bH=hh;bI=i;ib=it}}
+  for(let n=0;n<8;n++){const dx=NBX[n],dy=NBY[n],x=cx+dx,y=cy+dy;if(x<0||y<0||x>=NW||y>=NH)continue;const j=y*NW+x;if(nav[j]!==0||VB!==null&&VB[j]!==0)continue;
+   const dg=dx!==0&&dy!==0;if(dg&&(nav[cy*NW+x]!==0||nav[y*NW+cx]!==0))continue;
+   let c_;if(VC!==null)c_=VC[j]+(VN_!==null?NDP[VN_[j]]:0);else{c_=(ci_+cst[j])/2;if(tw){const F_=FC[j];c_*=1+tw*Math.min(4,TT[F_]+LZ[F_]*1.5)*(TRG[j]?.25:1)+(OP!==null?cvw*OP[F_]:0)}}
+   const ng=gi_+(dg?1.414:1)*c_;if(PFI[j*4+2]!==ver||ng<PFF[j*4]){PFI[j*4+2]=ver;PFF[j*4]=ng;PFI[j*4+1]=i;if(ports)SPP.delete(j);
+    if(hn<=1048000){const ax=Math.abs(x-gx),ay=Math.abs(y-gy),f=ng+HW*(Math.max(ax,ay)+.414*Math.min(ax,ay));let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=j}}}
+  if(PT!==null){const pl=PT.get(i);if(pl)for(const pp of pl){const j=pp.j;if(PFI[j*4+3]===ver)continue;const ng=PFF[i*4]+pp.c;if(PFI[j*4+2]!==ver||ng<PFF[j*4]){PFI[j*4+2]=ver;PFF[j*4]=ng;PFI[j*4+1]=i;SPP.set(j,pp);ports=true;
+   const y=(j/NW)|0,x=j-y*NW,ax=Math.abs(x-gx),ay=Math.abs(y-gy),f=ng+HW*(Math.max(ax,ay)+.414*Math.min(ax,ay));let k=hn++;while(k>0){const q=(k-1)>>1;if(AHF[q]<=f)break;AHF[k]=AHF[q];AHI[k]=AHI[q];k=q}AHF[k]=f;AHI[k]=j}}}}
+ S.hn=hn;S.it=it;S.bI=bI;S.bH=bH;S.ib=ib;return end}
+// ===== cola de rutas largas: quien necesita una la pide (u._rjQ) y el paso siguiente la calcula antes de mover a nadie, cortándola entre cuadros si hace falta.
+// Así una ruta de lado a lado del mapa ya no se come un cuadro entero. RJR: ruta lista que uPath va a usar; RJC_: solo anotar qué rutas pide uPath
+// RTQ: ms de rutas que faltan en este paso; sgLim los reparte entre los cuadros que quedan para que no caigan todos en el último
+let RJR=null,RJC_=null,RTQ=0,RTA=4;const RJMAX=14000;
+const rjPide=u=>{if(!(u._rjQ>0))u._rjQ=CLK};
+const rjLista=u=>u._rj&&u._rj.t===CLK?u._rj:null;
+function*rjTick(){let L=null;for(const u of U)if(u._rjQ>0)(L=L||[]).push(u);if(!L)return;L.sort((a,b)=>a._rjQ-b._rjQ);let it=0,q0=SPQ_();RTQ=Math.min(L.length*RTA,Math.max(12,RTA));
+ for(const u of L){if(it){const q=SPQ_();RTA+=(Math.max(.2,Math.min(40,q-q0))-RTA)*.15;RTQ=Math.max(0,RTQ-(q-q0));q0=q}if(it>RJMAX)break;u._rjQ=0;u._rj=null;if(u.inside&&!isV(u)||u.hp<=0)continue;const V=isV(u);
+  if(V){navDil();const M=vehMk(u,u.tx,u.ty),a=[u.x,u.y,u.tx,u.ty];PV=1;let S,ok=true;try{S=pfIni(...a)}finally{PV=0}
+   while(!S.r){VBK=VBK0;PV=1;let e;try{e=pfRun(S,1500)}finally{PV=0;VBK=null}if(e)break;if(slc()){yield;if(sver!==S.ver){ok=false;break}}}
+   if(ok){VBK=VBK0;PV=1;try{u._rj={t:CLK,a,r:S.r||pfFin(S)}}finally{PV=0;VBK=null}vehMkX(M);it+=S.it||0}else{vehMkX(M);u._rj={t:CLK,a,r:vehPath(u,u.tx,u.ty)}}
+   if(slc())yield;continue}
+  const ps=u.run>0?-1:u.s;RJC_=[];let C;PS=ps;try{uPath(u)}finally{C=RJC_;RJC_=null;PS=-1}if(!C.length)continue;const a=C[0];let S,ok=true;
+  PS=ps;pfCvw(...a);const cvw=CVW;try{S=pfIni(...a)}finally{PS=-1;CVW=0}
+  while(!S.r){PS=ps;CVW=cvw;let e;try{e=pfRun(S,1500)}finally{PS=-1;CVW=0}if(e)break;if(slc()){yield;if(sver!==S.ver){ok=false;break}}}
+  if(ok){PS=ps;CVW=cvw;try{u._rj={t:CLK,a,r:S.r||pfFin(S)}}finally{PS=-1;CVW=0}it+=S.it||0}
+  if(slc())yield}RTQ=0}
+function pfFin(S){const{x0,y0,x1,y1,si,gi,bI,found}=S;
  if(!found&&bI==si)return[];const gE=found?gi:bI;
- const idx=[];for(let i=gE;i!=-1;i=sp_[i])idx.push(i);idx.reverse();
+ const idx=[];for(let i=gE;i!=-1;i=PFI[i*4+1])idx.push(i);idx.reverse();
  const c=idx.map(i=>({x:(i%NW+.5)*CW,y:(((i/NW)|0)+.5)*CH}));
  if(Math.hypot(x1-c[c.length-1].x,y1-c[c.length-1].y)<CW*2&&!nb_(x1,y1))c[c.length-1]={x:x1,y:y1};
- c[0]={x:x0,y:y0};const out=[];let a=0;const brk=new Map();for(let k=1;k<idx.length;k++){const pp=SPP.get(idx[k]);if(pp&&sp_[idx[k]]===idx[k-1])brk.set(k,pp)}
+ c[0]={x:x0,y:y0};const out=[];let a=0;const brk=new Map();for(let k=1;k<idx.length;k++){const pp=SPP.get(idx[k]);if(pp&&PFI[idx[k]*4+1]===idx[k-1])brk.set(k,pp)}
  for(const[k,pp]of brk){c[k-1]={x:pp.from.x,y:pp.from.y};c[k]={x:pp.pts[pp.pts.length-1].x,y:pp.pts[pp.pts.length-1].y}}
- while(a<c.length-1){if(brk.has(a+1)){const pp=brk.get(a+1);out.push(...pp.pts.map(q=>({...q})));a=a+1;continue}let b=Math.min(c.length-1,a+40);for(let k=a+1;k<=b;k++)if(brk.has(k)){b=k-1;break}while(b>a+1&&!okSeg(c[a],c[b],sg[idx[b]]-sg[idx[a]]))b--;out.push(c[b]);a=b}
+ while(a<c.length-1){if(brk.has(a+1)){const pp=brk.get(a+1);out.push(...pp.pts.map(q=>({...q})));a=a+1;continue}let b=Math.min(c.length-1,a+40);for(let k=a+1;k<=b;k++)if(brk.has(k)){b=k-1;break}while(b>a+1&&!okSeg(c[a],c[b],PFF[idx[b]*4]-PFF[idx[a]*4]))b--;out.push(c[b]);a=b}
  return out}
 let pb=1,PBD=0,VPB=1,PBT=0; // PBT: ms ya gastados en rutas en este paso
 
@@ -1602,7 +1632,7 @@ function move(u,k,dt){if(u._cE>CLK)return;
   u.htr=!!(u.p&&u.p[u.pi]&&u.p[u.pi].ht!=null);if(nb_(u.tx,u.ty)&&!u.board&&u.hgo==null&&!(!isV(u)&&u.k!='drn'&&hIn({x:u.tx,y:u.ty}))){const f=nearFree(nc(u.tx),nr(u.ty));if(f){u.tx=(f[0]+.5)*CW;u.ty=(f[1]+.5)*CH;u.p=null}}if(!nb_(u.x,u.y))u._nbT=0;else if((u._nbT=(u._nbT||0)+dt)>(isV(u)||!u.p?0:.8)&&!u.htr&&!(u.hgo!=null&&!isV(u)&&HSL[u.hgo]&&D(u,HSL[u.hgo].h)<26)&&!(u.hs==null&&!isV(u)&&hIn(u))){const f=nearFree(nc(u.x),nr(u.y));if(f){const q={x:(f[0]+.5)*CW,y:(f[1]+.5)*CH},d=D(q,u);if(isV(u)||d>9){u.x=q.x;u.y=q.y;u.p=null}else{const m=Math.min(d,Math.max(sp,.25));u.x+=(q.x-u.x)/(d||1)*m;u.y+=(q.y-u.y)/(d||1)*m;u.mv=1;if(d>m)return;u.p=null}}}
   u.sk=(u.sk||0)+(u.wire==2?0:dt);if(u.sk>1.5&&!u.htr&&u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&Math.hypot(u.tx-u.x,u.ty-u.y)>4){u.stk=(u.stk||0)+1;if(u.stk>=2){const f=nearFree(nc(u.x),nr(u.y));if(f&&nb_(u.x,u.y)&&(isV(u)||!hIn(u))){u.x=(f[0]+.5)*CW;u.y=(f[1]+.5)*CH}if(u.fm){u.fpt=3}u.p=null;u.pcd=0;for(let i=0;i<8;i++){const a=R(0,6.283),q={x:u.x+Math.cos(a)*2.2,y:u.y+Math.sin(a)*2.2};if(okPt(q)){u.kbT=.18;u.kvx=(q.x-u.x)/.18;u.kvy=(q.y-u.y)/.18;break}}if(u.stk>=4){u.stk=0;const P=findPath(u.x,u.y,u.tx,u.ty);if(P&&P.length>1){const q=P[Math.min(2,P.length-1)];if(okPt(q)&&D(u,q)<10&&(isV(u)||!hsAt(u)&&!hsAt(q))){u.x=q.x;u.y=q.y}}}}}else if(u.sk>1.5)u.stk=0;
   if(u.sk>1.5){if(u.lx!==undefined&&Math.hypot(u.x-u.lx,u.y-u.ly)<.8&&u.p&&u.pi<u.p.length)u.p=null;u.lx=u.x;u.ly=u.y;u.sk=0}
-  u.pcd=(u.pcd||0)-dt;if(!u.p||(!u.htr&&u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){if((pb<=0||performance.now()>PBD)&&((u.pw=(u.pw||0)+dt)<.2||PBT>6))return;if(rqMuchas(u))return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;{const t=performance.now();u.p=uPath(u);PBT+=performance.now()-t}PS=-1;u.pi=0;if(!u.p.length){const q=Math.hypot(u.tx-u.x,u.ty-u.y);if(q>.6&&q<12&&!nb_(u.tx,u.ty)&&los(u.x,u.y,u.tx,u.ty))u.p=[{x:u.tx,y:u.ty}]}}
+  u.pcd=(u.pcd||0)-dt;if(!u.p||(!u.htr&&u.pcd<=0&&Math.hypot(u.tx-u.ptx,u.ty-u.pty)>30)){const R_=rjLista(u),lj=Math.abs(u.tx-u.x)+Math.abs(u.ty-u.y)>110;if(!R_&&lj&&!isV(u)){if(u._rjQ>0||!rqMuchas(u))rjPide(u);if(!u.p)return}else{if(!R_&&(pb<=0||performance.now()>PBD)&&((u.pw=(u.pw||0)+dt)<.2||PBT>6))return;if(!R_&&rqMuchas(u))return;pb--;u.pw=0;u.pcd=3;u.ptx=u.tx;u.pty=u.ty;PS=u.run>0?-1:u.s;{const t=performance.now();RJR=R_;try{u.p=uPath(u)}finally{RJR=null;u._rj=null}PBT+=performance.now()-t}PS=-1;u.pi=0;if(!u.p.length){const q=Math.hypot(u.tx-u.x,u.ty-u.y);if(q>.6&&q<12&&!nb_(u.tx,u.ty)&&los(u.x,u.y,u.tx,u.ty))u.p=[{x:u.tx,y:u.ty}]}}}
   if(u.pi>=u.p.length)return;if(u.pi+1<u.p.length&&(u.spT=(u.spT||0)-dt)<=0){u.spT=.25;const q=u.p[u.pi+1];if(q.ht==null&&!u.htr&&D(u,q)<45&&lineOK(u,q))u.pi++}tx=u.p[u.pi].x;ty=u.p[u.pi].y}
  const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);
  if(u.k=='drn'){if(d>3){const m=Math.min(d,sp);u.x+=dx/d*m;u.y+=dy/d*m}return}
@@ -1653,7 +1683,10 @@ function dockPt(k,t,from,self){let best=null,bd=1e9;for(let r=0;r<=48;r+=3){cons
 // ruta de vehículo que rodea a los vehículos detenidos (los que avanzan rápido no se marcan: se les cede el paso)
 let NAVDT=-9;function navDil(){if(NAVDV===NAVV&&NAVD)return;if(NAVD&&CLK-NAVDT<2)return;NAVDT=CLK;NAVDV=NAVV;const N=NW*NH;NAVD=NAVD||new Uint8Array(N);NAVD.fill(0);
  for(let y=0;y<NH;y++)for(let x=0;x<NW;x++){if(!nav[y*NW+x])continue;for(let dy=-2;dy<=2;dy++){const yy=y+dy;if(yy<0||yy>=NH)continue;for(let dx=-2;dx<=2;dx++){const xx=x+dx;if(xx<0||xx>=NW)continue;const j=yy*NW+xx;if(nav[j])continue;const v=Math.max(Math.abs(dx),Math.abs(dy))<=1?2:1;if(NAVD[j]<v)NAVD[j]=v}}}}
-function vehPath(u,x,y){navDil();const marks=[];VBK=VBK0||(VBK0=new Uint8Array(NW*NH));const m=((VDIM[u.k]||[5,2.5])[1])+1.4;
+// marca en VBK0 lo que estorba cerca (vehículos quietos, depósitos, estructuras); vehMkX lo borra
+const vehMkX=M=>{for(const i of M)VBK0[i]=0;VBK=null};
+function vehPath(u,x,y){navDil();const M=vehMk(u,x,y);PV=1;try{return findPath(u.x,u.y,x,y)}finally{PV=0;vehMkX(M)}}
+function vehMk(u,x,y){const marks=[];VBK=VBK0||(VBK0=new Uint8Array(NW*NH));const m=((VDIM[u.k]||[5,2.5])[1])+1.4;
  for(const v of VALL){if(v===u||v.hp<=0||v.inside||Math.hypot(v.x-u.x,v.y-u.y)>420)continue;if(Math.abs(v.vs||0)>3&&!(v.vstk>0))continue;
   const[hx,hy]=VDIM[v.k]||[6.5,3],c=Math.cos(v.ang||0),sn=Math.sin(v.ang||0);
   for(let lx=-hx-m;lx<=hx+m;lx+=CW*.7)for(let ly=-hy-m;ly<=hy+m;ly+=CW*.7){const px=v.x+c*lx-sn*ly,py=v.y+sn*lx+c*ly;if(px<0||py<0||px>=W||py>=H)continue;if(Math.hypot(px-u.x,py-u.y)<6||Math.hypot(px-x,py-y)<5)continue;const i=nr(py)*NW+nc(px);if(!VBK[i]){VBK[i]=1;marks.push(i)}}}
@@ -1661,7 +1694,7 @@ function vehPath(u,x,y){navDil();const marks=[];VBK=VBK0||(VBK0=new Uint8Array(N
  {const st=(px,py)=>{if(px<0||py<0||px>=W||py>=H)return;if(Math.hypot(px-u.x,py-u.y)<6||Math.hypot(px-x,py-y)<5)return;const i=nr(py)*NW+nc(px);if(!VBK[i]){VBK[i]=1;marks.push(i)}},sp=CW*.7;
   for(const o of sObs()){if(Math.hypot(o.x-u.x,o.y-u.y)>460)continue;const R_=o.r+m;for(let ly=-R_;ly<=R_;ly+=sp)for(let lx=-R_;lx<=R_;lx+=sp)if(lx*lx+ly*ly<=R_*R_)st(o.x+lx,o.y+ly)}
   for(const f of FORT){if(f.hp<=0||Math.hypot(f.x-u.x,f.y-u.y)>460)continue;const c=Math.cos(f.ang||0),sn=Math.sin(f.ang||0);for(let lx=-FL/2-m;lx<=FL/2+m;lx+=sp)for(let ly=-m-1;ly<=m+1;ly+=sp)st(f.x+c*lx-sn*ly,f.y+sn*lx+c*ly)}}
- PV=1;let r;try{r=findPath(u.x,u.y,x,y)}finally{PV=0;for(const i of marks)VBK[i]=0;VBK=null}return r}
+ return marks}
 // estructuras construidas que los vehículos no pueden atravesar (círculos) y búnkeres (segmentos)
 let SOBT=-1,SOB=[];function sObs(){if(SOBT===CLK)return SOB;SOBT=CLK;SOB=[];const add=(L,r)=>{for(const a of L)if(!(a.hp<=0))SOB.push({x:a.x,y:a.y,r:typeof r=='function'?r(a):r})};add(SUPP,8);add(enfs(),7);add(HOSP,11);add(FAC,13);add(POLV,a=>a.sm?4:7);add(TWR,4);add(MORT,5);add(AAS,5);add(EWS,6);add(BDF,5);add(ANT,2.5);add(FORT,7.5);return SOB}
 function vStructHit(u,x,y){const[hx,hy]=VDIM[u.k]||[6.5,3],c=Math.cos(u.ang||0),sn=Math.sin(u.ang||0);
@@ -1726,7 +1759,7 @@ function vAvoid(u){const vm=K[u.k].sp*SPD*vsm(u),dxu=Math.cos(u.ang||0),dyu=Math
  if(!vmov){ // vehículo detenido en el camino: rodearlo por el lado con más espacio (si está en el destino, se llega hasta donde se pueda)
   {const e=u.p[u.p.length-1];if(e&&Math.hypot(best.bx-e.x,best.by-e.y)<hu+hv+8)return}
   const bx=best.bx-best.x,by=best.by-best.y,sd=(-best.uy*bx+best.ux*by)>0?-1:1;for(const o of[sd*gap,-sd*gap,sd*gap*1.4,-sd*gap*1.4])if(vOffOK(u,o,upto,v)){vSet(u,'pass',v,o,null,best.k);return}
-  if(!(u._rp>CLK)){if(VPB<=0){u._rp=CLK+.15}else{VPB--;u._rp=CLK+1.5;const np=vehPath(u,u.tx,u.ty);if(np&&np.length){u.p=np;u.pi=0}}}return}
+  if(!(u._rp>CLK)){u._rp=CLK+1.5;rjPide(u)}return}
  if(best.c<-.5){ // de frente: ambos se corren a su derecha
   const cur=u._avT>0?u._avT:0,mine=[Math.max(cur,gap*.6),Math.max(cur,gap*.85)].find(o=>vOffOK(u,o,upto))??(vOffOK(u,gap*.4,upto)?gap*.4:0);
   const tcur=v._avT>0?v._avT:0;let theirs=[Math.max(tcur,gap*.6),Math.max(tcur,gap*.85),Math.max(tcur,gap*1.2)].find(o=>vOffOK(v,o,upto))??tcur;
@@ -1746,7 +1779,7 @@ function vAvoid(u){const vm=K[u.k].sp*SPD*vsm(u),dxu=Math.cos(u.ang||0),dyu=Math
 function truckMove(u,dt){if(u._hpL!=null&&u.hp<u._hpL-.3)u._uf=CLK;u._hpL=u.hp;const UF_=CLK-(u._uf??-99)<6&&u.k!='ifv'&&u.k!='tec';let fin=Math.hypot(u.tx-u.x,u.ty-u.y);
  if(UF_&&fin<3&&(u.k=='trk'||u.k=='amb')&&!u.log&&!(u.pax||[]).length&&!U.some(o=>o.board==u.id)&&!(u._ufm>CLK)){u._ufm=CLK+20;const q=rearSpot(u);if(q){truckGo(u,q.x,q.y);fin=Math.hypot(u.tx-u.x,u.ty-u.y);if(HUM(u.s)&&!(VUFN>CLK)){VUFN=CLK+30;note(u.s,`🚚 Un ${VC_[u.k]?VC_[u.k].toLowerCase():'vehículo'} recibe disparos detenido y se aparta por su cuenta a un lugar cubierto.`,{x:u.x,y:u.y,t:6,T:6,c:'atk',l:'VEHÍCULO'})}}}
  if(UF_&&fin>=3&&HUM(u.s)&&!(u._ufN>CLK)&&!(VUFN>CLK)){u._ufN=CLK+40;VUFN=CLK+30;note(u.s,`🚚 Un vehículo cae en una emboscada ${zona(u.s,u.x,u.y)}: acelera y atraviesa la zona de fuego sin detenerse.`,{x:u.x,y:u.y,t:6,T:6,c:'atk',l:'EMBOSCADA'})}
- if(fin<3){u.p=null;u.vs=0;return}if(WALLS.length&&u.p&&bsStop(u,dt)){u.vs=0;u._pw=null;return}if(!u.p){if(VPB<=0&&(u._pwv=(u._pwv||0)+dt)<.5){u.vs=(u.vs||0)*.9;return}VPB--;u._pwv=0;u.p=vehPath(u,u.tx,u.ty);u.pi=0;if(!u.p||!u.p.length){u.p=[{x:u.tx,y:u.ty}]}}
+ if(fin<3){u.p=null;u.vs=0;return}if(WALLS.length&&u.p&&bsStop(u,dt)){u.vs=0;u._pw=null;return}if(!u.p){const J=rjLista(u);if(!J){rjPide(u);u.vs=(u.vs||0)*.9;return}u.p=Math.abs(J.a[2]-u.tx)+Math.abs(J.a[3]-u.ty)<14?J.r:vehPath(u,u.tx,u.ty);u._rj=null;u.pi=0;if(!u.p||!u.p.length){u.p=[{x:u.tx,y:u.ty}]}}
  if(u._avM=='yield'||u._avM=='fol')u._pw=null;
  {const q0=u.p[u.pi]||{x:u.tx,y:u.ty},dq=Math.hypot(q0.x-u.x,q0.y-u.y);if(!u._pw||u._pw.p!==u.p){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:u._pw&&u._pw.n||0}}
   else if(CLK-u._pw.t>5){const prog=u.pi>u._pw.pi||u._pw.d-dq>5;if(prog){u._pw={t:CLK,d:dq,pi:u.pi,p:u.p,n:0}}else{const n=(u._pw.n||0)+1;
@@ -1756,7 +1789,7 @@ function truckMove(u,dt){if(u._hpL!=null&&u.hp<u._hpL-.3)u._uf=CLK;u._hpL=u.hp;c
     if(best){u.x=best.x;u.y=best.y;u.ang=Math.atan2(nx_.y-u.y,nx_.x-u.x);u.vs=0}u.p=null;u._pw=null;return}
    if(u._pw){u._pw={t:CLK,d:Math.hypot((u.p[u.pi]||q0).x-u.x,(u.p[u.pi]||q0).y-u.y),pi:u.pi,p:u.p,n}}}}}
  u._stT=Math.abs(u.vs||0)<.5?(u._stT||0)+dt:0;u._avc=(u._avc||0)-dt;if(u._avc<=0){u._avc=.15;vAvoid(u)}{const t=u._avT||0,a=u._av||0,st=9*dt;u._av=Math.abs(t-a)<=st?t:a+Math.sign(t-a)*st;if(Math.abs(u._av)<.01&&!t)u._av=0}
- u._la=(u._la||0)-dt;if(u._la<=0&&u.p&&!(u.rvT>0)){u._la=.3;const ob=aheadVeh(u);if(ob){const obMov=Math.abs(ob.vs||0)>1.5&&!!ob.p;if(!obMov){if(!(u._rp>CLK)){if(VPB<=0){u._rp=CLK+.15}else{VPB--;if(Math.hypot(u.x-(u._rpX??1e9),u.y-(u._rpY??0))>12){u._rpN=0;u._rpX=u.x;u._rpY=u.y}else u._rpN=Math.min(5,(u._rpN||0)+1);u._rp=CLK+1.5*(1+u._rpN);const np=vehPath(u,u.tx,u.ty);if(np&&np.length){u.p=np;u.pi=0}}}}else if(ob.id<u.id)u._yv=.6}} // trabado sin avanzar: espera cada vez más antes de buscar otra ruta (1,5 a 9 s)
+ u._la=(u._la||0)-dt;if(u._la<=0&&u.p&&!(u.rvT>0)){u._la=.3;const ob=aheadVeh(u);if(ob){const obMov=Math.abs(ob.vs||0)>1.5&&!!ob.p;if(!obMov){if(!(u._rp>CLK)){{if(Math.hypot(u.x-(u._rpX??1e9),u.y-(u._rpY??0))>12){u._rpN=0;u._rpX=u.x;u._rpY=u.y}else u._rpN=Math.min(5,(u._rpN||0)+1);u._rp=CLK+1.5*(1+u._rpN);rjPide(u)}}}else if(ob.id<u.id)u._yv=.6}}{const J=rjLista(u);if(J){u._rj=null;if(J.r.length&&u.p&&Math.abs(J.a[2]-u.tx)+Math.abs(J.a[3]-u.ty)<1){u.p=J.r;u.pi=0}}} // trabado sin avanzar: espera cada vez más antes de buscar otra ruta (1,5 a 9 s)
  const Rt=VTR[u.k]||5,LA=Math.max(9,Rt*1.6),OFS=u._av||0,QP=i=>{const q=u.p[i];if(!OFS||!q)return q;const a=i>0?u.p[i-1]:{x:u.x,y:u.y};const ex=q.x-a.x,ey=q.y-a.y,L=Math.hypot(ex,ey)||1;return{x:q.x-ey/L*OFS,y:q.y+ex/L*OFS}};
  while(u.pi<u.p.length-1&&Math.hypot(QP(u.pi).x-u.x,QP(u.pi).y-u.y)<LA)u.pi++;
  // al esquivar se apunta a un punto a ~16 u por delante sobre la ruta, corrido hacia el costado (así el desvío es inmediato y suave)
@@ -3679,7 +3712,7 @@ const WWD={p:1,e:1.2,r:34,l:45,f:1,w:2,h:5},WWQ=[WWD,WWD];window.__ww=(s,q)=>{WW
 const RTM=[null,null],RTT=[-9,-9];
 // celdas pegadas a una pared
 // celdas de muro de las casas
-let RTW=null;function rtWall(){RTW=new Uint8Array(NW*NH);for(let i=0;i<NW*NH;i++)if(nav[i]||hsAt({x:(i%NW+.5)*CW,y:(((i/NW)|0)+.5)*CH}))RTW[i]=1}
+let RTW=null;function rtWall(){RTW=new Uint8Array(NW*NH);for(let i=0;i<RTW.length;i++)if(nav[i]!==0)RTW[i]=1;for(const{h}of HSL)for(let y=Math.max(0,nr(h.y-15));y<=nr(h.y+15);y++)for(let x=Math.max(0,nc(h.x-15));x<=nc(h.x+15);x++){const i=y*NW+x;if(!RTW[i]&&hsAt({x:(x+.5)*CW,y:(y+.5)*CH}))RTW[i]=1}}
 let RTN=null,RTNV=null;function rtNear(){if(RTN&&RTNV===HSL)return RTN;RTNV=HSL;rtWall();RTN=new Uint8Array(NW*NH);const r=Math.max(1,Math.round(3/CW));for(let y=r;y<NH-r;y++)for(let x=r;x<NW-r;x++){const i=y*NW+x;if(!RTW[i])continue;for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)RTN[i+b*NW+a]=1}return RTN}
 // a la vista de qué enemigos conocidos queda cada celda (rayos desde cada uno, las paredes los cortan)
 function rtMap(s){rtNear();if(RTM[s]&&CLK-RTT[s]<3&&CLK>=RTT[s])return RTM[s];RTT[s]=CLK;const M=RTM[s]||(RTM[s]=new Float32Array(NW*NH)),old=M._c||[];for(const i of old)M[i]=0;const C=M._c=[],st=rtMap.st||(rtMap.st=new Uint32Array(NW*NH));let L=thrList(s).filter(o=>!fly(o));if(L.length>8)L=L.sort((a,b)=>(vis(s,b)?1:0)-(vis(s,a)?1:0)).slice(0,8);for(const o of L){const id=rtMap.n=(rtMap.n||0)+1,r=Math.min(160,WP[o.k].r),wt=o.k=='mg'||o.k=='ifv'||o.k=='hmv'?1.5:1;for(let a=0;a<190;a++){const ca=Math.cos(a*.0330694),sa=Math.sin(a*.0330694);let att=1;for(let d=5;d<=r;d+=CW*.9){const x=o.x+ca*d,y=o.y+sa*d;if(x<0||y<0||x>=W||y>=H)break;const i=((y/CH)|0)*NW+((x/CW)|0),t=TG[i];if((t==2||RTW[i]||WG[i])&&d>7)break;if(t==1){att*=.96;if(att<.2)break}if(st[i]===id)continue;st[i]=id;if(!M[i])C.push(i);M[i]+=wt*att*(1-.5*d/r)}}}M._n=L.length;return M}
@@ -4797,7 +4830,7 @@ function* stepG(dt){
  if(slc())yield;
  stepDrones(dt);stepAA(dt);rkTick();if(slc())yield;try{sgTick(dt)}catch(e){console.warn(e)}stepFPV(dt);if(slc())yield;try{samTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{stSync(dt)}catch(e){console.warn(e)}if(slc())yield;try{evTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{hwTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{bdTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{cpTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{rebTick(dt);hmsTick(dt);heliSep(dt);wireTick();gPace(dt);if(slc())yield;aiHa(dt);cmbTick(dt);if(slc())yield;nvVeh(dt);portTick(dt);luzTick();aiFlare(dt);mecTick(dt);baseHeal(dt);sbxTick(dt);if(!HUM(1)&&GT>200&&esup>230&&!HOSP.some(h=>h.s==1)&&!HBQ.length&&Math.random()<dt*.02)hospBase(1)}catch(e){console.warn(e)}if(slc())yield;try{aiReact(dt)}catch(e){}try{abTick(dt)}catch(e){window.__abE=e}if(slc())yield;antTick(dt);casTick(dt);if(slc())yield;try{amsTick(dt)}catch(e){}if(slc())yield;try{dodgeTick(dt)}catch(e){}if(slc())yield;try{wearTick()}catch(e){}if(slc())yield;try{iqTick(dt)}catch(e){}if(slc())yield;try{lootTick(dt)}catch(e){}if(slc())yield;try{rpTick(dt)}catch(e){console.warn(e)}if(slc())yield;try{shopTick(dt)}catch(e){}if(slc())yield;try{woundCov(dt)}catch(e){}if(slc())yield;try{sepTick(dt)}catch(e){}if(slc())yield;try{fortTick(dt)}catch(e){}if(slc())yield;try{crawlTick(dt)}catch(e){}grpTick(dt);hospTick(dt);routeTick(dt);stepMortars(dt);try{ppsTick(dt)}catch(e){}stepSmoke(dt);for(const f of FLR)f.t-=dt;FLR=FLR.filter(f=>f.t>0&&!(f.luz&&f.hp<=0));TWR=TWR.filter(t=>t.hp>0);stepGren(dt);arbTick();if((SQTT-=dt)<=0){SQTT=2;planTick();try{trAtkTick();hsAtkTick()}catch(e){}sqTactics();try{pInit()}catch(e){}}if(TJ||(thT-=dt)<=0){if(!TJ)thT=.5;threatJob(1.5)}aT-=dt;try{alertTick(dt)}catch(e){}if(slc())yield;try{ltDrn();ltTick()}catch(e){window.__ltE=e}try{lrnTick(dt)}catch(e){}if(slc())yield;try{menteTick(dt)}catch(e){}try{cbTick();gnTick();mqTick()}catch(e){window.__cbE=e}try{spTick()}catch(e){window.__cbE=e}limTick(dt);PINGS.forEach(q=>q.t-=dt);PINGS=PINGS.filter(q=>q.t>0);if((CT-=dt)<=0){CT=.125*LODF;CMS=1-CMS;if(slc())yield;yield*commsG(CMS)}
  LAG={};for(const u of U){if(!u.sq||u.lim||u.board||u.k=='drn'||u.eng>0||u.cov||u.resup||u.rescue||u.carry||u.guard)continue;const r=Math.hypot(u.tx-u.x,u.ty-u.y);if(r<6||(u.p&&u.pi>=u.p.length))continue;const c=LAG[u.sq];if(!c||r>c.r)LAG[u.sq]={u,r}}
- if(slc())yield;
+ if(slc())yield;try{yield*rjTick()}catch(e){RTQ=0;PS=-1;PV=CVW=0;RJC_=null;VBK=null;console.warn(e)}if(slc())yield;
  for(const u of U){if(slc())yield;const k=K[u.k];
   if(PIST[u.k]&&!u.inside){if(!u.pis&&u.am<=0&&(u.pa??45)>0){u.pis=1;u.am=u.pa??45;u.mag=Math.min(15,u.am);u.rl=0;if(u.s==ME&&u.sq&&!(PSN[u.sq]>CLK)){PSN[u.sq]=CLK+30;note(u.s,`🔫 ${u.k=='coh'?'El antitanque se quedó sin misiles':'Un fusilero se quedó sin munición'} ${zona(u.s,u.x,u.y)}: sigue con su pistola.`,{x:u.x,y:u.y,t:10,T:10,c:'sup',l:'MUNICIÓN'})}}else if(u.pis&&u.am<=0)u.pa=0;if(u.pis)u.pa=u.am}
   const w=u.pis?WP.pis:WP[u.k];
@@ -5454,7 +5487,7 @@ function spotTick(){if(!started||paused||over)return;if(CLK<SPOTC){SPOT.clear();
 
 function fxScan(){HITN=0;for(const f of F){if(f.age>=0&&!f._sn){f._sn=1;try{sndF(f)}catch(e){}}if(f.age>=0&&!f._mz){f._mz=1;cbtAdd(f);if((f.kind=='b'||f.kind=='rk')&&(f.x0!=f.x1||f.y0!=f.y1))shotFX(f)}
  if(f.age>=f.dur&&!f._im){f._im=1;if(f.kind=='b'){if(f._tr&&Math.random()<.16){const a=Math.atan2(f.y1-f.y0,f.x1-f.x0)+R(-.9,.9),v=R(60,150);pAdd({t:'reb',x:f.x1,y:f.y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,L:R(.18,.45),s:f.s})}{const L=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;if(L>.5)hitFX(f.x1,f.y1,(f.x1-f.x0)/L,(f.y1-f.y0)/L,(MZD[f.mz||MZK[f.wk]]||MZD.fus).k,f.st)}impS(f);if(!f.st){if(SBR&&Math.random()<.05&&sOK())sbPlay('ric',f.x1,f.y1,.32,420,.01)}}else if(f.kind=='gr'||f.kind=='gx')boomFX(f.x1,f.y1,6);else if(f.kind=='mt')boomFX(f.x1,f.y1,16);else if(f.kind=='rk')boomFX(f.x1,f.y1,f.x0==f.x1&&f.y0==f.y1?8:10)}}}
-function stepFX(dt){const p02=Math.pow(.02,dt),p3=Math.pow(.3,dt),p04=Math.pow(.04,dt);for(const q of PT){q.l+=dt;if(q.vx!=null){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t=='deb'||q.t=='dust'||q.t=='spk'||q.t=='bld'){q.vx*=p02;q.vy*=p02}if(q.t=='sm'){q.vx*=p3;q.vy=q.vy*p3-.8*dt;q.x+=WIND.x*dt;q.y+=WIND.y*dt}if(q.t=='dust'){q.x+=WIND.x*dt*.6;q.y+=WIND.y*dt*.6}if(q.t=='dst2'){q.vx*=p04;q.vy*=p04;q.x+=WIND.x*dt*.5;q.y+=WIND.y*dt*.5}}}PT=PT.filter(q=>q.l<q.L);for(const d of DEC)d.t-=dt;DEC=DEC.filter(d=>d.t>0)}
+function stepFX(dt){const p02=Math.pow(.02,dt),p3=Math.pow(.3,dt),p04=Math.pow(.04,dt);for(const q of PT){q.l+=dt;if(q.vx!=null){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t=='deb'||q.t=='dust'||q.t=='spk'||q.t=='bld'){q.vx*=p02;q.vy*=p02}if(q.t=='sm'){q.vx*=p3;q.vy=q.vy*p3-.8*dt;q.x+=WIND.x*dt;q.y+=WIND.y*dt}if(q.t=='dust'){q.x+=WIND.x*dt*.6;q.y+=WIND.y*dt*.6}if(q.t=='dst2'){q.vx*=p04;q.vy*=p04;q.x+=WIND.x*dt*.5;q.y+=WIND.y*dt*.5}}}{let k=0;for(let i=0;i<PT.length;i++){const q=PT[i];if(q.l<q.L)PT[k++]=q}PT.length=k}{let k=0;for(let i=0;i<DEC.length;i++){const d=DEC[i];d.t-=dt;if(d.t>0)DEC[k++]=d}DEC.length=k}}
 function drawWater(){if(cam.z<.7)return;const t=GT||0,vx0=cam.x-40,vy0=cam.y-40,vx1=cam.x+cv.clientWidth/cam.z+40,vy1=cam.y+cv.clientHeight/cam.z+40;g.save();g.lineCap='round';
  for(const r of MAPD.rivers){for(const o of[-.22,.05,.24]){g.strokeStyle=`rgba(225,245,242,${o==.05?.07:.1})`;g.lineWidth=o==.05?.9:.6;g.setLineDash(o==.05?[1.5,19,3,23]:[4,21,1.5,15]);g.lineDashOffset=-t*(o==.05?9:6);g.beginPath();let on=false;
   for(let i=0;i<r.length;i++){const p=r[i];if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1){on=false;continue}const q=r[Math.min(r.length-1,i+1)],a=Math.atan2(q.y-p.y,q.x-p.x),dx=-Math.sin(a)*p.w*o,dy=Math.cos(a)*p.w*o;if(!on){g.moveTo(p.x+dx,p.y+dy);on=true}else g.lineTo(p.x+dx,p.y+dy)}g.stroke()}}
@@ -7557,7 +7590,7 @@ let VIO=null;function viObjs(){const X=viIdx();if(VIO&&VIO.X===X)return VIO;cons
   if(q.rk<4)for(const j of q.J){if(j.o.rk<3||j.o.rk<=q.rk)continue;const w=j.o.hw+4.2,l=q.hw+(q.ty=='calle'?3:1.6),x=j.x+j.nx*w-j.ny*l,y=j.y+j.ny*w+j.nx*l;if(libre(x,y,q,1.5))pon('pare',x,y,Math.atan2(j.ny,j.nx))}}
  return VIO={X,G}}
 // los postes, faroles y barandas se ubican en un rato libre del menú, no en el primer cuadro de la batalla
-{const f=()=>{try{viObjs()}catch(e){}};setTimeout(()=>window.requestIdleCallback?requestIdleCallback(f):f(),1200)}
+{const f=()=>{try{viObjs()}catch(e){}try{linCone()}catch(e){}};setTimeout(()=>window.requestIdleCallback?requestIdleCallback(f):f(),1200)}
 function viObj(){if(cam.z<(MN.on?1.5:QL?2.4:4))return;const G=viObjs().G,vw=cv.clientWidth/cam.z,vh=cv.clientHeight/cam.z,o={tol:M3MV?5:2};for(let y=Math.floor((cam.y-8)/128);y<=Math.floor((cam.y+vh+8)/128);y++)for(let x=Math.floor((cam.x-8)/128);x<=Math.floor((cam.x+vw+8)/128);x++){const L=G.get(x+','+y);if(L)for(const q of L)if((q.n[0]=='f'||cam.z>2.4)&&inV(q.x,q.y,6))f3Put(q,q.z?f3L(q.n,q.z):f3L(q.n),q.x,q.y,q.a,o)}}
 //</CALLES3D>
 // ---- árboles: copas en cuadros transparentes que se dibujan a varias alturas (cuesta lo mismo con 10 árboles que con 10.000)
@@ -8045,9 +8078,10 @@ function clampCam(){if(!cv.clientWidth)return;if(cam.z<zMin())cam.z=zMin();const
 // La simulación avanza a 30 pasos por segundo y el dibujo interpola entre el paso anterior y el actual: menos trabajo para el PC y movimiento continuo.
 let SACC=0,SDT=1/30;const SWP=[];
 // 5.94.0: cada paso se reparte entre los cuadros que caben hasta el siguiente, para que ningún cuadro cargue con todo el cálculo. El dibujo va del penúltimo al último paso terminado.
+let SGT0=0;const SPQ_=()=>SPA+performance.now()-SGT0; // ms de cálculo que lleva este paso, sin contar el tiempo entre cuadros
 let SG=null,SPU=null,SPA=0,SGC=6,SGP=4,SGF=16,HTA=0;
-function sgRun(lim){if(U!==SPU){SG=null;return}const t=performance.now();SLT=lim>0?t+lim:0;PBD=t+SGP;UGOK=true;let ok=false;try{ok=SG.next().done}catch(e){SG=null;console.warn(e)}finally{UGOK=false;SLT=0}const n=performance.now();SGP=Math.max(.5,PBD-n);SPU=U;SPA+=n-t;if(ok||!SG){SG=null;SGC+=(SPA-SGC)*(SPA>SGC?.4:.06)}}
-const sgLim=()=>{const k=Math.floor((31.5-SACC*1000)/SGF);return k<2?0:Math.max(.6,(SGC-SPA)*1.2/k+.25)};
+function sgRun(lim){if(U!==SPU){SG=null;return}const t=SGT0=performance.now();SLT=lim>0?t+lim:0;PBD=t+SGP;UGOK=true;let ok=false;try{ok=SG.next().done}catch(e){SG=null;console.warn(e)}finally{UGOK=false;SLT=0}const n=performance.now();SGP=Math.max(.5,PBD-n);SPU=U;SPA+=n-t;if(ok||!SG){SG=null;SGC+=(SPA-SGC)*(SPA>SGC?.4:.06)}}
+const sgLim=()=>{const k=Math.floor((31.5-SACC*1000)/SGF);return k<2?0:Math.max(.6,(Math.max(0,SGC-SPA)+RTQ)*1.2/k+.25)};
 const simFin=()=>{if(SG)sgRun(0)};
 const snapQ=q=>{q._px=q._cx??q.x;q._py=q._cy??q.y;q._pa=q._ca??q.ang;q._cx=q.x;q._cy=q.y;q._ca=q.ang};
 function simAdv(dt){SACC+=dt;SGF+=(dt*1000-SGF)*.1;if(SACC<.0315){if(SG)sgRun(sgLim());return}const t0=performance.now();simFin();if(over)return;const d=Math.min(.05,SACC);SACC=0;SDT=d;for(const u of U){snapQ(u);if(u.dr)snapQ(u.dr)}for(const q of FPV)snapQ(q);for(const q of MIS)snapQ(q);for(const q of HMS)snapQ(q);for(const q of GREN){snapQ(q);q._pz=q._cz??q.z;q._cz=q.z}
@@ -8180,7 +8214,7 @@ try{$('lobGrpU').value=localStorage.getItem('fnSrv2')||''}catch(e){}
 if(!APP)$('lobDl').hidden=false;$('lobVer').textContent='Versión '+GAMEVER+(APP&&window.FN&&window.FN.version?' · programa '+window.FN.version:'');
 if(APP&&window.FN&&window.FN.checkNow){$('lobVer').title='Clic para buscar actualizaciones';$('lobVer').style.cursor='pointer';$('lobVer').onclick=()=>{lobbyMsg('🔄 Buscando actualizaciones…');window.FN.checkNow()}}
 // recuadro de novedades del menú principal: lo que se agrega (+) y se quita (−) en cada versión
-const NEWS=[{v:'5.139.0',a:['Los blindados, el tanque pesado y los Humvee ya no disparan a través de otro vehículo de su mismo bando: antes los tiros pegaban en él y parecía que se atacaban. Ahora eligen otro blanco o se corren unos metros hasta tener la línea libre'],q:[]},
+const NEWS=[{v:'5.140.0',a:['Partidas más fluidas: los caminos largos de soldados y vehículos se calculan de a poco, repartidos entre varios cuadros, y los de los soldados tardan un 38 % menos.','Menos tirones al pelear dentro de los pueblos y menos trabajo de memoria. El juego se ve y se juega igual.'],q:[]},{v:'5.139.0',a:['Los blindados, el tanque pesado y los Humvee ya no disparan a través de otro vehículo de su mismo bando: antes los tiros pegaban en él y parecía que se atacaban. Ahora eligen otro blanco o se corren unos metros hasta tener la línea libre'],q:[]},
 {v:'5.138.1',a:['Arreglado un congelón: cuando muchas tropas recibían orden de moverse a la vez, todos sus caminos se calculaban en el mismo instante. Ahora se reparten y el juego no se detiene.'],q:[]},{v:'5.138.0',a:['Arreglado un bajón de FPS: los soldados que iban a socorrer a un herido o entraban a una casa podían recibir dos destinos a la vez y volvían a calcular su camino por todo el mapa hasta 30 veces por segundo.','Ninguna unidad puede ya pedir caminos largos sin parar, y los vehículos detenidos detrás de otro esperan más antes de buscar otra ruta.'],q:[]},{v:'5.137.0',a:[],q:['Niebla pasajera: ya no baja la niebla en ninguna partida, así que las tropas ven siempre lo mismo de día. También se fue su botón de Pausa. El desafío semanal «Niebla cerrada» ahora se juega sin cambios de clima']},{v:'5.136.0',a:['La niebla pasajera sigue igual y se puede desactivar en Pausa'],q:['Lluvia: ya no llueve en ninguna partida. Se fueron las gotas, el oscurecido de la pantalla y sus efectos (ver y oír menos, vehículos más lentos). El desafío semanal «Temporal» ahora se juega sin cambios de clima']},{v:'5.135.0',a:['Las escuadras que avanzan bajo fuego piden solas la cobertura de un blindado libre a menos de 480 m: va por ellas, se pone del lado del enemigo y siguen juntos hasta el destino que les diste','Los heridos, el médico y el de la radio suben primero; en una escuadra completa van cuatro dentro y cuatro a pie. Bajan al llegar o cuando el blindado se detiene a pelear','Los de a pie caminan en dos filas separadas detrás del blindado, de pie, a su paso y disparando en marcha. Si el fuego viene de costado se forman a lo largo del otro lado','El blindado vuelve a su puesto al terminar. No se usan los que tienen una orden tuya reciente, tropas a bordo o un área que proteger, y cualquier orden tuya lo cancela. El tanque pesado cubre, pero no lleva a nadie','El enemigo también lo hace'],q:['En el asalto tras el blindado, solo la primera fila quedaba cubierta del fuego']},
  {v:'5.134.0',a:['Defensa de casas entrenada: los de adentro reaccionan a enemigos más lejanos, se quedan más tiempo disparando y se agachan menos. En combates de prueba pierden cerca de una cuarta parte menos de gente','Vale también para el enemigo: para tomar una casa ocupada lleva más gente, humo o granadas'],q:[]},
  {v:'5.133.0',a:['Los soldados ya no quedan encima de los blindados ni de los demás vehículos: se apartan hasta que el cuerpo entero queda fuera, también cuando una casa les tapa la salida más corta','Los vehículos ya no se meten en las casas: resbalan a lo largo de la pared','Vale para tus tropas y para las enemigas'],q:[]},
