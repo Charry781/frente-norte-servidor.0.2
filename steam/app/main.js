@@ -33,6 +33,7 @@ app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 let gpuCaidas = 0;
 app.on('child-process-gone', (e, d) => {
   if (!d || d.type !== 'GPU' || d.reason === 'clean-exit') return;
+  anotar(`se cayó la gráfica: ${d.reason}`);
   if (++gpuCaidas < 2 || GPU.modo === 'sw') return;
   if (process.platform === 'win32' && GPU.angle !== 'd3d9') GPU.angle = 'd3d9'; else { GPU.modo = 'sw'; GPU.n = 0; }
   guardarGPU(); app.relaunch(); app.exit(0);
@@ -59,6 +60,24 @@ async function revisarGPU() {
 }
 
 let win = null, PORT = 0, SRV = null;
+
+// ---------- Registro para la beta ----------
+// Errores y cierres inesperados en registro.txt, junto a las partidas guardadas. No sale del PC: el jugador lo envía si quiere.
+const REG = () => path.join(app.getPath('userData'), 'registro.txt');
+const REG_MAX = 300; // líneas por sesión, por si un error se repite en cada cuadro
+let regN = 0, regUlt = '';
+function anotar(t) {
+  t = String(t).slice(0, 600);
+  if (t === regUlt || regN >= REG_MAX) return;
+  regUlt = t; regN++;
+  try { fs.appendFileSync(REG(), `${new Date().toISOString()} ${t}\n`); } catch (e) {}
+}
+function abrirRegistro() {
+  try { if (fs.statSync(REG()).size > 500000) fs.renameSync(REG(), REG() + '.anterior'); } catch (e) {}
+  anotar(`--- Frente Norte ${app.getVersion()} · ${os.type()} ${os.release()} · ${Math.round(os.totalmem() / 1073741824)} GB · ${(os.cpus()[0] || {}).model || '?'} · gráfica ${GPU.modo || '?'}${GPU.angle ? ' ' + GPU.angle : ''}`);
+}
+process.on('uncaughtException', e => anotar('programa: ' + (e && e.stack || e)));
+process.on('unhandledRejection', e => anotar('programa: ' + (e && e.stack || e)));
 
 // el juego siempre abre en pantalla completa; F11, la tecla F o el botón del juego la quitan y la ponen
 ipcMain.handle('fn-fs', () => { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); });
@@ -93,6 +112,7 @@ function cerrarSplash() { try { if (splash && !splash.isDestroyed()) splash.clos
 async function crear() {
   Menu.setApplicationMenu(null);
   if (await revisarGPU()) { app.relaunch(); app.exit(0); return; }
+  abrirRegistro();
   splash = new BrowserWindow({ width: 520, height: 320, frame: false, transparent: true, resizable: false, movable: true, alwaysOnTop: true, skipTaskbar: false, show: false, center: true, title: 'Frente Norte', icon: path.join(__dirname, 'icono.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
   splash.loadFile(path.join(__dirname, 'splash.html'), { query: { v: app.getVersion() } });
   splash.once('ready-to-show', () => { if (splash) splash.show(); });
@@ -106,6 +126,9 @@ async function crear() {
     backgroundColor: '#0d140f', title: 'Frente Norte', icon: path.join(__dirname, 'icono.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false, additionalArguments: ['--fn-port=' + PORT] }
   });
+  win.webContents.on('console-message', e => { if (e.level === 'error') anotar(`juego: ${e.message} (línea ${e.lineNumber})`); });
+  win.webContents.on('render-process-gone', (e, d) => anotar(`se cerró el juego: ${d.reason}`));
+  win.on('unresponsive', () => anotar('el juego dejó de responder'));
   win.once('ready-to-show', () => { spSt('Cargando el campo de batalla…', .9); });
   win.webContents.once('did-finish-load', () => { spSt('¡Listo!', 1); setTimeout(() => { mostrar(); }, 400); });
   setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) { mostrar(); } }, 20000);
